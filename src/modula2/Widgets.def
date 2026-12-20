@@ -1,0 +1,40 @@
+DEFINITION MODULE Widgets;
+FROM BarIO IMPORT Patch;
+TYPE
+  Value = POINTER TO INTEGER;
+  Pictures = POINTER TO ARRAY [0..255] OF Patch;
+  Number = RECORD
+    x, y, width, old: INTEGER;
+    value, on: Value;
+    digits: Pictures;
+    data: INTEGER
+  END;
+  Percent = RECORD num: Number; sign: Patch END;
+  Icon = RECORD
+    x, y, old: INTEGER;
+    value, on: Value;
+    images: Pictures;
+    data: INTEGER
+  END;
+  Indicator = RECORD
+    x, y, old: INTEGER;
+    value, on: Value;
+    image: Patch;
+    data: INTEGER
+  END;
+
+PROCEDURE ["C"] STlib_init;
+PROCEDURE ["C"] STlib_initNum(VAR n: Number; x, y: INTEGER; digits: Pictures;
+                              value, on: Value; width: INTEGER);
+PROCEDURE ["C"] STlib_drawNum(VAR n: Number; refresh: INTEGER);
+PROCEDURE ["C"] STlib_updateNum(VAR n: Number; refresh: INTEGER);
+PROCEDURE ["C"] STlib_initPercent(VAR p: Percent; x, y: INTEGER; digits: Pictures;
+                                  value, on: Value; sign: Patch);
+PROCEDURE ["C"] STlib_updatePercent(VAR p: Percent; refresh: INTEGER);
+PROCEDURE ["C"] STlib_initMultIcon(VAR i: Icon; x, y: INTEGER; images: Pictures;
+                                   value, on: Value);
+PROCEDURE ["C"] STlib_updateMultIcon(VAR i: Icon; refresh: INTEGER);
+PROCEDURE ["C"] STlib_initBinIcon(VAR b: Indicator; x, y: INTEGER; image: Patch;
+                                  value, on: Value);
+PROCEDURE ["C"] STlib_updateBinIcon(VAR b: Indicator; refresh: INTEGER);
+END Widgets.

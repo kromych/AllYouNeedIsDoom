@@ -1,0 +1,11 @@
+DEFINITION MODULE Bsp;
+FROM MapAPI IMPORT Segment, Box;
+PROCEDURE ["C"] R_ClearDrawSegs;
+PROCEDURE ["C"] R_ClearClipSegs;
+PROCEDURE ["C"] R_ClipSolidWallSegment(first, last: INTEGER);
+PROCEDURE ["C"] R_ClipPassWallSegment(first, last: INTEGER);
+PROCEDURE ["C"] R_AddLine(s: Segment);
+PROCEDURE ["C"] R_CheckBBox(VAR box: Box): INTEGER;
+PROCEDURE ["C"] R_Subsector(index: INTEGER);
+PROCEDURE ["C"] R_RenderBSPNode(index: INTEGER);
+END Bsp.

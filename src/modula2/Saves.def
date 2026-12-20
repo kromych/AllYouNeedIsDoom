@@ -1,0 +1,17 @@
+DEFINITION MODULE Saves;
+FROM SYSTEM IMPORT ADDRESS;
+PROCEDURE ["C"] P_TempSaveGameFile(): ADDRESS;
+PROCEDURE ["C"] P_SaveGameFile(slot: INTEGER): ADDRESS;
+PROCEDURE ["C"] P_WriteSaveGameHeader(description: ADDRESS);
+PROCEDURE ["C"] P_ReadSaveGameHeader(): INTEGER;
+PROCEDURE ["C"] P_WriteSaveGameEOF;
+PROCEDURE ["C"] P_ReadSaveGameEOF(): INTEGER;
+PROCEDURE ["C"] P_ArchivePlayers;
+PROCEDURE ["C"] P_UnArchivePlayers;
+PROCEDURE ["C"] P_ArchiveWorld;
+PROCEDURE ["C"] P_UnArchiveWorld;
+PROCEDURE ["C"] P_ArchiveThinkers;
+PROCEDURE ["C"] P_UnArchiveThinkers;
+PROCEDURE ["C"] P_ArchiveSpecials;
+PROCEDURE ["C"] P_UnArchiveSpecials;
+END Saves.

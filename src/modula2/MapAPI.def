@@ -1,0 +1,853 @@
+(* Layouts from p_mobj.h, p_local.h, r_defs.h and info.h.
+   Pointer-only views stop at the last field the map code needs. *)
+DEFINITION MODULE FOR "C" MapAPI;
+FROM SYSTEM IMPORT ADDRESS, BYTE, BITSET16, BITSET32;
+TYPE
+  Box = RECORD top, bottom, left, right: INTEGER END;
+  Area = POINTER TO Room;
+  Room = RECORD
+    floor, ceiling: INTEGER;
+    floorPic, ceilingPic, light, special, tag: INTEGER16;
+    soundTraversed: INTEGER;
+    soundTarget: ADDRESS;
+    blocks: Box;
+    origin: RECORD links: ARRAY [1..3] OF ADDRESS; x, y, z: INTEGER END; valid: INTEGER;
+    things, action: ADDRESS; count: INTEGER;
+    lines: POINTER TO ARRAY [0..65535] OF Wall
+  END;
+  Wall = POINTER TO Line;
+  Line = RECORD
+    v1, v2: ADDRESS;
+    dx, dy: INTEGER;
+    flags: BITSET16;
+    special, tag, side1, side2: INTEGER16;
+    bounds: Box;
+    slope: INTEGER;
+    front, back: Area;
+    valid: INTEGER;
+    specialData: ADDRESS
+  END;
+  Statistics = POINTER TO RECORD
+    number, spawn: INTEGER;
+    health, see, greeting, wait, attack, pain, chance, hurt: INTEGER;
+    melee, missile, death, extreme, cry, speed, radius, height, mass: INTEGER;
+    damage, activeSound, flags, raise: INTEGER
+  END;
+  Node = POINTER TO RECORD prev, next: Node; action: ADDRESS END;
+  SpawnPoint = RECORD x, y, angle, kind, options: INTEGER16 END;
+  Start = POINTER TO SpawnPoint;
+  Thing = POINTER TO Actor;
+  Actor = RECORD
+    thinker: ARRAY [1..3] OF ADDRESS;
+    x, y, z: INTEGER;
+    snext, sprev: Thing;
+    angle: CARDINAL;
+    sprite, frame: INTEGER;
+    bnext, bprev: Thing;
+    subsector: ADDRESS;
+    floorZ, ceilingZ, radius, height, mx, my, mz, valid, kind: INTEGER;
+    stats: Statistics;
+    tics: INTEGER;
+    state: ADDRESS;
+    flags: BITSET32;
+    health, direction, moveCount: INTEGER;
+    target: Thing;
+    reaction, threshold: INTEGER;
+    player: ADDRESS; lastlook: INTEGER; start: SpawnPoint; tracer: Thing
+  END;
+  Command = RECORD
+    forward, side: INTEGER8;
+    turn: INTEGER16;
+    chat, buttons, check, buttons2: CARDINAL8;
+    inventory: INTEGER;
+    look, item: CARDINAL8
+  END;
+  GunState = POINTER TO RECORD
+    sprite, frame, tics: INTEGER;
+    action: ADDRESS;
+    next, x, y: INTEGER
+  END;
+  WeaponLayer = RECORD state: GunState; tics, x, y: INTEGER END;
+  Overlay = POINTER TO WeaponLayer;
+  View = POINTER TO RECORD
+    owner: Thing; state: INTEGER; cmd: Command;
+    z, height, delta, bob, health, armor, protection: INTEGER;
+    powers, keys: ARRAY [0..5] OF INTEGER;
+    backpack: INTEGER; frags: ARRAY [0..3] OF INTEGER;
+    ready, pending: INTEGER;
+    owned: ARRAY [0..8] OF INTEGER;
+    ammo, limits: ARRAY [0..3] OF INTEGER;
+    attack, used: INTEGER;
+    cheats: BITSET32;
+    refire, kills, items, secrets: INTEGER;
+    message: ADDRESS;
+    damage, bonus: INTEGER;
+    attacker: Thing;
+    extra, light, skin: INTEGER;
+    weapons: ARRAY [0..1] OF WeaponLayer; secret: INTEGER
+  END;
+  Player = POINTER TO Thing;
+  Subsector = POINTER TO Area;
+  Intersection = RECORD fraction, isLine: INTEGER; obj: ADDRESS END;
+  Hit = POINTER TO Intersection;
+  ThingVisitor = PROCEDURE (Thing): INTEGER;
+  WallVisitor = PROCEDURE (Wall): INTEGER;
+  Traverser = PROCEDURE (Hit): INTEGER;
+  IntPtr = POINTER TO INTEGER;
+  Globals = RECORD
+    map, time, orgX, orgY, valid, openTop, openBottom, gap, low: IntPtr;
+    topSlope, bottomSlope, sky, floorZ, ceilingZ, floatOK, count, reach: IntPtr;
+    limitingWall: POINTER TO Wall;
+    specials: POINTER TO ARRAY [0..19] OF Wall;
+    target: POINTER TO Thing;
+    trace: POINTER TO RECORD x, y, dx, dy: INTEGER END;
+    sine: POINTER TO ARRAY [0..10239] OF INTEGER
+  END;
+
+  Vertex = POINTER TO Position;
+  Position = RECORD x, y: INTEGER END;
+  Ray = RECORD x, y, dx, dy: INTEGER END;
+  Leaf = POINTER TO Subarea;
+  Subarea = RECORD sector: Area; count, first: INTEGER16 END;
+  Segment = POINTER TO Seg;
+  Seg = RECORD
+    v1, v2: Vertex; distance, angle: INTEGER; side: ADDRESS;
+    wall: Wall; front, back: Area
+  END;
+  Branch = POINTER TO Partition;
+  Partition = RECORD
+    plane: Ray; bounds: ARRAY [0..1] OF Box; child: ARRAY [0..1] OF CARDINAL16
+  END;
+  SightState = RECORD
+    eye, top, bottom, x, y, valid, sectors, nodes: IntPtr;
+    path: POINTER TO Ray;
+    counts: POINTER TO ARRAY [0..1] OF INTEGER;
+    reject: POINTER TO POINTER TO ARRAY [0..536870911] OF CARDINAL8
+  END;
+  Mover = RECORD prev, next: ADDRESS; tick: PROCEDURE(ADDRESS) END;
+  Ceiling = RECORD
+    node: Mover; kind: INTEGER; sector: Area;
+    low, high, speed, crush, direction, tag, saved: INTEGER
+  END;
+  Platform = RECORD
+    node: Mover; sector: Area;
+    speed, low, high, wait, count, status, saved, crush, tag, kind: INTEGER
+  END;
+  Roof = POINTER TO Ceiling;
+  Lift = POINTER TO Platform;
+  Ceilings = POINTER TO ARRAY [0..29] OF Roof;
+  Platforms = POINTER TO ARRAY [0..29] OF Lift;
+  Floor = RECORD
+    node: Mover; kind, crush: INTEGER; sector: Area;
+    direction, special: INTEGER; picture: INTEGER16; dest, speed: INTEGER
+  END;
+  FloorPtr = POINTER TO Floor;
+  Side = POINTER TO Face;
+  Face = RECORD
+    dx, dy: INTEGER; top, bottom, middle: INTEGER16; sector: Area
+  END;
+PROCEDURE getSide(area, wall, side: INTEGER): Side;
+PROCEDURE twoSided(area, wall: INTEGER): INTEGER;
+PROCEDURE P_FindLowestCeilingSurrounding(s: Area): INTEGER;
+PROCEDURE P_ChangeSector(s: Area; crush: INTEGER): INTEGER;
+PROCEDURE TextureHeight(i: INTEGER): INTEGER;
+PROCEDURE CeilingTable(): Ceilings;
+PROCEDURE PlatformTable(): Platforms;
+PROCEDURE SideSector(i: INTEGER): Area;
+PROCEDURE LevelTime(): IntPtr;
+PROCEDURE P_RemoveThinker(node: ADDRESS);
+PROCEDURE P_FindHighestCeilingSurrounding(s: Area): INTEGER;
+PROCEDURE P_FindHighestFloorSurrounding(s: Area): INTEGER;
+PROCEDURE P_FindLowestFloorSurrounding(s: Area): INTEGER;
+PROCEDURE P_FindNextHighestFloor(s: Area; height: INTEGER): INTEGER;
+PROCEDURE T_MovePlane(s: Area; speed, dest, crush, plane, dir: INTEGER): INTEGER;
+PROCEDURE I_Error(msg: ARRAY OF CHAR; SEQ args: BYTE);
+PROCEDURE BindSight(VAR g: SightState);
+PROCEDURE SectorIndex(s: Area): INTEGER;
+PROCEDURE LeafAt(i: INTEGER): Leaf;
+PROCEDURE SegmentAt(i: INTEGER): Segment;
+PROCEDURE BranchAt(i: INTEGER): Branch;
+
+PROCEDURE ThinkerHead(): Node;
+PROCEDURE P_FindMinSurroundingLight(s: Area; max: INTEGER): INTEGER;
+PROCEDURE getNextSector(w: Wall; s: Area): Area;
+PROCEDURE Z_Malloc(bytes, tag: INTEGER; user: ADDRESS): ADDRESS;
+PROCEDURE P_AddThinker(p: ADDRESS);
+PROCEDURE SectorAt(i: INTEGER): Area;
+PROCEDURE GameVersion(): INTEGER;
+PROCEDURE P_FindSectorFromLineTag(w: Wall; after: INTEGER): INTEGER;
+PROCEDURE ActorAction(): ADDRESS;
+PROCEDURE BindMap(VAR g: Globals);
+PROCEDURE LineIndex(w: Wall): INTEGER;
+PROCEDURE Argument(i: INTEGER): ADDRESS;
+PROCEDURE M_CheckParmWithArgs(s: ARRAY OF CHAR; n: INTEGER): INTEGER;
+PROCEDURE M_StrToInt(s: ADDRESS; VAR value: INTEGER): INTEGER;
+PROCEDURE P_BlockThingsIterator(x, y: INTEGER; f: ThingVisitor): INTEGER;
+PROCEDURE P_BlockLinesIterator(x, y: INTEGER; f: WallVisitor): INTEGER;
+PROCEDURE P_PathTraverse(x, y, x2, y2, flags: INTEGER; f: Traverser): INTEGER;
+PROCEDURE R_PointInSubsector(x, y: INTEGER): Subsector;
+PROCEDURE P_PointOnLineSide(x, y: INTEGER; w: Wall): INTEGER;
+PROCEDURE P_BoxOnLineSide(VAR b: Box; w: Wall): INTEGER;
+PROCEDURE P_LineOpening(w: Wall);
+PROCEDURE P_UnsetThingPosition(m: Thing);
+PROCEDURE P_SetThingPosition(m: Thing);
+PROCEDURE P_SetMobjState(m: Thing; state: INTEGER): INTEGER;
+PROCEDURE P_DamageMobj(m, inflictor, source: Thing; amount: INTEGER);
+PROCEDURE P_TouchSpecialThing(item, m: Thing);
+PROCEDURE P_CrossSpecialLine(i, side: INTEGER; m: Thing);
+PROCEDURE P_ShootSpecialLine(m: Thing; w: Wall);
+PROCEDURE P_UseSpecialLine(m: Thing; w: Wall; side: INTEGER): INTEGER;
+PROCEDURE P_SpawnPuff(x, y, z: INTEGER);
+PROCEDURE P_SpawnBlood(x, y, z, damage: INTEGER);
+PROCEDURE P_SpawnMobj(x, y, z, kind: INTEGER): Thing;
+PROCEDURE P_RemoveMobj(m: Thing);
+PROCEDURE P_SubstNullMobj(m: Thing): Thing;
+PROCEDURE P_CheckSight(a, b: Thing): INTEGER;
+PROCEDURE S_StartSound(m: Thing; sound: INTEGER);
+PROCEDURE P_Random(): INTEGER;
+PROCEDURE R_PointToAngle2(x, y, x2, y2: INTEGER): CARDINAL;
+PROCEDURE P_AproxDistance(x, y: INTEGER): INTEGER;
+PROCEDURE FixedMul(a, b: INTEGER): INTEGER;
+PROCEDURE FixedDiv(a, b: INTEGER): INTEGER;
+PROCEDURE GroundFlag(): IntPtr;
+PROCEDURE GameMode(): INTEGER;
+PROCEDURE StateAt(i: INTEGER): ADDRESS;
+PROCEDURE P_MovePsprites(p: View);
+PROCEDURE P_PlayerInSpecialSector(p: View);
+PROCEDURE write(fd: INTEGER; text: ARRAY OF CHAR; length: LONGCARD): LONGINT;
+
+TYPE
+  Button = RECORD
+    wall: Wall;
+    where, texture, time: INTEGER;
+    origin: ADDRESS
+  END;
+  SwitchData = RECORD
+    textures: POINTER TO ARRAY [0..99] OF INTEGER;
+    count: IntPtr;
+    buttons: POINTER TO ARRAY [0..15] OF Button
+  END;
+PROCEDURE SwitchState(VAR data: SwitchData);
+PROCEDURE SwitchSide(number: INTEGER): Side;
+PROCEDURE R_TextureNumForName(name: ADDRESS): INTEGER;
+PROCEDURE EV_VerticalDoor(w: Wall; a: Thing);
+PROCEDURE EV_DoDoor(w: Wall; kind: INTEGER): INTEGER;
+PROCEDURE EV_DoLockedDoor(w: Wall; kind: INTEGER; a: Thing): INTEGER;
+PROCEDURE EV_DoFloor(w: Wall; kind: INTEGER): INTEGER;
+PROCEDURE EV_DoCeiling(w: Wall; kind: INTEGER): INTEGER;
+PROCEDURE EV_DoPlat(w: Wall; kind, amount: INTEGER): INTEGER;
+PROCEDURE EV_BuildStairs(w: Wall; kind: INTEGER): INTEGER;
+PROCEDURE EV_DoDonut(w: Wall): INTEGER;
+PROCEDURE EV_LightTurnOn(w: Wall; level: INTEGER);
+PROCEDURE G_ExitLevel;
+PROCEDURE G_SecretExitLevel;
+TYPE
+  GridData = RECORD
+    width, height: IntPtr;
+    map, lump: POINTER TO POINTER TO ARRAY [0..1073741823] OF INTEGER16;
+    links: POINTER TO POINTER TO ARRAY [0..268435455] OF Thing;
+    hits: POINTER TO ARRAY [0..188] OF Intersection;
+    next: POINTER TO Hit;
+    path: POINTER TO Ray;
+    early, slope: IntPtr;
+    starts: POINTER TO ARRAY [0..19] OF INTEGER16
+  END;
+PROCEDURE BindGrid(VAR g: GridData);
+PROCEDURE WallAt(i: INTEGER): Wall;
+
+TYPE
+  Span = RECORD first, last: INTEGER END;
+  SpanPtr = POINTER TO Span;
+  BspState = RECORD
+    x, y, z, width, sky, leaves: IntPtr;
+    angle, clip, wallAngle: POINTER TO CARDINAL;
+    screen: POINTER TO ARRAY [0..4095] OF INTEGER;
+    current: POINTER TO Segment;
+    front, back: POINTER TO Area;
+    floor, ceiling, draw: POINTER TO ADDRESS;
+    storage: ADDRESS;
+    ranges: POINTER TO ARRAY [0..641] OF Span;
+    limit: POINTER TO SpanPtr
+  END;
+PROCEDURE BindBsp(VAR state: BspState);
+PROCEDURE R_PointToAngle(x, y: INTEGER): CARDINAL;
+PROCEDURE R_PointOnSide(x, y: INTEGER; node: Branch): INTEGER;
+PROCEDURE R_StoreWallRange(first, last: INTEGER);
+PROCEDURE R_FindPlane(height, picture, light: INTEGER): ADDRESS;
+PROCEDURE R_AddSprites(area: Area);
+
+TYPE
+  Clips = POINTER TO ARRAY [0..1279] OF INTEGER16;
+  DrawFn = PROCEDURE;
+  ViewData = RECORD
+    x, y, z, cosine, sine, offset, valid, frames, leaves, nodes: IntPtr;
+    angle, clip: POINTER TO CARDINAL;
+    columns: POINTER TO ARRAY [0..1280] OF CARDINAL;
+    viewer: POINTER TO View;
+    cx, cy, cxFrac, cyFrac, projection, detail, extra: IntPtr;
+    screen: POINTER TO ARRAY [0..4095] OF INTEGER;
+    width, scaled, height, blocks, resolution, sprite, inverse: IntPtr;
+    distances: POINTER TO ARRAY [0..1279] OF INTEGER;
+    slopes: POINTER TO ARRAY [0..799] OF INTEGER;
+    distance: IntPtr;
+    normal: POINTER TO CARDINAL;
+    heights: Clips;
+    sinTable: POINTER TO ARRAY [0..10239] OF INTEGER;
+    cosTable: POINTER TO POINTER TO ARRAY [0..8191] OF INTEGER;
+    tangent: POINTER TO ARRAY [0..4095] OF INTEGER;
+    angles: POINTER TO ARRAY [0..2048] OF CARDINAL;
+    fixed, maps: POINTER TO ADDRESS;
+    scale: POINTER TO ARRAY [0..15], [0..47] OF ADDRESS;
+    bright: POINTER TO ARRAY [0..47] OF ADDRESS;
+    depth: POINTER TO ARRAY [0..15], [0..127] OF ADDRESS;
+    walls: POINTER TO ADDRESS;
+    column, base, fuzz, translate, span: POINTER TO DrawFn;
+    pending, setBlocks, setDetail: IntPtr;
+    normalDraw, lowDraw: ARRAY [0..3] OF DrawFn
+  END;
+PROCEDURE BindView(VAR s: ViewData);
+PROCEDURE SlopeDiv(a, b: CARDINAL): INTEGER;
+PROCEDURE R_InitBuffer(width, height: INTEGER);
+PROCEDURE R_InitData;
+PROCEDURE R_InitPlanes;
+PROCEDURE R_InitSkyMap;
+PROCEDURE R_InitTranslationTables;
+PROCEDURE R_ClearClipSegs;
+PROCEDURE R_ClearDrawSegs;
+PROCEDURE R_ClearPlanes;
+PROCEDURE R_ClearSprites;
+PROCEDURE NetUpdate;
+PROCEDURE R_RenderBSPNode(n: INTEGER);
+PROCEDURE R_DrawPlanes;
+PROCEDURE R_DrawMasked;
+PROCEDURE putchar(c: INTEGER): INTEGER;
+
+TYPE
+  WallSpan = RECORD
+    line: Segment;
+    first, last, scale, finalScale, step: INTEGER;
+    mask: BITSET32;
+    bottom, top: INTEGER;
+    above, below, columns: Clips
+  END;
+  DrawSeg = POINTER TO WallSpan;
+  WallState = RECORD
+    x, stop, textured, floor, ceiling: IntPtr;
+    side: POINTER TO Side;
+    line: POINTER TO Wall;
+    free: POINTER TO ADDRESS;
+    floorClip, ceilingClip, negOne: Clips;
+    translation, heights: POINTER TO POINTER TO ARRAY [0..65535] OF INTEGER;
+    below, above: POINTER TO Clips;
+    scale, top, mid, column, y1, y2, inverse: IntPtr;
+    source, light: POINTER TO ADDRESS
+  END;
+PROCEDURE BindWalls(VAR s: WallState);
+PROCEDURE R_PointToDist(x, y: INTEGER): INTEGER;
+PROCEDURE R_ScaleFromGlobalAngle(a: CARDINAL): INTEGER;
+PROCEDURE R_CheckPlane(p: ADDRESS; first, last: INTEGER): ADDRESS;
+PROCEDURE R_GetColumn(tex, col: INTEGER): ADDRESS;
+PROCEDURE R_DrawMaskedColumn(p: ADDRESS);
+
+TYPE
+  Ints = POINTER TO ARRAY [0..1048575] OF INTEGER;
+  Shorts = POINTER TO ARRAY [0..65535] OF INTEGER16;
+  Offsets = POINTER TO ARRAY [0..65535] OF CARDINAL16;
+  SpriteFrame = RECORD
+    rotate: INTEGER;
+    lumps: ARRAY [0..7] OF INTEGER16;
+    flips: ARRAY [0..7] OF CARDINAL8
+  END;
+  Sprite = RECORD
+    count: INTEGER;
+    frames: POINTER TO ARRAY [0..28] OF SpriteFrame
+  END;
+  SpriteDefs = POINTER TO ARRAY [0..65535] OF Sprite;
+  MaterialState = RECORD
+    first, last, flats, start, stop, images, textures: IntPtr;
+    mask, height, size: POINTER TO Ints;
+    lumps: POINTER TO POINTER TO ARRAY [0..65535] OF Shorts;
+    offsets: POINTER TO POINTER TO ARRAY [0..65535] OF Offsets;
+    flatIds, textureIds, width, left, top: POINTER TO Ints;
+    maps: POINTER TO ADDRESS;
+    flatBytes, textureBytes, spriteBytes: IntPtr;
+    demo, sky, areas, sides, sprites: IntPtr;
+    defs: POINTER TO SpriteDefs
+  END;
+PROCEDURE BindMaterials(VAR s: MaterialState);
+PROCEDURE W_GetNumForName(s: ARRAY OF CHAR): INTEGER;
+PROCEDURE W_GetMap(s: ARRAY OF CHAR): INTEGER;
+PROCEDURE W_CheckNumForName(s: ADDRESS): INTEGER;
+PROCEDURE W_LumpLength(id: INTEGER): INTEGER;
+PROCEDURE W_LumpNameHash(s: ADDRESS): CARDINAL;
+PROCEDURE W_CacheLumpNum(id, tag: INTEGER): ADDRESS;
+PROCEDURE W_ReleaseLumpNum(id: INTEGER);
+PROCEDURE Z_Free(p: ADDRESS);
+PROCEDURE Z_ChangeTag2(p: ADDRESS; tag: INTEGER; file: ARRAY OF CHAR; line: INTEGER);
+PROCEDURE I_ConsoleStdout(): INTEGER;
+PROCEDURE strncasecmp(a, b: ADDRESS; n: LONGCARD): INTEGER;
+PROCEDURE puts(s: ARRAY OF CHAR): INTEGER;
+TYPE
+  Visible = POINTER TO Image;
+  Image = RECORD
+    prev, next: Visible;
+    first, last, x, y, bottom, top, start, scale, step, origin, patch: INTEGER;
+    colors: ADDRESS;
+    flags: BITSET32
+  END;
+  SpriteState = RECORD
+    modified: IntPtr;
+    items: POINTER TO ARRAY [0..127] OF Image;
+    next: POINTER TO Visible;
+    head, overflow: Visible;
+    translation, ramps: POINTER TO ADDRESS
+  END;
+  LumpName = POINTER TO ARRAY [0..7] OF CHAR;
+PROCEDURE BindSprites(VAR s: SpriteState);
+PROCEDURE LumpAt(i: CARDINAL): LumpName;
+PROCEDURE R_PointOnSegSide(x, y: INTEGER; s: Segment): INTEGER;
+PROCEDURE R_RenderMaskedSegRange(d: DrawSeg; first, last: INTEGER);
+
+TYPE
+  Weapon = RECORD ammo, up, down, ready, attack, flash: INTEGER END;
+  WeaponsTable = POINTER TO ARRAY [0..8] OF Weapon;
+PROCEDURE WeaponTable(): WeaponsTable;
+PROCEDURE SwingX(): IntPtr;
+PROCEDURE SwingY(): IntPtr;
+PROCEDURE BulletSlope(): IntPtr;
+PROCEDURE P_AimLineAttack(m: Thing; angle: CARDINAL; reach: INTEGER): INTEGER;
+PROCEDURE P_LineAttack(m: Thing; angle: CARDINAL; reach, slope, damage: INTEGER);
+PROCEDURE P_SpawnPlayerMissile(m: Thing; kind: INTEGER);
+PROCEDURE P_NoiseAlert(target, source: Thing);
+TYPE
+  Ammo = POINTER TO ARRAY [0..3] OF INTEGER;
+  Notices = POINTER TO ARRAY [0..39] OF ADDRESS;
+PROCEDURE AmmoLimits(): Ammo;
+PROCEDURE AmmoClips(): Ammo;
+PROCEDURE PickupText(): Notices;
+PROCEDURE PlayerAt(i: INTEGER): View;
+PROCEDURE ConsolePlayer(): INTEGER;
+PROCEDURE IsNetGame(): INTEGER;
+PROCEDURE GameSkill(): INTEGER;
+PROCEDURE DeathMatch(): INTEGER;
+PROCEDURE AutomapActive(): INTEGER;
+PROCEDURE AM_Stop;
+PROCEDURE P_DropWeapon(p: View);
+PROCEDURE I_Tactile(on, off, power: INTEGER);
+
+TYPE
+  ActorData = RECORD
+    queue: POINTER TO ARRAY [0..127] OF SpawnPoint;
+    times: POINTER TO ARRAY [0..127] OF INTEGER;
+    head, tail: IntPtr;
+    next: POINTER TO Start;
+    deathStarts: POINTER TO ARRAY [0..9] OF SpawnPoint;
+    players: POINTER TO ARRAY [0..3] OF SpawnPoint;
+    noMonsters, respawn, kills, items: IntPtr
+  END;
+PROCEDURE BindActors(VAR a: ActorData);
+PROCEDURE ActorInfo(i: INTEGER): Statistics;
+PROCEDURE PlayerInGame(i: INTEGER): INTEGER;
+PROCEDURE memset(p: ADDRESS; value: INTEGER; size: LONGCARD): ADDRESS;
+PROCEDURE P_TryMove(m: Thing; x, y: INTEGER): INTEGER;
+PROCEDURE P_CheckPosition(m: Thing; x, y: INTEGER): INTEGER;
+PROCEDURE P_SlideMove(m: Thing);
+PROCEDURE P_SetupPsprites(p: View);
+PROCEDURE G_PlayerReborn(i: INTEGER);
+PROCEDURE S_StopSound(m: Thing);
+PROCEDURE ST_Start;
+PROCEDURE HU_Start;
+
+TYPE
+  LevelData = RECORD
+    vertices, segments, areas, leaves, nodes, lines, sides: IntPtr;
+    vertexBase, segmentBase, sectorBase, leafBase, nodeBase, lineBase, sideBase: POINTER TO ADDRESS;
+    reject: POINTER TO POINTER TO ARRAY [0..536870911] OF CARDINAL8;
+    bodies, secrets, frags, par, precache: IntPtr;
+    names: ADDRESS
+  END;
+PROCEDURE BindLevel(VAR g: LevelData);
+PROCEDURE VertexAt(i: INTEGER): Vertex;
+PROCEDURE P_SpawnMapThing(at: Start);
+PROCEDURE S_Start;
+PROCEDURE Z_FreeTags(low, high: INTEGER);
+PROCEDURE P_InitThinkers;
+PROCEDURE R_GetFilterPreference(): INTEGER;
+PROCEDURE R_ClearArt;
+PROCEDURE R_PrecacheLevel;
+PROCEDURE R_CheckFlatNumForName(name: ADDRESS): INTEGER;
+PROCEDURE R_FlatNumForName(name: ADDRESS): INTEGER;
+PROCEDURE W_ReadLump(id: INTEGER; dest: ADDRESS);
+PROCEDURE I_GetMemoryValue(off: CARDINAL; p: ADDRESS; size: INTEGER): INTEGER;
+PROCEDURE M_ClearBox(VAR b: Box);
+PROCEDURE M_AddToBox(VAR b: Box; x, y: INTEGER);
+PROCEDURE M_CheckParm(name: ARRAY OF CHAR): INTEGER;
+PROCEDURE DoomWarnInt(msg: ARRAY OF CHAR; n: INTEGER);
+PROCEDURE DoomFormatInt(p: ADDRESS; size: LONGCARD; fmt: ARRAY OF CHAR; n: INTEGER);
+PROCEDURE G_DeathMatchSpawnPlayer(i: INTEGER);
+PROCEDURE P_SpawnSpecials;
+PROCEDURE P_InitSwitchList;
+PROCEDURE P_InitPicAnims;
+PROCEDURE R_InitSprites(names: ADDRESS);
+TYPE
+  SaveData = RECORD
+    stream, directory: POINTER TO ADDRESS;
+    error, skill, episode, map, time, areas, lines: IntPtr;
+    active: POINTER TO ARRAY [0..3] OF INTEGER;
+    actions: ARRAY [0..6] OF ADDRESS
+  END;
+PROCEDURE BindSave(VAR g: SaveData);
+PROCEDURE G_VanillaVersionCode(): INTEGER;
+PROCEDURE P_AddActiveCeiling(p: ADDRESS);
+PROCEDURE P_AddActivePlat(p: ADDRESS);
+PROCEDURE DoomJoin(parts: ADDRESS; count: LONGCARD): ADDRESS;
+PROCEDURE ftell(f: ADDRESS): LONGINT;
+PROCEDURE fread(p: ADDRESS; width, count: LONGCARD; f: ADDRESS): LONGCARD;
+PROCEDURE fwrite(p: ADDRESS; width, count: LONGCARD; f: ADDRESS): LONGCARD;
+PROCEDURE strlen(s: ADDRESS): LONGCARD;
+PROCEDURE malloc(n: LONGCARD): ADDRESS;
+PROCEDURE memcpy(dest,src: ADDRESS; n: LONGCARD): ADDRESS;
+PROCEDURE strncmp(a,b: ADDRESS; n: LONGCARD): INTEGER;
+TYPE
+  SpecialData = RECORD
+    timer, remaining, limit, time, secrets, areas, lines, flats: IntPtr;
+    count: POINTER TO INTEGER16;
+    scrolling: POINTER TO ARRAY [0..63] OF Wall;
+    textures, pictures: POINTER TO Ints
+  END;
+PROCEDURE BindSpecials(VAR g: SpecialData);
+PROCEDURE R_CheckTextureNumForName(s: ADDRESS): INTEGER;
+PROCEDURE EV_StartLightStrobing(w: Wall);
+PROCEDURE EV_TurnTagLightsOff(w: Wall);
+PROCEDURE EV_StopPlat(w: Wall);
+PROCEDURE EV_CeilingCrushStop(w: Wall): INTEGER;
+PROCEDURE EV_Teleport(w: Wall; side: INTEGER; m: Thing): INTEGER;
+PROCEDURE P_ChangeSwitchTexture(w: Wall; again: INTEGER);
+PROCEDURE P_SpawnLightFlash(s: Area);
+PROCEDURE P_SpawnStrobeFlash(s: Area; dark, sync: INTEGER);
+PROCEDURE P_SpawnGlowingLight(s: Area);
+PROCEDURE P_SpawnFireFlicker(s: Area);
+PROCEDURE P_SpawnDoorCloseIn30(s: Area);
+PROCEDURE P_SpawnDoorRaiseIn5Mins(s: Area; i: INTEGER);
+TYPE FloorTick = PROCEDURE(ADDRESS);
+PROCEDURE FloorAction(): FloorTick;
+PROCEDURE GameTick(): INTEGER;
+PROCEDURE Episode(): INTEGER;
+PROCEDURE FastMonsters(): INTEGER;
+PROCEDURE P_SpawnMissile(m,t: Thing; kind: INTEGER): Thing;
+PROCEDURE P_RadiusAttack(m,source: Thing; damage: INTEGER);
+PROCEDURE P_TeleportMove(m: Thing; x,y: INTEGER): INTEGER;
+PROCEDURE A_ReFire(p: View; layer: Overlay);
+TYPE
+  MapEvent = RECORD kind, code, key, x, y: INTEGER END;
+  Stroke = RECORD x,y,u,v: INTEGER END;
+  Slope = RECORD direct, inverse: INTEGER END;
+  Pixels = POINTER TO ARRAY [0..63999] OF CARDINAL8;
+  AutomapData = RECORD
+    active, view, demo: IntPtr;
+    video: POINTER TO Pixels;
+    code: ADDRESS;
+    east, west, north, south, zoomIn, zoomOut, toggle, maxZoom: IntPtr;
+    follow, grid, mark, clear: IntPtr
+  END;
+PROCEDURE BindAutomap(VAR a: AutomapData);
+PROCEDURE W_CacheLumpName(name: ARRAY OF CHAR; tag: INTEGER): ADDRESS;
+PROCEDURE W_ReleaseLumpName(name: ARRAY OF CHAR);
+PROCEDURE ST_Responder(VAR e: MapEvent): INTEGER;
+PROCEDURE cht_CheckCheat(c: ADDRESS; ch: CHAR): INTEGER;
+PROCEDURE V_DrawPatch(x,y: INTEGER; p: ADDRESS);
+PROCEDURE V_MarkRect(x,y,w,h: INTEGER);
+TYPE
+  BarData = RECORD
+    screen: POINTER TO ADDRESS;
+    text: POINTER TO ARRAY [0..11] OF ADDRESS;
+    mission: IntPtr;
+    god, ammo, keys, music, clip, clip2: ADDRESS;
+    powers: ARRAY [0..6] OF ADDRESS;
+    saw, pos, warp: ADDRESS
+  END;
+  BarNumber = RECORD
+    x,y,width,old: INTEGER; value,on: IntPtr; digits: ADDRESS; data: INTEGER
+  END;
+  BarPercent = RECORD num: BarNumber; sign: ADDRESS END;
+  BarIcon = RECORD
+    x,y,old: INTEGER; value,on: IntPtr; images: ADDRESS; data: INTEGER
+  END;
+PROCEDURE BindStatus(VAR b: BarData);
+PROCEDURE STlib_init;
+PROCEDURE STlib_initNum(VAR n: BarNumber; x,y: INTEGER; digits: ADDRESS; value,on: IntPtr; width: INTEGER);
+PROCEDURE STlib_initPercent(VAR p: BarPercent; x,y: INTEGER; digits: ADDRESS; value,on: IntPtr; sign: ADDRESS);
+PROCEDURE STlib_initMultIcon(VAR i: BarIcon; x,y: INTEGER; pics: ADDRESS; value,on: IntPtr);
+PROCEDURE STlib_initBinIcon(VAR b: BarIcon; x,y: INTEGER; pic: ADDRESS; value,on: IntPtr);
+PROCEDURE STlib_updateNum(VAR n: BarNumber; refresh: INTEGER);
+PROCEDURE STlib_updatePercent(VAR p: BarPercent; refresh: INTEGER);
+PROCEDURE STlib_updateMultIcon(VAR i: BarIcon; refresh: INTEGER);
+PROCEDURE STlib_updateBinIcon(VAR i: BarIcon; refresh: INTEGER);
+PROCEDURE I_SetPalette(p: ADDRESS);
+PROCEDURE V_UseBuffer(p: ADDRESS);
+PROCEDURE V_RestoreBuffer;
+PROCEDURE V_CopyRect(x,y: INTEGER; buffer: ADDRESS; w,h,dx,dy: INTEGER);
+PROCEDURE DoomFormatHex3(p: ADDRESS; n: LONGCARD; fmt: ARRAY OF CHAR; angle,x,y: CARDINAL);
+PROCEDURE M_Random(): INTEGER;
+PROCEDURE cht_GetParam(c,buf: ADDRESS);
+PROCEDURE S_ChangeMusic(track,repeat: INTEGER);
+PROCEDURE P_GivePower(p: View; i: INTEGER): INTEGER;
+PROCEDURE G_DeferedInitNew(skill,ep,map: INTEGER);
+TYPE
+  Score = RECORD
+    active, kills, items, secrets, time: INTEGER;
+    frags: ARRAY [0..3] OF INTEGER;
+    score: INTEGER
+  END;
+  Results = RECORD
+    episode, secret, last, next, kills, items, secrets, frags, par, local: INTEGER;
+    players: ARRAY [0..3] OF Score
+  END;
+  Snapshot = POINTER TO Results;
+PROCEDURE G_WorldDone;
+TYPE
+  Key = POINTER TO INTEGER;
+  Keys = POINTER TO RECORD
+    right, left, up, down, strafeLeft, strafeRight, fire, use, strafe, speed, pause, refresh: Key;
+    mouseFire, mouseStrafe, mouseForward, mouseJump, mouseLeft, mouseRight, mouseBack,
+    mouseUse, mousePrev, mouseNext: Key;
+    joyFire, joyStrafe, joyUse, joySpeed, joyLeft, joyRight, joyJump, joyPrev, joyNext,
+    joyMenu, doubleClick: Key;
+    flyUp, flyDown, flyCenter, lookUp, lookDown, lookCenter, invLeft, invRight, artifact,
+    jump, all, health, poison, blast, teleport, other, egg, protection: Key;
+    useHealth, query, mission, pop, invKey, home, last, invUse, drop: Key;
+    weapons: ARRAY [1..8] OF Key;
+    prevWeapon, nextWeapon, north, south, east, west, zoomIn, zoomOut, map, maxZoom,
+    follow, grid, mark, clear: Key;
+    activate, menuUp, menuDown, menuLeft, menuRight, back, forward, confirm, cancel,
+    help, save, load, volume, detail, quickSave, endGame, messages, quickLoad, quit,
+    gamma, increase, decrease, screenshot, demoQuit, spy, chat: Key;
+    player: POINTER TO ARRAY [1..8] OF INTEGER
+  END;
+PROCEDURE ControlAddresses(): Keys;
+TYPE
+  MenuText = POINTER TO ARRAY [0..65535] OF CHAR;
+  MenuFont = POINTER TO RECORD width,height: INTEGER16 END;
+  MenuData = RECORD
+    messages,sensitivity,detail,blocks,quick,active,help: IntPtr;
+    timer,skull: POINTER TO INTEGER16;
+    chat,urgent,vanilla,gamma,sfx,music,demo,testing,dev,user,state,mission: IntPtr;
+    text: POINTER TO ARRAY [0..21] OF MenuText;
+    quit1,quit2: POINTER TO ARRAY [0..7] OF MenuText;
+    font: POINTER TO ARRAY [0..62] OF MenuFont
+  END;
+PROCEDURE BindMenus(VAR m: MenuData);
+PROCEDURE DoomDesktop(): INTEGER;
+PROCEDURE DesktopPreference(i,fallback: INTEGER): INTEGER;
+PROCEDURE P_SaveGameFile(i: INTEGER): ADDRESS;
+PROCEDURE M_StringCopy(dst,src: ADDRESS; n: LONGCARD): INTEGER;
+PROCEDURE DoomFormatText(dst: ADDRESS; n: LONGCARD; fmt,s: ADDRESS);
+PROCEDURE fopen(name: ADDRESS; mode: ARRAY OF CHAR): ADDRESS;
+PROCEDURE fclose(f: ADDRESS): INTEGER;
+PROCEDURE strcmp(a,b: ADDRESS): INTEGER;
+PROCEDURE toupper(c: INTEGER): INTEGER;
+PROCEDURE G_LoadGame(path: ADDRESS);
+PROCEDURE G_CanSave(): INTEGER;
+PROCEDURE M_LoadResult(success: INTEGER);
+PROCEDURE G_SaveGame(i: INTEGER; name: ADDRESS);
+PROCEDURE G_ScreenShot;
+PROCEDURE D_StartTitle;
+PROCEDURE D_DoAdvanceDemo;
+PROCEDURE DoomCheckFile(file: ADDRESS): INTEGER;
+PROCEDURE DoomSealFile(file: ADDRESS): INTEGER;
+PROCEDURE DoomTempPath(path: ADDRESS): ADDRESS;
+PROCEDURE DoomReplaceFile(temp,path: ADDRESS): INTEGER;
+PROCEDURE R_SetViewSize(blocks,detail: INTEGER);
+PROCEDURE S_SetSfxVolume(n: INTEGER);
+PROCEDURE S_SetMusicVolume(n: INTEGER);
+PROCEDURE I_WaitVBL(tics: INTEGER);
+PROCEDURE I_GetTime(): INTEGER;
+PROCEDURE I_Quit;
+TYPE
+  DemoBytes = POINTER TO ARRAY [0..2147483646] OF CARDINAL8;
+  Commands = POINTER TO ARRAY [0..3] OF Command;
+  GameBindings = RECORD
+    action,state,wipe,skill,episode,map,respawn,paused,sendPause,sendSave,user,timing,
+    noDraw,view,dm,net: IntPtr;
+    active: POINTER TO ARRAY [0..3] OF INTEGER;
+    local,display,start,kills,items,secrets,recording,longTics,low,playback,netDemo,single: IntPtr;
+    buffer,cursor,limit: POINTER TO DemoBytes;
+    cache,test,speed: IntPtr;
+    results: Snapshot;
+    forward,side: POINTER TO ARRAY [0..1] OF INTEGER;
+    turn: POINTER TO ARRAY [0..2] OF INTEGER;
+    dx,dy,bodies,saveLimit,demoLimit,mission,automap,respawnFlag,fast,noMonsters,
+    singleTics,time,tic,dup: IntPtr;
+    commands: POINTER TO Commands;
+    sensitivity,skyFlat,sky,random,resize: IntPtr;
+    sine: POINTER TO ARRAY [0..10239] OF INTEGER;
+    tangent: POINTER TO ARRAY [0..4095] OF INTEGER;
+    names: POINTER TO ARRAY [0..3] OF ADDRESS
+  END;
+PROCEDURE BindGame(VAR g: GameBindings);
+PROCEDURE P_SetupLevel(ep,map,mask,skill: INTEGER);
+PROCEDURE P_SpawnPlayer(VAR p: SpawnPoint);
+PROCEDURE M_ClearRandom;
+PROCEDURE R_ExecuteSetViewSize;
+PROCEDURE R_FillBackScreen;
+PROCEDURE S_PauseSound;
+PROCEDURE S_ResumeSound;
+PROCEDURE M_StartControlPanel;
+PROCEDURE HU_dequeueChatChar(): CARDINAL8;
+PROCEDURE HU_Responder(VAR e: MapEvent): INTEGER;
+PROCEDURE AM_Responder(VAR e: MapEvent): INTEGER;
+PROCEDURE F_Responder(VAR e: MapEvent): INTEGER;
+PROCEDURE P_Ticker;
+PROCEDURE ST_Ticker;
+PROCEDURE AM_Ticker;
+PROCEDURE HU_Ticker;
+PROCEDURE WI_Ticker;
+PROCEDURE F_Ticker;
+PROCEDURE D_PageTicker;
+PROCEDURE D_AdvanceDemo;
+PROCEDURE F_StartFinale;
+PROCEDURE WI_Start(s: Snapshot);
+PROCEDURE WI_End;
+PROCEDURE StatCopy(s: Snapshot);
+PROCEDURE V_ScreenShot(fmt: ARRAY OF CHAR);
+PROCEDURE Z_CheckHeap;
+PROCEDURE M_WriteFile(name,data: ADDRESS; n: INTEGER): INTEGER;
+PROCEDURE M_TempFile(name: ARRAY OF CHAR): ADDRESS;
+PROCEDURE remove(path: ADDRESS): INTEGER;
+PROCEDURE rename(src,dst: ADDRESS): INTEGER;
+PROCEDURE atoi(s: ADDRESS): INTEGER;
+PROCEDURE P_TempSaveGameFile(): ADDRESS;
+PROCEDURE P_ReadSaveGameHeader(): INTEGER;
+PROCEDURE P_ReadSaveGameEOF(): INTEGER;
+PROCEDURE P_WriteSaveGameHeader(s: ADDRESS);
+PROCEDURE P_WriteSaveGameEOF;
+PROCEDURE P_ArchivePlayers;
+PROCEDURE P_ArchiveWorld;
+PROCEDURE P_ArchiveThinkers;
+PROCEDURE P_ArchiveSpecials;
+PROCEDURE P_UnArchivePlayers;
+PROCEDURE P_UnArchiveWorld;
+PROCEDURE P_UnArchiveThinkers;
+PROCEDURE P_UnArchiveSpecials;
+PROCEDURE DoomFormatPair(p: ADDRESS; n: LONGCARD; fmt: ARRAY OF CHAR; a,b: INTEGER);
+PROCEDURE DoomDemoWarning(n,expected: INTEGER; description: ARRAY OF CHAR);
+PROCEDURE DoomReportTime(tics,elapsed: INTEGER; fps: REAL);
+TYPE
+  StartupData = RECORD
+    saveDir,iwad,page,description,config: POINTER TO ADDRESS;
+    dev,auto,advance,store,bfg,started,skill,episode,map,load,sequence,ticks,endoom: IntPtr;
+    mode,version,modified,help,menu,visible,saver,drone: IntPtr;
+    height,width,x,y,sfx,music,messages,blocks,detail,channels,limit: IntPtr;
+    keys: POINTER TO ARRAY [0..7] OF INTEGER;
+    macros: POINTER TO ARRAY [0..9] OF ADDRESS;
+    count: POINTER TO CARDINAL;
+    text: POINTER TO ARRAY [0..27] OF ADDRESS;
+    versions,labels: POINTER TO ARRAY [0..9] OF ADDRESS
+  END;
+  EventPtr = POINTER TO MapEvent;
+  ExitHook = PROCEDURE;
+  MouseGrab = PROCEDURE (): INTEGER;
+PROCEDURE BindStartup(VAR d: StartupData);
+PROCEDURE D_PopEvent(): EventPtr;
+PROCEDURE M_Responder(VAR e: MapEvent): INTEGER;
+PROCEDURE G_Responder(VAR e: MapEvent): INTEGER;
+PROCEDURE wipe_StartScreen(x,y,w,h: INTEGER): INTEGER;
+PROCEDURE wipe_EndScreen(x,y,w,h: INTEGER): INTEGER;
+PROCEDURE wipe_ScreenWipe(kind,x,y,w,h,ticks: INTEGER): INTEGER;
+PROCEDURE HU_Erase;
+PROCEDURE AM_Drawer;
+PROCEDURE ST_Drawer(full,redraw: INTEGER);
+PROCEDURE WI_Drawer;
+PROCEDURE F_Drawer;
+PROCEDURE I_UpdateNoBlit;
+PROCEDURE R_RenderPlayerView(p: View);
+PROCEDURE HU_Drawer;
+PROCEDURE R_DrawViewBorder;
+PROCEDURE V_DrawMouseSpeedBox(n: INTEGER);
+PROCEDURE V_DrawPatchDirect(x,y: INTEGER; p: ADDRESS);
+PROCEDURE M_Drawer;
+PROCEDURE I_FinishUpdate;
+PROCEDURE I_Sleep(ms: INTEGER);
+PROCEDURE M_ApplyPlatformDefaults;
+PROCEDURE I_BindVideoVariables;
+PROCEDURE I_BindJoystickVariables;
+PROCEDURE I_BindSoundVariables;
+PROCEDURE M_BindBaseControls;
+PROCEDURE M_BindWeaponControls;
+PROCEDURE M_BindMapControls;
+PROCEDURE M_BindMenuControls;
+PROCEDURE M_BindChatControls(count: INTEGER);
+PROCEDURE M_BindVariable(name: ARRAY OF CHAR; p: ADDRESS);
+PROCEDURE I_StartFrame;
+PROCEDURE TryRunTics;
+PROCEDURE S_UpdateSounds(m: Thing);
+PROCEDURE G_BeginRecording;
+PROCEDURE I_SetWindowTitle(s: ADDRESS);
+PROCEDURE I_GraphicsCheckCommandLine;
+PROCEDURE I_SetGrabMouseCallback(f: MouseGrab);
+PROCEDURE I_InitGraphics;
+PROCEDURE I_EnableLoadingDisk;
+PROCEDURE D_StartGameLoop;
+PROCEDURE S_StartMusic(track: INTEGER);
+PROCEDURE G_DeferedPlayDemo(name: ADDRESS);
+PROCEDURE strcasecmp(a,b: ADDRESS): INTEGER;
+PROCEDURE DoomPrintText(fmt,s: ADDRESS);
+PROCEDURE DoomPrintPair(fmt: ARRAY OF CHAR; a,b: ADDRESS);
+PROCEDURE DoomPrintInt(fmt: ARRAY OF CHAR; n: INTEGER);
+PROCEDURE I_Endoom(p: ADDRESS);
+PROCEDURE exit(code: INTEGER);
+PROCEDURE I_AtExit(run: ExitHook; errors: INTEGER);
+PROCEDURE I_PrintBanner(msg: ARRAY OF CHAR);
+PROCEDURE Z_Init;
+PROCEDURE I_DisplayFPSDots(on: INTEGER);
+PROCEDURE DoomPathSeparator(): INTEGER;
+PROCEDURE M_SetConfigDir(s: ADDRESS);
+PROCEDURE ArgumentCount(): INTEGER;
+PROCEDURE V_Init;
+PROCEDURE M_SetConfigFilenames(a,b: ARRAY OF CHAR);
+PROCEDURE M_LoadDefaults;
+PROCEDURE M_SaveDefaults;
+PROCEDURE D_FindIWAD(mask: INTEGER; mission: IntPtr): ADDRESS;
+PROCEDURE W_AddFile(path: ADDRESS): ADDRESS;
+PROCEDURE W_CheckCorrectIWAD(mission: INTEGER);
+PROCEDURE W_ParseCommandLine(): INTEGER;
+PROCEDURE M_StringEndsWith(path: ADDRESS; suffix: ARRAY OF CHAR): INTEGER;
+PROCEDURE G_CheckDemoStatus(): INTEGER;
+PROCEDURE W_GenerateHashTable;
+PROCEDURE M_GetSaveGameDir(name: ADDRESS): ADDRESS;
+PROCEDURE D_SaveGameIWADName(id: INTEGER): ADDRESS;
+PROCEDURE I_PrintDivider;
+PROCEDURE I_PrintStartupBanner(name: ADDRESS);
+PROCEDURE I_CheckIsScreensaver;
+PROCEDURE I_InitTimer;
+PROCEDURE I_InitJoystick;
+PROCEDURE I_InitSound(prefix: INTEGER);
+PROCEDURE I_InitMusic;
+PROCEDURE D_ConnectNetGame;
+PROCEDURE M_Init;
+PROCEDURE R_Init;
+PROCEDURE P_Init;
+PROCEDURE S_Init(sfx,songs: INTEGER);
+PROCEDURE D_CheckNetGame;
+PROCEDURE HU_Init;
+PROCEDURE ST_Init;
+PROCEDURE StatDump;
+PROCEDURE G_RecordDemo(name: ADDRESS);
+PROCEDURE G_TimeDemo(name: ADDRESS);
+PROCEDURE G_InitNew(skill,ep,map: INTEGER);
+PROCEDURE R_BeginView(): INTEGER;
+PROCEDURE R_EndView(height: INTEGER);
+PROCEDURE R_ResetView;
+PROCEDURE R_ViewPixels(): ADDRESS;
+PROCEDURE R_RenderScale(): INTEGER;
+PROCEDURE R_ArtScale(): INTEGER;
+PROCEDURE R_WallArt(id: INTEGER): ADDRESS;
+PROCEDURE R_SpriteArt(id: INTEGER; data: ADDRESS): ADDRESS;
+PROCEDURE R_SelectFlat(id: INTEGER; data: ADDRESS);
+PROCEDURE R_FlatPixels(): ADDRESS;
+PROCEDURE R_MarkPlane(ptr: ADDRESS; x, a, b: INTEGER);
+PROCEDURE R_ReserveOpenings(n: INTEGER): ADDRESS;
+PROCEDURE R_DrawGrate(id, col: INTEGER);
+PROCEDURE R_DrawTexture(id, u: INTEGER);
+PROCEDURE free(ptr: ADDRESS);
+END MapAPI.

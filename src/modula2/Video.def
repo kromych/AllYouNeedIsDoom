@@ -1,0 +1,73 @@
+DEFINITION MODULE FOR "C" Video;
+FROM SYSTEM IMPORT ADDRESS;
+TYPE
+  Pixels = POINTER TO ARRAY [0..1023999] OF CARDINAL8;
+  Column = RECORD
+    x, first, last, step, mid, center, height, fuzz: INTEGER;
+    video, source, light, ramp, maps: Pixels
+  END;
+  Span = RECORD
+    y, first, last, xfrac, yfrac, xstep, ystep: INTEGER;
+    video, source, light: Pixels
+  END;
+  Window = RECORD
+    width, height, x, y, mode: INTEGER;
+    video: Pixels
+  END;
+
+PROCEDURE GetColumn(VAR c: Column);
+PROCEDURE GetSpan(VAR s: Span);
+PROCEDURE GetWindow(VAR w: Window);
+PROCEDURE SetWindow(x, y: INTEGER);
+PROCEDURE SetSpan(first, last: INTEGER);
+PROCEDURE SetFuzz(first, last, pos: INTEGER);
+PROCEDURE SetRamps(p: Pixels);
+PROCEDURE Z_Malloc(bytes, tag: INTEGER; user: ADDRESS): Pixels;
+PROCEDURE Z_Free(p: Pixels);
+PROCEDURE W_CacheLumpName(name: ARRAY OF CHAR; tag: INTEGER): Pixels;
+PROCEDURE R_CacheFlat(name: ARRAY OF CHAR): Pixels;
+PROCEDURE V_UseBuffer(p: Pixels);
+PROCEDURE V_RestoreBuffer;
+PROCEDURE V_DrawPatch(x, y: INTEGER; patch: Pixels);
+PROCEDURE V_MarkRect(x, y, width, height: INTEGER);
+PROCEDURE I_ReadScreen(p: Pixels);
+PROCEDURE V_DrawBlock(x, y, w, h: INTEGER; p: Pixels);
+PROCEDURE M_Random(): INTEGER;
+
+TYPE
+  Clip = PROCEDURE(ADDRESS, INTEGER, INTEGER): INTEGER;
+  CanvasState = RECORD
+    video, tint, xla: POINTER TO Pixels;
+    dirty: ADDRESS;
+    mouse, threshold: POINTER TO INTEGER;
+    acceleration: POINTER TO REAL
+  END;
+PROCEDURE BindCanvas(VAR g: CanvasState);
+PROCEDURE I_GetPaletteIndex(r, g, b: INTEGER): INTEGER;
+PROCEDURE I_Error(s: ARRAY OF CHAR);
+PROCEDURE M_AddToBox(b: ADDRESS; x, y: INTEGER);
+PROCEDURE M_WriteFile(path, data: ADDRESS; length: INTEGER): INTEGER;
+PROCEDURE M_FileExists(path: ADDRESS): INTEGER;
+PROCEDURE DoomShotName(path, format: ADDRESS; index: INTEGER; ext: ARRAY OF CHAR);
+PROCEDURE memcpy(dst, src: ADDRESS; count: LONGCARD): ADDRESS;
+PROCEDURE memset(dst: ADDRESS; c: INTEGER; count: LONGCARD): ADDRESS;
+TYPE
+  InitMode = PROCEDURE(Pixels);
+  DrawMode = PROCEDURE(INTEGER, INTEGER, INTEGER, INTEGER): INTEGER;
+  Mode = RECORD
+    width, height: INTEGER;
+    init: InitMode;
+    draw: DrawMode;
+    poor: INTEGER
+  END;
+  ModePtr = POINTER TO Mode;
+PROCEDURE ScreenMode(index: INTEGER): ModePtr;
+PROCEDURE M_CheckParm(name: ARRAY OF CHAR): INTEGER;
+PROCEDURE puts(text: ARRAY OF CHAR): INTEGER;
+PROCEDURE R_RenderScale(): INTEGER;
+PROCEDURE R_ArtScale(): INTEGER;
+PROCEDURE R_WallArt(id: INTEGER): ADDRESS;
+PROCEDURE R_SpriteArt(id: INTEGER; data: ADDRESS): ADDRESS;
+PROCEDURE R_SelectFlat(id: INTEGER; data: ADDRESS);
+PROCEDURE R_FlatPixels(): ADDRESS;
+END Video.

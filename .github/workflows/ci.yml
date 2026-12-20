@@ -1,0 +1,235 @@
+name: Engine, replay and desktop
+on:
+  push:
+    # A release tag points to the same commit already tested on the branch.
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inputs:
+    name: Fetch and verify shared build inputs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: kromych/badc
+          ref: 9e001a531c26733b5a51a1c04ccb6c99857d4205
+          path: build/compiler
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Reuse pinned downloads across workflow runs
+        uses: actions/cache@v5
+        with:
+          key: shared-inputs-v1-${{ hashFiles('tools/assets.py', 'tools/raylib.py', 'build/compiler/Cargo.lock') }}
+          path: |
+            data/freedoom-0.13.0.zip
+            data/raylib-*.tar.gz
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+      - name: Verify Freedoom and raylib, and vendor locked Cargo dependencies
+        run: python tools/ci_inputs.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inputs
+          path: build/inputs.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+
+  lint:
+    needs: inputs
+    name: Python, workflows and C support
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: inputs
+      - name: Restore verified sources and game data
+        run: tar -xzf inputs.tar.gz
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Lint tools and tests
+        run: |
+          python -m pip install ruff==0.14.10
+          ruff check tools tests
+      - name: Lint GitHub Actions
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 -config-file .github/actionlint.yaml .github/workflows/*.yml
+      - name: Check host bindings and C tests with Clang
+        run: python tools/lint.py --lang c
+
+  native:
+    needs: inputs
+    name: ${{ matrix.target }} / ${{ matrix.language }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [hare, modula2, c3, zig, rust]
+        target: [linux-x64, linux-aarch64, windows-x64, windows-arm64, macos-aarch64]
+        include:
+          - runner: ubuntu-24.04
+            target: linux-x64
+            rust: x86_64-unknown-linux-gnu
+          - runner: ubuntu-24.04-arm
+            target: linux-aarch64
+            rust: aarch64-unknown-linux-gnu
+          - runner: windows-2025
+            target: windows-x64
+            rust: x86_64-pc-windows-msvc
+          - runner: windows-11-arm
+            target: windows-arm64
+            rust: aarch64-pc-windows-msvc
+          - runner: macos-15
+            target: macos-aarch64
+            rust: aarch64-apple-darwin
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: inputs
+      - name: Restore verified sources and game data
+        run: tar -xzf inputs.tar.gz
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust }}
+          components: ${{ matrix.language == 'rust' && 'clippy,rustfmt' || '' }}
+      - uses: mlugg/setup-zig@v2
+        if: matrix.language == 'zig'
+        with:
+          version: 0.17.1
+      - name: Verify harness and reference data
+        run: python -m unittest discover -s tests -v
+      - name: Install compiler through Cargo
+        env:
+          # Keep compiler bootstrap time down. Each game still builds twice.
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: '1'
+          CARGO_NET_OFFLINE: 'true'
+        run: python tools/install.py --path build/compiler --standalone-zig
+      - name: Lint ${{ matrix.language }} sources
+        run: python tools/lint.py --lang ${{ matrix.language }}
+      - name: Check and unpack Freedoom
+        id: assets
+        run: python tools/assets.py data/freedoom-0.13.0.zip
+      - name: Desktop, MUS, MIDI and raylib at -O0
+        run: python tools/desktop.py --smoke --opt O0 --target ${{ matrix.target }} --lang ${{ matrix.language }} --zig zig
+      - name: Desktop, MUS, MIDI and raylib at -O
+        if: ${{ !cancelled() && steps.assets.outcome == 'success' }}
+        run: python tools/desktop.py --smoke --opt O --target ${{ matrix.target }} --lang ${{ matrix.language }} --zig zig
+      - name: Engine tests and full replay at -O0
+        if: ${{ !cancelled() && steps.assets.outcome == 'success' }}
+        run: python tools/check.py --opt O0 --target ${{ matrix.target }} --lang ${{ matrix.language }} --zig zig
+      - name: Engine tests and full replay at -O
+        if: ${{ !cancelled() && steps.assets.outcome == 'success' }}
+        run: python tools/check.py --opt O --target ${{ matrix.target }} --lang ${{ matrix.language }} --zig zig
+      - name: Keep the tested optimized executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-${{ matrix.target }}-${{ matrix.language }}
+          # Preserve the language directory below O when merging the five artifacts.
+          path: build/desktop/${{ matrix.target }}/O/*/play*
+          if-no-files-found: error
+          retention-days: 2
+      - name: Save failed comparisons
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostics-${{ matrix.target }}-${{ matrix.language }}
+          path: |
+            build/${{ matrix.target }}/**/*.txt
+            build/${{ matrix.target }}/**/*.log
+            build/desktop/**/*.log
+            build/**/objects.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  package:
+    name: Verify archive on ${{ matrix.target }}
+    needs: native
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            runner: ubuntu-24.04
+          - target: linux-aarch64
+            runner: ubuntu-24.04-arm
+          - target: macos-aarch64
+            runner: macos-15
+          - target: windows-x64
+            runner: windows-2025
+            mesa: 904093888e5ddd8a07388929341a75499f45ff6c5c2927fe2ad071a6ad004de8
+          - target: windows-arm64
+            runner: windows-11-arm
+            mesa: b71d3817287eb3ef0f4306b777f68a11e3674e9c1e869e5c83717b60adc15576
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: inputs
+      - name: Restore verified sources and game data
+        run: tar -xzf inputs.tar.gz
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: game-${{ matrix.target }}-*
+          path: build/desktop/${{ matrix.target }}/O
+          merge-multiple: true
+      - name: Verify the Linux archive and all five windows under X11
+        if: runner.os == 'Linux'
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1 libgl1-mesa-dri libglx-mesa0 libxi6 libxrandr2 libxext6 libasound2t64
+          xvfb-run -a -s '-screen 0 1280x1024x24 +extension GLX' python tools/package.py --target ${{ matrix.target }} --window-test --freedoom data/freedoom-0.13.0.zip
+      - name: Verify the Windows archive and all five windows with software OpenGL
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $arch = '${{ matrix.target }}'.Split('-')[1]
+          $url = "https://github.com/mmozeiko/build-mesa/releases/download/26.3.2/mesa-llvmpipe-$arch-26.3.2.7z"
+          Invoke-WebRequest $url -OutFile build/mesa.7z -MaximumRetryCount 3
+          if ((Get-FileHash build/mesa.7z -Algorithm SHA256).Hash -ne '${{ matrix.mesa }}') {
+            throw 'Unexpected Mesa archive checksum'
+          }
+          7z e -r -y build/mesa.7z opengl32.dll -obuild/mesa
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to extract Mesa' }
+          python tools/package.py --target ${{ matrix.target }} --window-test --freedoom data/freedoom-0.13.0.zip --opengl32 build/mesa/opengl32.dll
+      - name: Verify the macOS archive and all five windows
+        if: runner.os == 'macOS'
+        run: python tools/package.py --target ${{ matrix.target }} --window-test --freedoom data/freedoom-0.13.0.zip
+      - name: Keep the verified release archive and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-${{ matrix.target }}
+          path: build/dist/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Save package logs and failed window captures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-${{ matrix.target }}
+          path: build/verification/
+          if-no-files-found: ignore
+          retention-days: 7

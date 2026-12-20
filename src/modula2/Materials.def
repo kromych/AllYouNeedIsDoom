@@ -1,0 +1,24 @@
+DEFINITION MODULE Materials;
+FROM SYSTEM IMPORT ADDRESS;
+PROCEDURE ["C"] R_DrawColumnInCache(src, dst: ADDRESS; y, height: INTEGER);
+PROCEDURE ["C"] R_GenerateLookup(id: INTEGER);
+PROCEDURE ["C"] R_GenerateComposite(id: INTEGER);
+PROCEDURE ["C"] R_GetColumn(id, x: INTEGER): ADDRESS;
+PROCEDURE ["C"] R_InitTextures;
+PROCEDURE ["C"] R_InitFlats;
+PROCEDURE ["C"] R_CheckFlatNumForName(name: ADDRESS): INTEGER;
+PROCEDURE ["C"] R_FlatLump(pic: INTEGER): INTEGER;
+PROCEDURE ["C"] R_CacheFlat(name: ADDRESS): ADDRESS;
+PROCEDURE ["C"] R_InitSpriteLumps;
+PROCEDURE ["C"] R_InitColormaps;
+PROCEDURE ["C"] R_InitData;
+PROCEDURE ["C"] R_FlatNumForName(name: ADDRESS): INTEGER;
+PROCEDURE ["C"] R_CheckTextureNumForName(name: ADDRESS): INTEGER;
+PROCEDURE ["C"] R_TextureNumForName(name: ADDRESS): INTEGER;
+PROCEDURE ["C"] R_ClearArt;
+PROCEDURE ["C"] R_PrecacheLevel;
+PROCEDURE ["C"] R_WallArt(id: INTEGER): ADDRESS;
+PROCEDURE ["C"] R_SpriteArt(id: INTEGER; data: ADDRESS): ADDRESS;
+PROCEDURE ["C"] R_SelectFlat(id: INTEGER; data: ADDRESS);
+PROCEDURE ["C"] R_FlatPixels(): ADDRESS;
+END Materials.

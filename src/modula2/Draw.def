@@ -1,0 +1,17 @@
+DEFINITION MODULE Draw;
+PROCEDURE ["C"] R_InitBuffer(width, height: INTEGER);
+PROCEDURE ["C"] R_InitTranslationTables;
+PROCEDURE ["C"] R_DrawColumn;
+PROCEDURE ["C"] R_DrawColumnLow;
+PROCEDURE ["C"] R_DrawTranslatedColumn;
+PROCEDURE ["C"] R_DrawTranslatedColumnLow;
+PROCEDURE ["C"] R_DrawFuzzColumn;
+PROCEDURE ["C"] R_DrawFuzzColumnLow;
+PROCEDURE ["C"] R_DrawSpan;
+PROCEDURE ["C"] R_DrawSpanLow;
+PROCEDURE ["C"] R_FillBackScreen;
+PROCEDURE ["C"] R_VideoErase(start: CARDINAL; count: INTEGER);
+PROCEDURE ["C"] R_DrawViewBorder;
+PROCEDURE ["C"] R_DrawGrate(id, col: INTEGER);
+PROCEDURE ["C"] R_DrawTexture(id, u: INTEGER);
+END Draw.

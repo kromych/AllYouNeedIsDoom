@@ -1,0 +1,43 @@
+DEFINITION MODULE GameLoop;
+FROM SYSTEM IMPORT ADDRESS;
+FROM LoopIO IMPORT Task;
+TYPE
+  Command = RECORD
+    movement: INTEGER;
+    chat, buttons, check, extra: CARDINAL8;
+    inventory, look: INTEGER
+  END;
+  Commands = ARRAY [0..7] OF Command;
+  Mask = ARRAY [0..7] OF INTEGER;
+  List = POINTER TO Commands;
+  Flags = POINTER TO Mask;
+  BuildTask = PROCEDURE (VAR Command, INTEGER);
+  RunTask = PROCEDURE (List, Flags);
+  Hooks = POINTER TO Interface;
+  Interface = RECORD
+    events: Task; build: BuildTask; run: RunTask; menu: Task
+  END;
+  Connect = RECORD
+    mode, mission, lowres, observer, capacity, freedoom: INTEGER;
+    wad, patch: ARRAY [0..19] OF CARDINAL8;
+    playerClass: INTEGER
+  END;
+  Settings = RECORD
+    dup, extra: INTEGER;
+    deathmatch, episode, noMonsters, fast, respawn, map, skill, version, lowres: INTEGER;
+    sync: INTEGER;
+    limit, save, random: INTEGER;
+    count, local: INTEGER;
+    classes: ARRAY [0..7] OF INTEGER
+  END;
+PROCEDURE ["C"] D_RegisterLoopCallbacks(h: Hooks);
+PROCEDURE ["C"] D_QuitNetGame;
+PROCEDURE ["C"] D_InitNetGame(VAR info: Connect): INTEGER;
+PROCEDURE ["C"] D_StartNetGame(VAR s: Settings; ready: ADDRESS);
+PROCEDURE ["C"] D_StartGameLoop;
+PROCEDURE ["C"] NetUpdate;
+PROCEDURE ["C"] D_ReceiveTic(cmds: List; mask: Flags);
+PROCEDURE ["C"] TryRunTics;
+PROCEDURE ["C"] D_ConnectNetGame;
+PROCEDURE ["C"] D_CheckNetGame;
+END GameLoop.

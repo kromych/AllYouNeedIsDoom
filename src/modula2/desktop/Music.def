@@ -1,0 +1,14 @@
+DEFINITION MODULE Music;
+FROM SYSTEM IMPORT ADDRESS;
+PROCEDURE ["C"] DoomMusicFrame(VAR left, right: INTEGER);
+PROCEDURE ["C"] I_InitMusic;
+PROCEDURE ["C"] I_ShutdownMusic;
+PROCEDURE ["C"] I_SetMusicVolume(volume: INTEGER);
+PROCEDURE ["C"] I_PauseSong;
+PROCEDURE ["C"] I_ResumeSong;
+PROCEDURE ["C"] I_RegisterSong(data: ADDRESS; length: INTEGER): ADDRESS;
+PROCEDURE ["C"] I_UnRegisterSong(handle: ADDRESS);
+PROCEDURE ["C"] I_PlaySong(handle: ADDRESS; looping: INTEGER);
+PROCEDURE ["C"] I_StopSong;
+PROCEDURE ["C"] I_MusicIsPlaying(): INTEGER;
+END Music.

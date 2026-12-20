@@ -1,0 +1,19 @@
+DEFINITION MODULE Map;
+FROM MapAPI IMPORT Thing, Area, Player, View, Wall;
+PROCEDURE ["C"] P_TeleportMove(m: Thing; x, y: INTEGER): INTEGER;
+PROCEDURE ["C"] P_CheckPosition(m: Thing; x, y: INTEGER): INTEGER;
+PROCEDURE ["C"] P_TryMove(m: Thing; x, y: INTEGER): INTEGER;
+PROCEDURE ["C"] P_ThingHeightClip(m: Thing): INTEGER;
+PROCEDURE ["C"] P_SlideMove(m: Thing);
+PROCEDURE ["C"] P_AimLineAttack(m: Thing; angle: CARDINAL; reach: INTEGER): INTEGER;
+PROCEDURE ["C"] P_LineAttack(m: Thing; angle: CARDINAL; reach, slope, power: INTEGER);
+PROCEDURE ["C"] P_UseLines(p: Player);
+PROCEDURE ["C"] P_RadiusAttack(spot, owner: Thing; amount: INTEGER);
+PROCEDURE ["C"] P_ChangeSector(s: Area; crunch: INTEGER): INTEGER;
+PROCEDURE ["C"] EV_Teleport(w: Wall; side: INTEGER; m: Thing): INTEGER;
+PROCEDURE ["C"] P_Thrust(p: View; dir: CARDINAL; amount: INTEGER);
+PROCEDURE ["C"] P_CalcHeight(p: View);
+PROCEDURE ["C"] P_MovePlayer(p: View);
+PROCEDURE ["C"] P_DeathThink(p: View);
+PROCEDURE ["C"] P_PlayerThink(p: View);
+END Map.

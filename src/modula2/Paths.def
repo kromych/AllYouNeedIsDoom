@@ -1,0 +1,18 @@
+DEFINITION MODULE Paths;
+FROM MapAPI IMPORT Ray, Wall, Box, Thing, ThingVisitor, WallVisitor, Traverser;
+PROCEDURE ["C"] P_AproxDistance(dx, dy: INTEGER): INTEGER;
+PROCEDURE ["C"] P_MakeDivline(w: Wall; VAR d: Ray);
+PROCEDURE ["C"] P_PointOnLineSide(x, y: INTEGER; w: Wall): INTEGER;
+PROCEDURE ["C"] P_PointOnDivlineSide(x, y: INTEGER; VAR d: Ray): INTEGER;
+PROCEDURE ["C"] P_BoxOnLineSide(VAR b: Box; w: Wall): INTEGER;
+PROCEDURE ["C"] P_InterceptVector(VAR path, edge: Ray): INTEGER;
+PROCEDURE ["C"] P_LineOpening(w: Wall);
+PROCEDURE ["C"] P_SetThingPosition(a: Thing);
+PROCEDURE ["C"] P_UnsetThingPosition(a: Thing);
+PROCEDURE ["C"] P_BlockLinesIterator(x, y: INTEGER; visit: WallVisitor): INTEGER;
+PROCEDURE ["C"] P_BlockThingsIterator(x, y: INTEGER; visit: ThingVisitor): INTEGER;
+PROCEDURE ["C"] PIT_AddLineIntercepts(w: Wall): INTEGER;
+PROCEDURE ["C"] PIT_AddThingIntercepts(a: Thing): INTEGER;
+PROCEDURE ["C"] P_TraverseIntercepts(visit: Traverser; limit: INTEGER): INTEGER;
+PROCEDURE ["C"] P_PathTraverse(x, y, x2, y2, flags: INTEGER; visit: Traverser): INTEGER;
+END Paths.

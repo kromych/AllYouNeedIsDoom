@@ -1,0 +1,11 @@
+DEFINITION MODULE FOR "C" BarIO;
+FROM SYSTEM IMPORT ADDRESS, BYTE;
+TYPE Patch = POINTER TO RECORD width, height, left, top: INTEGER16 END;
+     Slot = POINTER TO Patch;
+PROCEDURE MinusPatch(): Slot;
+PROCEDURE BarBackground(): ADDRESS;
+PROCEDURE W_CacheLumpName(name: ARRAY OF CHAR; tag: INTEGER): Patch;
+PROCEDURE V_CopyRect(sx, sy: INTEGER; buffer: ADDRESS; w, h, x, y: INTEGER);
+PROCEDURE V_DrawPatch(x, y: INTEGER; p: Patch);
+PROCEDURE I_Error(message: ARRAY OF CHAR; SEQ args: BYTE);
+END BarIO.

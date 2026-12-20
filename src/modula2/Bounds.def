@@ -1,0 +1,5 @@
+DEFINITION MODULE Bounds;
+TYPE Box = RECORD top, bottom, left, right: INTEGER END;
+PROCEDURE ["C"] M_ClearBox(VAR box: Box);
+PROCEDURE ["C"] M_AddToBox(VAR box: Box; x, y: INTEGER);
+END Bounds.

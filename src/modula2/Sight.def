@@ -1,0 +1,8 @@
+DEFINITION MODULE Sight;
+FROM MapAPI IMPORT Thing, Ray;
+PROCEDURE ["C"] P_DivlineSide(x, y: INTEGER; VAR line: Ray): INTEGER;
+PROCEDURE ["C"] P_InterceptVector2(VAR path, wall: Ray): INTEGER;
+PROCEDURE ["C"] P_CrossSubsector(i: INTEGER): INTEGER;
+PROCEDURE ["C"] P_CrossBSPNode(i: INTEGER): INTEGER;
+PROCEDURE ["C"] P_CheckSight(a, b: Thing): INTEGER;
+END Sight.

@@ -1,0 +1,6 @@
+DEFINITION MODULE FOR "C" Keyboard;
+TYPE Flag = POINTER TO INTEGER;
+PROCEDURE KeyboardMapping(): Flag;
+PROCEDURE DesktopInputText(): INTEGER;
+PROCEDURE DG_GetKey(VAR pressed: INTEGER; VAR key: CARDINAL8): INTEGER;
+END Keyboard.

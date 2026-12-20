@@ -1,0 +1,4 @@
+DEFINITION MODULE Fixed;
+PROCEDURE ["C"] FixedMul(a, b: INTEGER): INTEGER;
+PROCEDURE ["C"] FixedDiv(a, b: INTEGER): INTEGER;
+END Fixed.

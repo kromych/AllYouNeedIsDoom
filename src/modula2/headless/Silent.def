@@ -1,0 +1,22 @@
+DEFINITION MODULE Silent;
+FROM SYSTEM IMPORT ADDRESS;
+PROCEDURE ["C"] I_InitSound(prefix: INTEGER);
+PROCEDURE ["C"] I_ShutdownSound;
+PROCEDURE ["C"] I_GetSfxLumpNum(sfx: ADDRESS): INTEGER;
+PROCEDURE ["C"] I_UpdateSound;
+PROCEDURE ["C"] I_UpdateSoundParams(channel, volume, pan: INTEGER);
+PROCEDURE ["C"] I_StartSound(sfx: ADDRESS; channel, volume, pan: INTEGER): INTEGER;
+PROCEDURE ["C"] I_StopSound(channel: INTEGER);
+PROCEDURE ["C"] I_SoundIsPlaying(channel: INTEGER): INTEGER;
+PROCEDURE ["C"] I_PrecacheSounds(sounds: ADDRESS; count: INTEGER);
+PROCEDURE ["C"] I_InitMusic;
+PROCEDURE ["C"] I_ShutdownMusic;
+PROCEDURE ["C"] I_SetMusicVolume(volume: INTEGER);
+PROCEDURE ["C"] I_PauseSong;
+PROCEDURE ["C"] I_ResumeSong;
+PROCEDURE ["C"] I_RegisterSong(data: ADDRESS; length: INTEGER): ADDRESS;
+PROCEDURE ["C"] I_UnRegisterSong(handle: ADDRESS);
+PROCEDURE ["C"] I_PlaySong(handle: ADDRESS; looping: INTEGER);
+PROCEDURE ["C"] I_StopSong;
+PROCEDURE ["C"] I_MusicIsPlaying(): INTEGER;
+END Silent.

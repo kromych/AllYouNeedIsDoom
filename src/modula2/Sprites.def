@@ -1,0 +1,18 @@
+DEFINITION MODULE Sprites;
+FROM SYSTEM IMPORT ADDRESS;
+FROM MapAPI IMPORT Visible, Thing, Area, Overlay;
+PROCEDURE ["C"] R_InstallSpriteLump(id: INTEGER; index, rot: CARDINAL; flip: INTEGER);
+PROCEDURE ["C"] R_InitSpriteDefs(names: ADDRESS);
+PROCEDURE ["C"] R_InitSprites(names: ADDRESS);
+PROCEDURE ["C"] R_ClearSprites;
+PROCEDURE ["C"] R_NewVisSprite(): Visible;
+PROCEDURE ["C"] R_DrawMaskedColumn(pixels: ADDRESS);
+PROCEDURE ["C"] R_DrawVisSprite(v: Visible; first, last: INTEGER);
+PROCEDURE ["C"] R_ProjectSprite(m: Thing);
+PROCEDURE ["C"] R_AddSprites(room: Area);
+PROCEDURE ["C"] R_DrawPSprite(p: Overlay);
+PROCEDURE ["C"] R_DrawPlayerSprites;
+PROCEDURE ["C"] R_SortVisSprites;
+PROCEDURE ["C"] R_DrawSprite(v: Visible);
+PROCEDURE ["C"] R_DrawMasked;
+END Sprites.

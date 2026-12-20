@@ -1,0 +1,56 @@
+DEFINITION MODULE FOR "C" HudIO;
+FROM SYSTEM IMPORT ADDRESS;
+TYPE
+  Flag = POINTER TO INTEGER;
+  Glyph = POINTER TO RECORD width, height: INTEGER16 END;
+  Font = POINTER TO ARRAY [0..62] OF Glyph;
+  Keys = POINTER TO ARRAY [0..7] OF INTEGER;
+  Text = POINTER TO ARRAY [0..65535] OF CHAR;
+  Texts = POINTER TO ARRAY [0..95] OF Text;
+  Slot = POINTER TO ADDRESS;
+  Key = POINTER TO CHAR;
+  Bindings = RECORD
+    font: Font;
+    chat, urgent, visible, automap, episode, map, mission, refresh, broadcast: Flag;
+    direct: Keys;
+    macros, names, titles, commercial: Texts
+  END;
+  Line = RECORD
+    x, y: INTEGER;
+    face: Font;
+    first: INTEGER;
+    text: ARRAY [0..80] OF CHAR;
+    count, dirty: INTEGER
+  END;
+  History = RECORD
+    rows: ARRAY [0..3] OF Line;
+    height, current: INTEGER;
+    on: Flag;
+    visible: INTEGER
+  END;
+  Prompt = RECORD row: Line; margin: INTEGER; on: Flag; visible: INTEGER END;
+PROCEDURE GetHud(VAR h: Bindings);
+PROCEDURE ConsolePlayer(): INTEGER;
+PROCEDURE PlayerInGame(i: INTEGER): INTEGER;
+PROCEDURE PlayerMessage(i: INTEGER): Slot;
+PROCEDURE PlayerChat(i: INTEGER): Key;
+PROCEDURE IsNetGame(): INTEGER;
+PROCEDURE GameVersion(): INTEGER;
+PROCEDURE GameMode(): INTEGER;
+PROCEDURE W_CacheLumpName(name: ARRAY OF CHAR; tag: INTEGER): Glyph;
+PROCEDURE S_StartSound(origin: ADDRESS; id: INTEGER);
+PROCEDURE M_StringCopy(dest, s: ADDRESS; n: LONGCARD): INTEGER;
+PROCEDURE HUlib_initTextLine(VAR l: Line; x, y: INTEGER; face: Font; first: INTEGER);
+PROCEDURE HUlib_addCharToTextLine(VAR l: Line; ch: CHAR): INTEGER;
+PROCEDURE HUlib_drawTextLine(VAR l: Line; cursor: INTEGER);
+PROCEDURE HUlib_eraseTextLine(VAR l: Line);
+PROCEDURE HUlib_initSText(VAR s: History; x, y, h: INTEGER; face: Font; first: INTEGER; on: Flag);
+PROCEDURE HUlib_addMessageToSText(VAR s: History; prefix, body: ADDRESS);
+PROCEDURE HUlib_drawSText(VAR s: History);
+PROCEDURE HUlib_eraseSText(VAR s: History);
+PROCEDURE HUlib_initIText(VAR p: Prompt; x, y: INTEGER; face: Font; first: INTEGER; on: Flag);
+PROCEDURE HUlib_resetIText(VAR p: Prompt);
+PROCEDURE HUlib_keyInIText(VAR p: Prompt; key: CHAR): INTEGER;
+PROCEDURE HUlib_drawIText(VAR p: Prompt);
+PROCEDURE HUlib_eraseIText(VAR p: Prompt);
+END HudIO.

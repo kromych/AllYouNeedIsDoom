@@ -1,0 +1,11 @@
+DEFINITION MODULE Controls;
+PROCEDURE ["C"] M_ApplyPlatformDefaults;
+PROCEDURE ["C"] M_BindBaseControls;
+PROCEDURE ["C"] M_BindHereticControls;
+PROCEDURE ["C"] M_BindHexenControls;
+PROCEDURE ["C"] M_BindStrifeControls;
+PROCEDURE ["C"] M_BindWeaponControls;
+PROCEDURE ["C"] M_BindMapControls;
+PROCEDURE ["C"] M_BindMenuControls;
+PROCEDURE ["C"] M_BindChatControls(players: CARDINAL);
+END Controls.

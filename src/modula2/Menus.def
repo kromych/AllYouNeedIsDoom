@@ -1,0 +1,12 @@
+DEFINITION MODULE Menus;
+FROM SYSTEM IMPORT ADDRESS;
+FROM MapAPI IMPORT MapEvent;
+PROCEDURE ["C"] M_Init;
+PROCEDURE ["C"] M_Ticker;
+PROCEDURE ["C"] M_StartControlPanel;
+PROCEDURE ["C"] M_ClearMenus;
+PROCEDURE ["C"] M_LoadResult(success: INTEGER);
+PROCEDURE ["C"] M_MenuPreference(i: INTEGER): ADDRESS;
+PROCEDURE ["C"] M_Responder(VAR e: MapEvent): INTEGER;
+PROCEDURE ["C"] M_Drawer;
+END Menus.

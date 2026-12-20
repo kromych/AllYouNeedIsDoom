@@ -1,0 +1,61 @@
+DEFINITION MODULE FOR "C" FinaleIO;
+FROM SYSTEM IMPORT ADDRESS;
+TYPE
+  Flag = POINTER TO INTEGER;
+  Text = POINTER TO ARRAY [0..65535] OF CHAR;
+  Pixels = POINTER TO ARRAY [0..65535] OF CARDINAL8;
+  Patch = POINTER TO RECORD
+    width, height, left, top: INTEGER16;
+    columns: ARRAY [0..32766] OF INTEGER
+  END;
+  State = POINTER TO RECORD
+    sprite, frame, tics: INTEGER;
+    action: ADDRESS;
+    next, misc1, misc2: INTEGER
+  END;
+  Actor = RECORD
+    id, spawn, health, see, greeting, wait, attack, pain, chance, hurt: INTEGER;
+    melee, missile, death, extreme, cry: INTEGER;
+    traits: ARRAY [0..7] OF INTEGER
+  END;
+  Frame = RECORD
+    rotate: INTEGER;
+    lumps: ARRAY [0..7] OF INTEGER16;
+    flips: ARRAY [0..7] OF CARDINAL8
+  END;
+  Sprite = RECORD
+    count: INTEGER;
+    frames: POINTER TO ARRAY [0..28] OF Frame
+  END;
+  Sprites = POINTER TO ARRAY [0..65535] OF Sprite;
+  Data = RECORD
+    action, state, wipe, view, map, mission, episode, level, stage: Flag;
+    count: POINTER TO CARDINAL;
+    text, flat: POINTER TO Text;
+    stories, names: POINTER TO ARRAY [0..21] OF Text;
+    actor, tics, frames, melee, death, attacking: Flag;
+    current: POINTER TO State;
+    actors: POINTER TO ARRAY [0..136] OF Actor;
+    sprites: POINTER TO Sprites;
+    first: Flag;
+    font: POINTER TO ARRAY [0..62] OF Patch;
+    video: POINTER TO Pixels
+  END;
+PROCEDURE BindFinale(VAR f: Data);
+PROCEDURE GameMode(): INTEGER;
+PROCEDURE GameVersion(): INTEGER;
+PROCEDURE PlayerButtons(i: INTEGER): INTEGER;
+PROCEDURE StateAt(i: INTEGER): State;
+PROCEDURE strlen(s: ADDRESS): LONGCARD;
+PROCEDURE toupper(ch: INTEGER): INTEGER;
+PROCEDURE memcpy(dst, src: ADDRESS; n: LONGCARD): ADDRESS;
+PROCEDURE S_StartMusic(song: INTEGER);
+PROCEDURE S_ChangeMusic(song, loop: INTEGER);
+PROCEDURE S_StartSound(origin: ADDRESS; id: INTEGER);
+PROCEDURE W_CacheLumpName(name: ARRAY OF CHAR; tag: INTEGER): ADDRESS;
+PROCEDURE R_CacheFlat(name: ADDRESS): ADDRESS;
+PROCEDURE W_CacheLumpNum(n, tag: INTEGER): ADDRESS;
+PROCEDURE V_MarkRect(x,y,w,h: INTEGER);
+PROCEDURE V_DrawPatch(x,y: INTEGER; p: ADDRESS);
+PROCEDURE V_DrawPatchFlipped(x,y: INTEGER; p: ADDRESS);
+END FinaleIO.

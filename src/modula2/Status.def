@@ -1,0 +1,25 @@
+DEFINITION MODULE Status;
+FROM SYSTEM IMPORT ADDRESS;
+FROM MapAPI IMPORT MapEvent;
+PROCEDURE ["C"] ST_refreshBackground;
+PROCEDURE ["C"] ST_GodMode(): INTEGER;
+PROCEDURE ["C"] ST_Responder(VAR e: MapEvent): INTEGER;
+PROCEDURE ["C"] ST_calcPainOffset(): INTEGER;
+PROCEDURE ["C"] ST_updateFaceWidget;
+PROCEDURE ["C"] ST_updateWidgets;
+PROCEDURE ["C"] ST_Ticker;
+PROCEDURE ["C"] ST_doPaletteStuff;
+PROCEDURE ["C"] ST_drawWidgets(refresh: INTEGER);
+PROCEDURE ["C"] ST_doRefresh;
+PROCEDURE ["C"] ST_diffDraw;
+PROCEDURE ["C"] ST_Drawer(full,refresh: INTEGER);
+PROCEDURE ["C"] ST_loadGraphics;
+PROCEDURE ["C"] ST_unloadGraphics;
+PROCEDURE ["C"] ST_loadData;
+PROCEDURE ["C"] ST_unloadData;
+PROCEDURE ["C"] ST_initData;
+PROCEDURE ["C"] ST_createWidgets;
+PROCEDURE ["C"] ST_Stop;
+PROCEDURE ["C"] ST_Start;
+PROCEDURE ["C"] ST_Init;
+END Status.

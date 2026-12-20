@@ -1,0 +1,8 @@
+DEFINITION MODULE Floors;
+FROM SYSTEM IMPORT ADDRESS;
+FROM MapAPI IMPORT Area, Wall;
+PROCEDURE ["C"] T_MovePlane(s: Area; speed, dest, crush, plane, dir: INTEGER): INTEGER;
+PROCEDURE ["C"] T_MoveFloor(ptr: ADDRESS);
+PROCEDURE ["C"] EV_DoFloor(w: Wall; kind: INTEGER): INTEGER;
+PROCEDURE ["C"] EV_BuildStairs(w: Wall; fast: INTEGER): INTEGER;
+END Floors.

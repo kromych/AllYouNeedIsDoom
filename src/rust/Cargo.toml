@@ -1,0 +1,28 @@
+[package]
+name = "aynid-doom"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "doom"
+path = "lib.rs"
+crate-type = ["staticlib"]
+test = false
+doctest = false
+bench = false
+
+[features]
+desktop = []
+
+[profile.dev]
+panic = "abort"
+overflow-checks = false
+
+[profile.release]
+panic = "abort"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(doom_standalone)"] }
+
+[workspace]

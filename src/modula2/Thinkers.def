@@ -1,0 +1,9 @@
+DEFINITION MODULE Thinkers;
+FROM Simulation IMPORT Node;
+PROCEDURE ["C"] P_InitThinkers;
+PROCEDURE ["C"] P_AddThinker(n: Node);
+PROCEDURE ["C"] P_RemoveThinker(n: Node);
+PROCEDURE ["C"] P_AllocateThinker(n: Node);
+PROCEDURE ["C"] P_RunThinkers;
+PROCEDURE ["C"] P_Ticker;
+END Thinkers.

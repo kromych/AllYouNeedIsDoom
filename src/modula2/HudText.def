@@ -1,0 +1,49 @@
+DEFINITION MODULE HudText;
+FROM TextIO IMPORT Glyph;
+TYPE
+  Font = POINTER TO ARRAY [0..255] OF Glyph;
+  Flag = POINTER TO INTEGER;
+  StringPtr = POINTER TO ARRAY [0..65535] OF CHAR;
+  Line = RECORD
+    x, y: INTEGER;
+    face: Font;
+    first: INTEGER;
+    text: ARRAY [0..80] OF CHAR;
+    count, dirty: INTEGER
+  END;
+  History = RECORD
+    rows: ARRAY [0..3] OF Line;
+    height, current: INTEGER;
+    on: Flag;
+    visible: INTEGER
+  END;
+  Prompt = RECORD
+    row: Line;
+    margin: INTEGER;
+    on: Flag;
+    visible: INTEGER
+  END;
+
+PROCEDURE ["C"] HUlib_init;
+PROCEDURE ["C"] HUlib_clearTextLine(VAR l: Line);
+PROCEDURE ["C"] HUlib_initTextLine(VAR l: Line; x, y: INTEGER; face: Font; first: INTEGER);
+PROCEDURE ["C"] HUlib_addCharToTextLine(VAR l: Line; ch: CHAR): INTEGER;
+PROCEDURE ["C"] HUlib_delCharFromTextLine(VAR l: Line): INTEGER;
+PROCEDURE ["C"] HUlib_drawTextLine(VAR l: Line; cursor: INTEGER);
+PROCEDURE ["C"] HUlib_eraseTextLine(VAR l: Line);
+
+PROCEDURE ["C"] HUlib_initSText(VAR s: History; x, y, h: INTEGER; face: Font; first: INTEGER; on: Flag);
+PROCEDURE ["C"] HUlib_addLineToSText(VAR s: History);
+PROCEDURE ["C"] HUlib_addMessageToSText(VAR s: History; prefix, body: StringPtr);
+PROCEDURE ["C"] HUlib_drawSText(VAR s: History);
+PROCEDURE ["C"] HUlib_eraseSText(VAR s: History);
+
+PROCEDURE ["C"] HUlib_initIText(VAR p: Prompt; x, y: INTEGER; face: Font; first: INTEGER; on: Flag);
+PROCEDURE ["C"] HUlib_delCharFromIText(VAR p: Prompt);
+PROCEDURE ["C"] HUlib_eraseLineFromIText(VAR p: Prompt);
+PROCEDURE ["C"] HUlib_resetIText(VAR p: Prompt);
+PROCEDURE ["C"] HUlib_addPrefixToIText(VAR p: Prompt; text: StringPtr);
+PROCEDURE ["C"] HUlib_keyInIText(VAR p: Prompt; key: CHAR): INTEGER;
+PROCEDURE ["C"] HUlib_drawIText(VAR p: Prompt);
+PROCEDURE ["C"] HUlib_eraseIText(VAR p: Prompt);
+END HudText.

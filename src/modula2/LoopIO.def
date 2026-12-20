@@ -1,0 +1,39 @@
+DEFINITION MODULE FOR "C" LoopIO;
+FROM SYSTEM IMPORT BYTE, ADDRESS;
+TYPE
+  Counter = POINTER TO INTEGER;
+  State = RECORD
+    tic, dup, single, shift, last, drone, connected: Counter
+  END;
+  Task = PROCEDURE;
+PROCEDURE LoopState(VAR s: State);
+PROCEDURE I_StartTic;
+PROCEDURE I_GetTimeMS(): INTEGER;
+PROCEDURE I_GetTime(): INTEGER;
+PROCEDURE I_Sleep(ms: INTEGER);
+PROCEDURE I_Error(message: ARRAY OF CHAR; SEQ args: BYTE);
+PROCEDURE I_AtExit(callback: Task; onError: INTEGER);
+PROCEDURE puts(s: ARRAY OF CHAR): INTEGER;
+TYPE
+  Slot = POINTER TO ADDRESS;
+  Game = RECORD
+    mode, mission, version, angle, console, deathmatch, episode, map, skill,
+    loadgame, lowres, noMonsters, fast, respawn, limit, network, automatic,
+    recording, playback, advance: Counter;
+    inGame: POINTER TO ARRAY [0..3] OF INTEGER;
+    commands: Slot
+  END;
+PROCEDURE GameState(VAR g: Game);
+PROCEDURE PlayerMessage(id: INTEGER): Slot;
+PROCEDURE M_CheckParm(name: ARRAY OF CHAR): INTEGER;
+PROCEDURE W_Checksum(dst: ADDRESS);
+PROCEDURE W_CheckNumForName(name: ARRAY OF CHAR): INTEGER;
+PROCEDURE D_ProcessEvents;
+PROCEDURE G_BuildTiccmd(cmd: ADDRESS; tic: INTEGER);
+PROCEDURE G_CheckDemoStatus(): INTEGER;
+PROCEDURE D_DoAdvanceDemo;
+PROCEDURE G_Ticker;
+PROCEDURE M_Ticker;
+PROCEDURE DoomPlayerLog(skill, mode, map, episode, player, count: INTEGER);
+PROCEDURE DoomTimeLimitLog(minutes: INTEGER);
+END LoopIO.

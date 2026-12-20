@@ -1,0 +1,3 @@
+* text=auto eol=lf
+/tests/engine/* -text
+/maps/*.wad binary

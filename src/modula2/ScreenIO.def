@@ -1,0 +1,30 @@
+DEFINITION MODULE FOR "C" ScreenIO;
+FROM SYSTEM IMPORT ADDRESS, BYTE;
+TYPE
+  Bytes = POINTER TO ARRAY [0..1023999] OF CARDINAL8;
+  Flag = POINTER TO INTEGER;
+  State = RECORD
+    input: POINTER TO Bytes;
+    output: Bytes;
+    gamma, scale, visible: Flag;
+    ramps: Bytes
+  END;
+PROCEDURE V_ClearCoverage(): ADDRESS;
+PROCEDURE DisplayState(VAR d: State);
+PROCEDURE DG_DrawFrame;
+PROCEDURE DG_SetWindowTitle(title: ADDRESS);
+PROCEDURE DesktopPreference(index, fallback: INTEGER): INTEGER;
+PROCEDURE R_ClearArt;
+PROCEDURE I_InitInput;
+PROCEDURE I_GetEvent;
+PROCEDURE M_CheckParmWithArgs(s: ARRAY OF CHAR; n: INTEGER): INTEGER;
+PROCEDURE Argument(i: INTEGER): ADDRESS;
+PROCEDURE atoi(s: ADDRESS): INTEGER;
+PROCEDURE strcmp(s: ADDRESS; mode: ARRAY OF CHAR): INTEGER;
+PROCEDURE puts(s: ARRAY OF CHAR): INTEGER;
+PROCEDURE Z_Malloc(n, tag: INTEGER; user: ADDRESS): Bytes;
+PROCEDURE Z_Free(p: Bytes);
+PROCEDURE memcpy(dst, src: ADDRESS; size: LONGCARD): ADDRESS;
+PROCEDURE I_Error(s: ARRAY OF CHAR; SEQ args: BYTE);
+PROCEDURE DoomVideoLog(bpp, scale, manual: INTEGER);
+END ScreenIO.

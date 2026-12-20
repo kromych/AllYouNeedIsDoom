@@ -1,0 +1,12 @@
+DEFINITION MODULE Playback;
+FROM SYSTEM IMPORT ADDRESS;
+PROCEDURE ["C"] I_InitSound(prefix: INTEGER);
+PROCEDURE ["C"] I_ShutdownSound;
+PROCEDURE ["C"] I_GetSfxLumpNum(sfx: ADDRESS): INTEGER;
+PROCEDURE ["C"] I_UpdateSound;
+PROCEDURE ["C"] I_UpdateSoundParams(channel, volume, pan: INTEGER);
+PROCEDURE ["C"] I_StartSound(sfx: ADDRESS; channel, volume, pan: INTEGER): INTEGER;
+PROCEDURE ["C"] I_StopSound(channel: INTEGER);
+PROCEDURE ["C"] I_SoundIsPlaying(channel: INTEGER): INTEGER;
+PROCEDURE ["C"] I_PrecacheSounds(sounds: ADDRESS; count: INTEGER);
+END Playback.

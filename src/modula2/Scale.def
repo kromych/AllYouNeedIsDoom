@@ -1,0 +1,5 @@
+DEFINITION MODULE Scale;
+FROM Video IMPORT Pixels;
+PROCEDURE ["C"] I_InitScale(src, dst: Pixels; stride: INTEGER);
+PROCEDURE ["C"] I_ResetScaleTables(palette: Pixels);
+END Scale.

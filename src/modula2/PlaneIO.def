@@ -1,0 +1,49 @@
+DEFINITION MODULE FOR "C" PlaneIO;
+FROM SYSTEM IMPORT ADDRESS, BYTE;
+CONST PlaneCount = 512;
+TYPE
+  Plane = RECORD
+    height, pic, light, first, last: INTEGER;
+    top, bottom: ARRAY [0..321] OF CARDINAL8
+  END;
+  Surface = POINTER TO Plane;
+  Value = POINTER TO INTEGER;
+  Slot = POINTER TO ADDRESS;
+  Draw = PROCEDURE;
+  State = RECORD
+    width, height, x, y, z, center, detail, scale: Value;
+    sky, texture, middle, extra, distance: Value;
+    angle: POINTER TO CARDINAL;
+    columns: POINTER TO ARRAY [0..1280] OF CARDINAL;
+    sine: POINTER TO ARRAY [0..10239] OF INTEGER;
+    cosine: POINTER TO POINTER TO ARRAY [0..8191] OF INTEGER;
+    fixed, maps: Slot;
+    lights: POINTER TO ARRAY [0..15], [0..127] OF ADDRESS;
+    planes: POINTER TO ARRAY [0..PlaneCount-1] OF Plane;
+    next: POINTER TO Surface;
+    openings: ADDRESS; last: Slot;
+    floorClip, ceilingClip: POINTER TO ARRAY [0..1279] OF INTEGER16;
+    slopes: POINTER TO ARRAY [0..799] OF INTEGER;
+    distances: POINTER TO ARRAY [0..1279] OF INTEGER;
+    row, left, right, sx, sy, dx, dy: Value;
+    spanLight, spanSource: Slot;
+    column, top, bottom, step, mid: Value;
+    columnLight, columnSource: Slot;
+    span, skyColumn: POINTER TO Draw
+  END;
+PROCEDURE BindPlanes(VAR s: State);
+PROCEDURE FixedMul(a, b: INTEGER): INTEGER;
+PROCEDURE FixedDiv(a, b: INTEGER): INTEGER;
+PROCEDURE I_Error(msg: ARRAY OF CHAR; SEQ args: BYTE);
+PROCEDURE R_DrawTexture(id, u: INTEGER);
+PROCEDURE R_GetColumn(tex, col: INTEGER): ADDRESS;
+PROCEDURE W_CacheLumpNum(i, tag: INTEGER): ADDRESS;
+PROCEDURE W_ReleaseLumpNum(i: INTEGER);
+PROCEDURE R_RenderScale(): INTEGER;
+PROCEDURE R_ArtScale(): INTEGER;
+PROCEDURE R_WallArt(id: INTEGER): ADDRESS;
+PROCEDURE R_SpriteArt(id: INTEGER; data: ADDRESS): ADDRESS;
+PROCEDURE R_FlatLump(pic: INTEGER): INTEGER;
+PROCEDURE R_SelectFlat(id: INTEGER; data: ADDRESS);
+PROCEDURE R_FlatPixels(): ADDRESS;
+END PlaneIO.

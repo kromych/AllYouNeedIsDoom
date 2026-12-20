@@ -1,0 +1,7 @@
+DEFINITION MODULE Switches;
+FROM MapAPI IMPORT Wall, Thing;
+PROCEDURE ["C"] P_InitSwitchList;
+PROCEDURE ["C"] P_StartButton(w: Wall; where, texture, time: INTEGER);
+PROCEDURE ["C"] P_ChangeSwitchTexture(w: Wall; again: INTEGER);
+PROCEDURE ["C"] P_UseSpecialLine(a: Thing; w: Wall; from: INTEGER): INTEGER;
+END Switches.

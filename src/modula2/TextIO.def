@@ -1,0 +1,9 @@
+DEFINITION MODULE FOR "C" TextIO;
+TYPE
+  Glyph = POINTER TO RECORD width, height: INTEGER16 END;
+  View = RECORD automap, x, y, width, height: INTEGER END;
+PROCEDURE GetTextView(VAR v: View);
+PROCEDURE toupper(ch: INTEGER): INTEGER;
+PROCEDURE V_DrawPatchDirect(x, y: INTEGER; p: Glyph);
+PROCEDURE R_VideoErase(start, size: INTEGER);
+END TextIO.

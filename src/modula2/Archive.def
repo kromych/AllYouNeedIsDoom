@@ -1,0 +1,18 @@
+DEFINITION MODULE Archive;
+FROM SYSTEM IMPORT ADDRESS;
+FROM Directory IMPORT File;
+PROCEDURE ["C"] W_LumpNameHash(name: ADDRESS): CARDINAL;
+PROCEDURE ["C"] W_AddFile(path: ADDRESS): File;
+PROCEDURE ["C"] W_NumLumps(): INTEGER;
+PROCEDURE ["C"] W_CheckNumForName(name: ADDRESS): INTEGER;
+PROCEDURE ["C"] W_GetNumForName(name: ADDRESS): INTEGER;
+PROCEDURE ["C"] W_GetMap(name: ADDRESS): INTEGER;
+PROCEDURE ["C"] W_LumpLength(i: CARDINAL): INTEGER;
+PROCEDURE ["C"] W_ReadLump(i: CARDINAL; dst: ADDRESS);
+PROCEDURE ["C"] W_CacheLumpNum(i, tag: INTEGER): ADDRESS;
+PROCEDURE ["C"] W_CacheLumpName(name: ADDRESS; tag: INTEGER): ADDRESS;
+PROCEDURE ["C"] W_ReleaseLumpNum(i: INTEGER);
+PROCEDURE ["C"] W_ReleaseLumpName(name: ADDRESS);
+PROCEDURE ["C"] W_GenerateHashTable;
+PROCEDURE ["C"] W_CheckCorrectIWAD(mission: INTEGER);
+END Archive.

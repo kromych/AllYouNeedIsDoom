@@ -1,0 +1,3 @@
+DEFINITION MODULE Tables;
+PROCEDURE ["C"] SlopeDiv(num, den: CARDINAL): INTEGER;
+END Tables.

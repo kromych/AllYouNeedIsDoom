@@ -1,0 +1,27 @@
+DEFINITION MODULE FOR "C" Simulation;
+FROM SYSTEM IMPORT ADDRESS;
+TYPE
+  Node = POINTER TO Thinker;
+  Action = PROCEDURE (Node);
+  Thinker = RECORD prev, next: Node; action: Action END;
+  Player = POINTER TO RECORD
+    actor: ADDRESS;
+    state: INTEGER;
+    command: ARRAY [1..16] OF CARDINAL8;
+    viewZ: INTEGER
+  END;
+  Clock = POINTER TO INTEGER;
+PROCEDURE ThinkerHead(): Node;
+PROCEDURE LevelTime(): Clock;
+PROCEDURE PlayerAt(i: INTEGER): Player;
+PROCEDURE PlayerInGame(i: INTEGER): INTEGER;
+PROCEDURE ConsolePlayer(): INTEGER;
+PROCEDURE IsPaused(): INTEGER;
+PROCEDURE IsNetGame(): INTEGER;
+PROCEDURE MenuActive(): INTEGER;
+PROCEDURE DemoPlayback(): INTEGER;
+PROCEDURE P_PlayerThink(p: Player);
+PROCEDURE P_UpdateSpecials;
+PROCEDURE P_RespawnSpecials;
+PROCEDURE Z_Free(n: Node);
+END Simulation.

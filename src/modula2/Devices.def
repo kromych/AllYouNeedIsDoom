@@ -1,0 +1,18 @@
+DEFINITION MODULE Devices;
+FROM SYSTEM IMPORT ADDRESS;
+PROCEDURE ["C"] I_BindJoystickVariables;
+PROCEDURE ["C"] I_InitJoystick;
+PROCEDURE ["C"] I_UpdateJoystick;
+PROCEDURE ["C"] I_ShutdownJoystick;
+PROCEDURE ["C"] I_Endoom(data: ADDRESS);
+PROCEDURE ["C"] I_CDMusInit(): INTEGER;
+PROCEDURE ["C"] I_CDMusPrintStartup;
+PROCEDURE ["C"] I_CDMusPlay(track: INTEGER): INTEGER;
+PROCEDURE ["C"] I_CDMusStop(): INTEGER;
+PROCEDURE ["C"] I_CDMusResume(): INTEGER;
+PROCEDURE ["C"] I_CDMusSetVolume(volume: INTEGER): INTEGER;
+PROCEDURE ["C"] I_CDMusFirstTrack(): INTEGER;
+PROCEDURE ["C"] I_CDMusLastTrack(): INTEGER;
+PROCEDURE ["C"] I_CDMusTrackLength(track: INTEGER): INTEGER;
+PROCEDURE ["C"] I_InitTimidityConfig;
+END Devices.

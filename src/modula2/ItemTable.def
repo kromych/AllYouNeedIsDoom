@@ -1,0 +1,7 @@
+DEFINITION MODULE FOR "C" ItemTable;
+TYPE
+  Weapon = RECORD ammo, up, down, ready, attack, flash: INTEGER END;
+  Weapons = ARRAY [0..8] OF Weapon;
+  Table = POINTER TO Weapons;
+PROCEDURE WeaponTable(): Table;
+END ItemTable.

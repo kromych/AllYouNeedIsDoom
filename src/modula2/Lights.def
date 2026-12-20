@@ -1,0 +1,15 @@
+DEFINITION MODULE Lights;
+FROM SYSTEM IMPORT ADDRESS;
+FROM MapAPI IMPORT Area, Wall;
+PROCEDURE ["C"] T_FireFlicker(p: ADDRESS);
+PROCEDURE ["C"] P_SpawnFireFlicker(s: Area);
+PROCEDURE ["C"] T_LightFlash(p: ADDRESS);
+PROCEDURE ["C"] P_SpawnLightFlash(s: Area);
+PROCEDURE ["C"] T_StrobeFlash(p: ADDRESS);
+PROCEDURE ["C"] P_SpawnStrobeFlash(s: Area; dark, sync: INTEGER);
+PROCEDURE ["C"] T_Glow(p: ADDRESS);
+PROCEDURE ["C"] P_SpawnGlowingLight(s: Area);
+PROCEDURE ["C"] EV_StartLightStrobing(w: Wall);
+PROCEDURE ["C"] EV_TurnTagLightsOff(w: Wall);
+PROCEDURE ["C"] EV_LightTurnOn(w: Wall; bright: INTEGER);
+END Lights.

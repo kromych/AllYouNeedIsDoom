@@ -1,0 +1,4 @@
+# GitHub hosts this Arm64 image. Older actionlint versions predate its label.
+self-hosted-runner:
+  labels:
+    - windows-11-arm

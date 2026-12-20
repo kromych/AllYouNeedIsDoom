@@ -1,0 +1,20 @@
+DEFINITION MODULE Camera;
+FROM MapAPI IMPORT Box, Branch, Segment, Leaf, View;
+PROCEDURE ["C"] R_AddPointToBox(x, y: INTEGER; VAR b: Box);
+PROCEDURE ["C"] R_PointOnSide(x, y: INTEGER; n: Branch): INTEGER;
+PROCEDURE ["C"] R_PointOnSegSide(x, y: INTEGER; s: Segment): INTEGER;
+PROCEDURE ["C"] R_PointInSubsector(x, y: INTEGER): Leaf;
+PROCEDURE ["C"] R_PointToAngle(x, y: INTEGER): CARDINAL;
+PROCEDURE ["C"] R_PointToAngle2(x, y, tx, ty: INTEGER): CARDINAL;
+PROCEDURE ["C"] R_PointToDist(x, y: INTEGER): INTEGER;
+PROCEDURE ["C"] R_ScaleFromGlobalAngle(a: CARDINAL): INTEGER;
+PROCEDURE ["C"] R_InitPointToAngle;
+PROCEDURE ["C"] R_InitTables;
+PROCEDURE ["C"] R_InitTextureMapping;
+PROCEDURE ["C"] R_InitLightTables;
+PROCEDURE ["C"] R_SetViewSize(blocks, detail: INTEGER);
+PROCEDURE ["C"] R_ExecuteSetViewSize;
+PROCEDURE ["C"] R_Init;
+PROCEDURE ["C"] R_SetupFrame(p: View);
+PROCEDURE ["C"] R_RenderPlayerView(p: View);
+END Camera.

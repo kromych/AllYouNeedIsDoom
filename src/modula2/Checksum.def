@@ -1,0 +1,4 @@
+DEFINITION MODULE Checksum;
+FROM SYSTEM IMPORT ADDRESS;
+PROCEDURE ["C"] W_Checksum(digest: ADDRESS);
+END Checksum.

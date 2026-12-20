@@ -1,0 +1,16 @@
+DEFINITION MODULE Levels;
+FROM MapAPI IMPORT Area;
+PROCEDURE ["C"] P_LoadVertexes(id: INTEGER);
+PROCEDURE ["C"] GetSectorAtNullAddress(): Area;
+PROCEDURE ["C"] P_LoadSectors(id: INTEGER);
+PROCEDURE ["C"] P_LoadSideDefs(id: INTEGER);
+PROCEDURE ["C"] P_LoadLineDefs(id: INTEGER);
+PROCEDURE ["C"] P_LoadSegs(id: INTEGER);
+PROCEDURE ["C"] P_LoadSubsectors(id: INTEGER);
+PROCEDURE ["C"] P_LoadNodes(id: INTEGER);
+PROCEDURE ["C"] P_LoadBlockMap(id: INTEGER);
+PROCEDURE ["C"] P_GroupLines;
+PROCEDURE ["C"] P_LoadThings(id: INTEGER);
+PROCEDURE ["C"] P_SetupLevel(episode, map, mask, skill: INTEGER);
+PROCEDURE ["C"] P_Init;
+END Levels.

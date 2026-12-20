@@ -1,0 +1,5 @@
+DEFINITION MODULE Wipe;
+PROCEDURE ["C"] wipe_StartScreen(x, y, w, h: INTEGER): INTEGER;
+PROCEDURE ["C"] wipe_EndScreen(x, y, w, h: INTEGER): INTEGER;
+PROCEDURE ["C"] wipe_ScreenWipe(kind, x, y, w, h, ticks: INTEGER): INTEGER;
+END Wipe.

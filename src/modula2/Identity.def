@@ -1,0 +1,4 @@
+DEFINITION MODULE FOR "C" Identity;
+FROM SYSTEM IMPORT ADDRESS;
+PROCEDURE InitGameIdentity(mode, mission, version: INTEGER; name: ADDRESS; changed: INTEGER);
+END Identity.

@@ -1,0 +1,12 @@
+DEFINITION MODULE Hud;
+TYPE Event = RECORD kind, code, key, x, y: INTEGER END;
+PROCEDURE ["C"] HU_Init;
+PROCEDURE ["C"] HU_Start;
+PROCEDURE ["C"] HU_Stop;
+PROCEDURE ["C"] HU_Ticker;
+PROCEDURE ["C"] HU_Drawer;
+PROCEDURE ["C"] HU_Erase;
+PROCEDURE ["C"] HU_queueChatChar(ch: CHAR);
+PROCEDURE ["C"] HU_dequeueChatChar(): CHAR;
+PROCEDURE ["C"] HU_Responder(VAR ev: Event): INTEGER;
+END Hud.

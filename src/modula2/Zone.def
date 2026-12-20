@@ -1,0 +1,16 @@
+DEFINITION MODULE Zone;
+FROM SYSTEM IMPORT ADDRESS;
+TYPE Owner = POINTER TO ADDRESS;
+PROCEDURE ["C"] Z_Init;
+PROCEDURE ["C"] Z_ClearZone(ptr: ADDRESS);
+PROCEDURE ["C"] Z_Free(ptr: ADDRESS);
+PROCEDURE ["C"] Z_Malloc(bytes, tag: INTEGER; user: Owner): ADDRESS;
+PROCEDURE ["C"] Z_FreeTags(low, high: INTEGER);
+PROCEDURE ["C"] Z_ChangeTag2(ptr: ADDRESS; tag: INTEGER; file: ADDRESS; line: INTEGER);
+PROCEDURE ["C"] Z_ChangeUser(ptr: ADDRESS; user: Owner);
+PROCEDURE ["C"] Z_FreeMemory(): INTEGER;
+PROCEDURE ["C"] Z_ZoneSize(): CARDINAL;
+PROCEDURE ["C"] Z_DumpHeap(low, high: INTEGER);
+PROCEDURE ["C"] Z_FileDumpHeap(file: ADDRESS);
+PROCEDURE ["C"] Z_CheckHeap;
+END Zone.

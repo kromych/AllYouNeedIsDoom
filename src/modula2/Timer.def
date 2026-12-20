@@ -1,0 +1,8 @@
+DEFINITION MODULE Timer;
+PROCEDURE ["C"] I_GetTicks(): INTEGER;
+PROCEDURE ["C"] I_GetTime(): INTEGER;
+PROCEDURE ["C"] I_GetTimeMS(): INTEGER;
+PROCEDURE ["C"] I_Sleep(ms: INTEGER);
+PROCEDURE ["C"] I_WaitVBL(count: INTEGER);
+PROCEDURE ["C"] I_InitTimer;
+END Timer.

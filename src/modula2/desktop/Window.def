@@ -1,0 +1,14 @@
+DEFINITION MODULE Window;
+FROM SYSTEM IMPORT ADDRESS;
+PROCEDURE ["C"] DG_Init;
+PROCEDURE ["C"] DG_GetTicksMs(): CARDINAL;
+PROCEDURE ["C"] DG_SleepMs(ms: CARDINAL);
+PROCEDURE ["C"] DG_GetKey(VAR pressed: INTEGER; VAR key: CARDINAL8): INTEGER;
+PROCEDURE ["C"] DG_SetWindowTitle(name: ADDRESS);
+PROCEDURE ["C"] DG_DrawFrame;
+PROCEDURE ["C"] DesktopSmoke(): INTEGER;
+PROCEDURE ["C"] main(argc: INTEGER; argv: ADDRESS): INTEGER;
+PROCEDURE ["C"] DesktopRemember;
+PROCEDURE ["C"] DesktopPreference(i, fallback: INTEGER): INTEGER;
+PROCEDURE ["C"] DesktopInputText(): INTEGER;
+END Window.

@@ -1,0 +1,15 @@
+DEFINITION MODULE FOR "C" TableData;
+TYPE
+  Tangents = ARRAY [0..4095] OF INTEGER;
+  Sines = ARRAY [0..10239] OF INTEGER;
+  Angles = ARRAY [0..2048] OF CARDINAL;
+  Ramp = ARRAY [0..255] OF CARDINAL8;
+  Gamma = ARRAY [0..4] OF Ramp;
+  Storage = RECORD
+    tangents: POINTER TO Tangents;
+    sines: POINTER TO Sines;
+    angles: POINTER TO Angles;
+    gamma: POINTER TO Gamma
+  END;
+PROCEDURE LookupStorage(VAR tables: Storage);
+END TableData.

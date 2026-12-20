@@ -1,0 +1,5 @@
+DEFINITION MODULE Random;
+PROCEDURE ["C"] M_Random(): INTEGER;
+PROCEDURE ["C"] P_Random(): INTEGER;
+PROCEDURE ["C"] M_ClearRandom;
+END Random.

@@ -1,0 +1,4 @@
+DEFINITION MODULE DoomGeneric;
+FROM SYSTEM IMPORT ADDRESS;
+PROCEDURE ["C"] doomgeneric_Create(argc: INTEGER; argv: ADDRESS);
+END DoomGeneric.

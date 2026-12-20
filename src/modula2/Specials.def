@@ -1,0 +1,21 @@
+DEFINITION MODULE Specials;
+FROM MapAPI IMPORT Area, Wall, Side, Thing, View;
+PROCEDURE ["C"] P_InitPicAnims;
+PROCEDURE ["C"] getSide(s, i, n: INTEGER): Side;
+PROCEDURE ["C"] getSector(s, i, n: INTEGER): Area;
+PROCEDURE ["C"] twoSided(s, i: INTEGER): INTEGER;
+PROCEDURE ["C"] getNextSector(w: Wall; s: Area): Area;
+PROCEDURE ["C"] P_FindLowestFloorSurrounding(s: Area): INTEGER;
+PROCEDURE ["C"] P_FindHighestFloorSurrounding(s: Area): INTEGER;
+PROCEDURE ["C"] P_FindNextHighestFloor(s: Area; current: INTEGER): INTEGER;
+PROCEDURE ["C"] P_FindLowestCeilingSurrounding(s: Area): INTEGER;
+PROCEDURE ["C"] P_FindHighestCeilingSurrounding(s: Area): INTEGER;
+PROCEDURE ["C"] P_FindMinSurroundingLight(s: Area; max: INTEGER): INTEGER;
+PROCEDURE ["C"] P_FindSectorFromLineTag(w: Wall; after: INTEGER): INTEGER;
+PROCEDURE ["C"] P_CrossSpecialLine(i, from: INTEGER; m: Thing);
+PROCEDURE ["C"] P_ShootSpecialLine(m: Thing; w: Wall);
+PROCEDURE ["C"] P_PlayerInSpecialSector(p: View);
+PROCEDURE ["C"] P_UpdateSpecials;
+PROCEDURE ["C"] P_SpawnSpecials;
+PROCEDURE ["C"] EV_DoDonut(w: Wall): INTEGER;
+END Specials.

@@ -1,0 +1,18 @@
+DEFINITION MODULE GameFiles;
+FROM SYSTEM IMPORT ADDRESS;
+TYPE
+  Game = RECORD
+    name: ADDRESS;
+    mission, mode: INTEGER;
+    title: ADDRESS
+  END;
+  GameList = POINTER TO ARRAY [0..14] OF POINTER TO Game;
+PROCEDURE ["C"] D_SetGameDirectory(path: ADDRESS);
+PROCEDURE ["C"] D_FindWADByName(name: ADDRESS): ADDRESS;
+PROCEDURE ["C"] D_TryFindWADByName(name: ADDRESS): ADDRESS;
+PROCEDURE ["C"] D_FindIWAD(mask: INTEGER; VAR mission: INTEGER): ADDRESS;
+PROCEDURE ["C"] D_FindAllIWADs(mask: INTEGER): GameList;
+PROCEDURE ["C"] D_SaveGameIWADName(mission: INTEGER): ADDRESS;
+PROCEDURE ["C"] D_SuggestIWADName(mission,mode: INTEGER): ADDRESS;
+PROCEDURE ["C"] D_SuggestGameName(mission,mode: INTEGER): ADDRESS;
+END GameFiles.

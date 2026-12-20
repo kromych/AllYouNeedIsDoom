@@ -1,0 +1,20 @@
+DEFINITION MODULE MemoryIO;
+FROM SYSTEM IMPORT ADDRESS;
+TYPE
+  Mode = (reading, writing);
+  File = POINTER TO Stream;
+  Stream = RECORD
+    data: ADDRESS;
+    length, capacity: LONGCARD;
+    pos: CARDINAL;
+    mode: CARDINAL
+  END;
+PROCEDURE ["C"] mem_fopen_read(buf: ADDRESS; n: LONGCARD): File;
+PROCEDURE ["C"] mem_fread(buf: ADDRESS; width, count: LONGCARD; s: File): LONGCARD;
+PROCEDURE ["C"] mem_fopen_write(): File;
+PROCEDURE ["C"] mem_fwrite(buf: ADDRESS; width, count: LONGCARD; s: File): LONGCARD;
+PROCEDURE ["C"] mem_get_buf(s: File; VAR buf: ADDRESS; VAR n: LONGCARD);
+PROCEDURE ["C"] mem_fclose(s: File);
+PROCEDURE ["C"] mem_ftell(s: File): LONGINT;
+PROCEDURE ["C"] mem_fseek(s: File; delta: LONGINT; origin: INTEGER): INTEGER;
+END MemoryIO.

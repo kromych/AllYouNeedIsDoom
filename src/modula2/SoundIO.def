@@ -1,0 +1,11 @@
+DEFINITION MODULE FOR "C" SoundIO;
+FROM SYSTEM IMPORT ADDRESS;
+TYPE
+  Flag = POINTER TO INTEGER;
+  Settings = RECORD
+    music, effects, rate, cache, slice: Flag;
+    command: POINTER TO ADDRESS
+  END;
+PROCEDURE SoundSettings(VAR s: Settings);
+PROCEDURE M_BindVariable(name: ARRAY OF CHAR; value: ADDRESS);
+END SoundIO.

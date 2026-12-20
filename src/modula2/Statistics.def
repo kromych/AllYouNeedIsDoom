@@ -1,0 +1,16 @@
+DEFINITION MODULE Statistics;
+TYPE
+  Player = RECORD
+    active, kills, items, secrets, time: INTEGER;
+    frags: ARRAY [0..3] OF INTEGER;
+    score: INTEGER
+  END;
+  Level = RECORD
+    episode, secret, last, next, kills, items, secrets, frags, par, local: INTEGER;
+    players: ARRAY [0..3] OF Player
+  END;
+  Snapshot = POINTER TO Level;
+PROCEDURE ["C"] StatCopy(stats: Snapshot);
+PROCEDURE ["C"] DoomStatAt(index: CARDINAL): Snapshot;
+PROCEDURE ["C"] StatDump;
+END Statistics.

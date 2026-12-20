@@ -1,0 +1,18 @@
+DEFINITION MODULE Main;
+PROCEDURE ["C"] D_ProcessEvents;
+PROCEDURE ["C"] D_PageDrawer;
+PROCEDURE ["C"] D_Display;
+PROCEDURE ["C"] D_BindVariables;
+PROCEDURE ["C"] D_GrabMouseCallback(): INTEGER;
+PROCEDURE ["C"] doomgeneric_Tick;
+PROCEDURE ["C"] D_DoomLoop;
+PROCEDURE ["C"] D_AdvanceDemo;
+PROCEDURE ["C"] D_PageTicker;
+PROCEDURE ["C"] D_StartTitle;
+PROCEDURE ["C"] D_DoAdvanceDemo;
+PROCEDURE ["C"] D_IdentifyVersion;
+PROCEDURE ["C"] D_SetGameDescription;
+PROCEDURE ["C"] PrintGameVersion;
+PROCEDURE ["C"] PrintDehackedBanners;
+PROCEDURE ["C"] D_DoomMain;
+END Main.

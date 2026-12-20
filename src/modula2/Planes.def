@@ -1,0 +1,13 @@
+DEFINITION MODULE Planes;
+FROM SYSTEM IMPORT ADDRESS;
+FROM PlaneIO IMPORT Surface;
+PROCEDURE ["C"] R_InitPlanes;
+PROCEDURE ["C"] R_ClearPlanes;
+PROCEDURE ["C"] R_ReserveOpenings(n: INTEGER): ADDRESS;
+PROCEDURE ["C"] R_FindPlane(height, pic, light: INTEGER): Surface;
+PROCEDURE ["C"] R_CheckPlane(p: Surface; first, last: INTEGER): Surface;
+PROCEDURE ["C"] R_MapPlane(y, first, last: INTEGER);
+PROCEDURE ["C"] R_MakeSpans(x, a, b, c, d: INTEGER);
+PROCEDURE ["C"] R_DrawPlanes;
+PROCEDURE ["C"] R_MarkPlane(ptr: ADDRESS; x, a, b: INTEGER);
+END Planes.

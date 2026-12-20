@@ -1,0 +1,64 @@
+DEFINITION MODULE FOR "C" SoundTable;
+FROM SYSTEM IMPORT ADDRESS, BYTE;
+TYPE
+  Song = RECORD
+    name: ADDRESS; lump: INTEGER;
+    data, handle: ADDRESS
+  END;
+  Effect = RECORD
+    tag: ADDRESS;
+    name: ARRAY [0..8] OF CHAR;
+    priority: INTEGER;
+    link: POINTER TO Effect;
+    pitch, volume, usefulness, lump, channels: INTEGER;
+    driver: ADDRESS
+  END;
+  Music = POINTER TO ARRAY [0..67] OF Song;
+  Effects = POINTER TO ARRAY [0..108] OF Effect;
+PROCEDURE MusicTable(): Music;
+PROCEDURE EffectTable(): Effects;
+TYPE
+  Actor = POINTER TO RECORD
+    thinker: ARRAY [0..2] OF ADDRESS;
+    x, y, z: INTEGER;
+    next, previous: ADDRESS;
+    angle: CARDINAL
+  END;
+  Player = POINTER TO RECORD body: Actor END;
+  Hook = PROCEDURE;
+  IntPtr = POINTER TO INTEGER;
+  MixerState = RECORD
+    count, device, episode, map: IntPtr;
+    sine: POINTER TO ARRAY [0..10239] OF INTEGER
+  END;
+PROCEDURE BindMixer(VAR s: MixerState);
+PROCEDURE ConsolePlayer(): INTEGER;
+PROCEDURE PlayerAt(i: INTEGER): Player;
+PROCEDURE GameMode(): INTEGER;
+PROCEDURE Z_Malloc(n, tag: INTEGER; owner: ADDRESS): ADDRESS;
+PROCEDURE I_AtExit(f: Hook; onError: INTEGER);
+PROCEDURE I_Error(fmt: ARRAY OF CHAR; SEQ args: BYTE);
+PROCEDURE I_PrecacheSounds(s: ADDRESS; count: INTEGER);
+PROCEDURE I_StartSound(s: ADDRESS; channel, volume, pan: INTEGER): INTEGER;
+PROCEDURE I_StopSound(handle: INTEGER);
+PROCEDURE I_SoundIsPlaying(handle: INTEGER): INTEGER;
+PROCEDURE I_UpdateSound;
+PROCEDURE I_UpdateSoundParams(handle, volume, pan: INTEGER);
+PROCEDURE I_GetSfxLumpNum(s: ADDRESS): INTEGER;
+PROCEDURE I_ShutdownSound;
+PROCEDURE I_ShutdownMusic;
+PROCEDURE I_SetMusicVolume(n: INTEGER);
+PROCEDURE I_PauseSong;
+PROCEDURE I_ResumeSong;
+PROCEDURE I_StopSong;
+PROCEDURE I_RegisterSong(data: ADDRESS; n: INTEGER): ADDRESS;
+PROCEDURE I_UnRegisterSong(handle: ADDRESS);
+PROCEDURE I_PlaySong(handle: ADDRESS; looping: INTEGER);
+PROCEDURE I_MusicIsPlaying(): INTEGER;
+PROCEDURE W_GetNumForName(name: ADDRESS): INTEGER;
+PROCEDURE W_CacheLumpNum(lump, tag: INTEGER): ADDRESS;
+PROCEDURE W_LumpLength(lump: INTEGER): INTEGER;
+PROCEDURE W_ReleaseLumpNum(lump: INTEGER);
+PROCEDURE R_PointToAngle2(x1,y1,x2,y2: INTEGER): CARDINAL;
+PROCEDURE FixedMul(a,b: INTEGER): INTEGER;
+END SoundTable.

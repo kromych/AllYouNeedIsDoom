@@ -1,0 +1,16 @@
+DEFINITION MODULE FOR "C" DefinitionData;
+FROM SYSTEM IMPORT ADDRESS;
+TYPE
+  Anim = POINTER TO RECORD
+    sprite, frame, tics: INTEGER;
+    action: ADDRESS;
+    next, x, y: INTEGER
+  END;
+  Actor = POINTER TO ARRAY [0..22] OF INTEGER;
+  Sprites = POINTER TO ARRAY [0..138] OF ADDRESS;
+PROCEDURE StateAt(i: INTEGER): Anim;
+PROCEDURE ActorInfo(i: INTEGER): Actor;
+PROCEDURE SpriteNames(): Sprites;
+PROCEDURE WeaponAction(i: INTEGER): ADDRESS;
+PROCEDURE EnemyAction(i: INTEGER): ADDRESS;
+END DefinitionData.

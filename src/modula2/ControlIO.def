@@ -1,0 +1,24 @@
+DEFINITION MODULE FOR "C" ControlIO;
+TYPE
+  Key = POINTER TO INTEGER;
+  Keys = POINTER TO RECORD
+    right, left, up, down, strafeLeft, strafeRight, fire, use, strafe, speed, pause, refresh: Key;
+    mouseFire, mouseStrafe, mouseForward, mouseJump, mouseLeft, mouseRight, mouseBack,
+    mouseUse, mousePrev, mouseNext: Key;
+    joyFire, joyStrafe, joyUse, joySpeed, joyLeft, joyRight, joyJump, joyPrev, joyNext,
+    joyMenu, doubleClick: Key;
+    flyUp, flyDown, flyCenter, lookUp, lookDown, lookCenter, invLeft, invRight, artifact,
+    jump, all, health, poison, blast, teleport, other, egg, protection: Key;
+    useHealth, query, mission, pop, invKey, home, last, invUse, drop: Key;
+    weapons: ARRAY [1..8] OF Key;
+    prevWeapon, nextWeapon, north, south, east, west, zoomIn, zoomOut, map, maxZoom,
+    follow, grid, mark, clear: Key;
+    activate, menuUp, menuDown, menuLeft, menuRight, back, forward, confirm, cancel,
+    help, save, load, volume, detail, quickSave, endGame, messages, quickLoad, quit,
+    gamma, increase, decrease, screenshot, demoQuit, spy, chat: Key;
+    player: POINTER TO ARRAY [1..8] OF INTEGER
+  END;
+PROCEDURE DoomDesktop(): INTEGER;
+PROCEDURE ControlAddresses(): Keys;
+PROCEDURE M_BindVariable(name: ARRAY OF CHAR; key: Key);
+END ControlIO.

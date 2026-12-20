@@ -1,0 +1,4 @@
+DEFINITION MODULE FOR "C" MessageTable;
+FROM SYSTEM IMPORT ADDRESS;
+PROCEDURE SetQuitMessage(game, index: INTEGER; text: ADDRESS);
+END MessageTable.

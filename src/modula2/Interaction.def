@@ -1,0 +1,12 @@
+DEFINITION MODULE Interaction;
+FROM MapAPI IMPORT View, Thing;
+PROCEDURE ["C"] P_GiveAmmo(p: View; kind, clips: INTEGER): INTEGER;
+PROCEDURE ["C"] P_GiveWeapon(p: View; w, dropped: INTEGER): INTEGER;
+PROCEDURE ["C"] P_GiveBody(p: View; n: INTEGER): INTEGER;
+PROCEDURE ["C"] P_GiveArmor(p: View; kind: INTEGER): INTEGER;
+PROCEDURE ["C"] P_GivePower(p: View; i: INTEGER): INTEGER;
+PROCEDURE ["C"] P_GiveCard(p: View; key: INTEGER);
+PROCEDURE ["C"] P_TouchSpecialThing(item, m: Thing);
+PROCEDURE ["C"] P_KillMobj(source, target: Thing);
+PROCEDURE ["C"] P_DamageMobj(target, inflictor, source: Thing; amount: INTEGER);
+END Interaction.

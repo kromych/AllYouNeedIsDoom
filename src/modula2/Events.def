@@ -1,0 +1,12 @@
+DEFINITION MODULE Events;
+TYPE
+  Event = RECORD
+    kind: INTEGER;
+    data: ARRAY [1..4] OF INTEGER
+  END;
+  EventPtr = POINTER TO Event;
+PROCEDURE ["C"] D_PostEvent(VAR ev: Event);
+PROCEDURE ["C"] D_PopEvent(): EventPtr;
+PROCEDURE ["C"] I_InitInput;
+PROCEDURE ["C"] I_GetEvent;
+END Events.

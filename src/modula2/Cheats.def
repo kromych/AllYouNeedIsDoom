@@ -1,0 +1,14 @@
+DEFINITION MODULE Cheats;
+TYPE
+  Cheat = RECORD
+    sequence: ARRAY [0..24] OF CHAR;
+    originalLength: LONGCARD;
+    parameters: INTEGER;
+    matched: LONGCARD;
+    read: INTEGER;
+    buffer: ARRAY [0..4] OF CHAR
+  END;
+  Params = ARRAY [0..4] OF CHAR;
+PROCEDURE ["C"] cht_CheckCheat(VAR c: Cheat; key: CHAR): INTEGER;
+PROCEDURE ["C"] cht_GetParam(VAR c: Cheat; VAR dest: Params);
+END Cheats.

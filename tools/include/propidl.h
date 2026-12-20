@@ -1,0 +1,1 @@
+/* miniaudio declares the WinMM ABI itself and dynamically resolves its functions. */

@@ -1,0 +1,18 @@
+DEFINITION MODULE Mixer;
+FROM SoundTable IMPORT Actor;
+PROCEDURE ["C"] S_Init(fx, music: INTEGER);
+PROCEDURE ["C"] S_Shutdown;
+PROCEDURE ["C"] S_Start;
+PROCEDURE ["C"] S_StartSound(origin: Actor; id: INTEGER);
+PROCEDURE ["C"] S_StopSound(origin: Actor);
+PROCEDURE ["C"] S_UpdateSounds(ear: Actor);
+PROCEDURE ["C"] S_PauseSound;
+PROCEDURE ["C"] S_ResumeSound;
+PROCEDURE ["C"] S_SetMusicVolume(n: INTEGER);
+PROCEDURE ["C"] S_SetSfxVolume(n: INTEGER);
+PROCEDURE ["C"] S_StartMusic(id: INTEGER);
+PROCEDURE ["C"] S_ChangeMusic(id, looping: INTEGER);
+PROCEDURE ["C"] S_MusicPlaying(): INTEGER;
+PROCEDURE ["C"] S_StopMusic;
+PROCEDURE ["C"] DoomSpatial(ear, src: Actor; VAR vol, pan: INTEGER): INTEGER;
+END Mixer.

@@ -1,0 +1,20 @@
+DEFINITION MODULE Actors;
+FROM MapAPI IMPORT Thing, Start;
+PROCEDURE ["C"] P_SetMobjState(m: Thing; state: INTEGER): INTEGER;
+PROCEDURE ["C"] P_ExplodeMissile(m: Thing);
+PROCEDURE ["C"] P_XYMovement(m: Thing);
+PROCEDURE ["C"] P_ZMovement(m: Thing);
+PROCEDURE ["C"] P_NightmareRespawn(old: Thing);
+PROCEDURE ["C"] P_MobjThinker(m: Thing);
+PROCEDURE ["C"] P_SpawnMobj(x, y, z, kind: INTEGER): Thing;
+PROCEDURE ["C"] P_RemoveMobj(m: Thing);
+PROCEDURE ["C"] P_RespawnSpecials;
+PROCEDURE ["C"] P_SpawnPlayer(at: Start);
+PROCEDURE ["C"] P_SpawnMapThing(at: Start);
+PROCEDURE ["C"] P_SpawnPuff(x, y, z: INTEGER);
+PROCEDURE ["C"] P_SpawnBlood(x, y, z, damage: INTEGER);
+PROCEDURE ["C"] P_CheckMissileSpawn(m: Thing);
+PROCEDURE ["C"] P_SubstNullMobj(m: Thing): Thing;
+PROCEDURE ["C"] P_SpawnMissile(src, dest: Thing; kind: INTEGER): Thing;
+PROCEDURE ["C"] P_SpawnPlayerMissile(src: Thing; kind: INTEGER);
+END Actors.

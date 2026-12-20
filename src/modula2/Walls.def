@@ -1,0 +1,6 @@
+DEFINITION MODULE Walls;
+FROM MapAPI IMPORT DrawSeg;
+PROCEDURE ["C"] R_RenderMaskedSegRange(d: DrawSeg; first, last: INTEGER);
+PROCEDURE ["C"] R_RenderSegLoop;
+PROCEDURE ["C"] R_StoreWallRange(first, last: INTEGER);
+END Walls.

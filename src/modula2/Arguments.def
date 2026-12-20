@@ -1,0 +1,9 @@
+DEFINITION MODULE Arguments;
+FROM SYSTEM IMPORT ADDRESS;
+PROCEDURE ["C"] M_CheckParmWithArgs(name: ADDRESS; required: INTEGER): INTEGER;
+PROCEDURE ["C"] M_CheckParm(name: ADDRESS): INTEGER;
+PROCEDURE ["C"] M_ParmExists(name: ADDRESS): INTEGER;
+PROCEDURE ["C"] M_FindResponseFile;
+PROCEDURE ["C"] M_GetExecutableName(): ADDRESS;
+PROCEDURE ["C"] W_ParseCommandLine(): INTEGER;
+END Arguments.

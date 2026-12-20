@@ -1,0 +1,10 @@
+DEFINITION MODULE Modes;
+TYPE Name = ARRAY [0..8] OF CHAR;
+     NamePtr = POINTER TO Name;
+PROCEDURE ["C"] D_ValidGameMode(mission, mode: INTEGER): INTEGER;
+PROCEDURE ["C"] D_ValidEpisodeMap(mission, mode, episode, map: INTEGER): INTEGER;
+PROCEDURE ["C"] D_GetNumEpisodes(mission, mode: INTEGER): INTEGER;
+PROCEDURE ["C"] D_ValidGameVersion(mission, version: INTEGER): INTEGER;
+PROCEDURE ["C"] D_IsEpisodeMap(mission: INTEGER): INTEGER;
+PROCEDURE ["C"] D_GameMissionString(mission: INTEGER): NamePtr;
+END Modes.

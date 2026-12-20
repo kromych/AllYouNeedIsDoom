@@ -1,0 +1,15 @@
+DEFINITION MODULE Finale;
+FROM SYSTEM IMPORT ADDRESS;
+PROCEDURE ["C"] F_StartFinale;
+PROCEDURE ["C"] F_Ticker;
+PROCEDURE ["C"] F_Responder(event: ADDRESS): INTEGER;
+PROCEDURE ["C"] F_Drawer;
+PROCEDURE ["C"] F_TextWrite;
+PROCEDURE ["C"] F_StartCast;
+PROCEDURE ["C"] F_CastTicker;
+PROCEDURE ["C"] F_CastResponder(event: ADDRESS): INTEGER;
+PROCEDURE ["C"] F_CastPrint(name: ADDRESS);
+PROCEDURE ["C"] F_CastDrawer;
+PROCEDURE ["C"] F_DrawPatchCol(x: INTEGER; patch: ADDRESS; col: INTEGER);
+PROCEDURE ["C"] F_BunnyScroll;
+END Finale.

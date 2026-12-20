@@ -1,0 +1,15 @@
+DEFINITION MODULE Host;
+FROM SYSTEM IMPORT ADDRESS;
+TYPE Callback = PROCEDURE;
+PROCEDURE ["C"] I_AtExit(run: Callback; onError: INTEGER);
+PROCEDURE ["C"] I_Quit;
+PROCEDURE ["C"] DoomBeginError(): INTEGER;
+PROCEDURE ["C"] DoomQuitError;
+PROCEDURE ["C"] I_Tactile(on, off, total: INTEGER);
+PROCEDURE ["C"] I_ConsoleStdout(): INTEGER;
+PROCEDURE ["C"] I_ZoneBase(VAR n: INTEGER): ADDRESS;
+PROCEDURE ["C"] I_PrintBanner(msg: ADDRESS);
+PROCEDURE ["C"] I_PrintDivider;
+PROCEDURE ["C"] I_PrintStartupBanner(msg: ADDRESS);
+PROCEDURE ["C"] I_GetMemoryValue(start: CARDINAL; dest: ADDRESS; n: INTEGER): INTEGER;
+END Host.

@@ -1,0 +1,8 @@
+DEFINITION MODULE Intermission;
+FROM SYSTEM IMPORT ADDRESS;
+FROM MapAPI IMPORT Snapshot;
+PROCEDURE ["C"] WI_Start(stats: Snapshot);
+PROCEDURE ["C"] WI_End;
+PROCEDURE ["C"] WI_Ticker;
+PROCEDURE ["C"] WI_Drawer;
+END Intermission.

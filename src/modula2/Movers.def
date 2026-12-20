@@ -1,0 +1,22 @@
+DEFINITION MODULE Movers;
+FROM SYSTEM IMPORT ADDRESS;
+FROM MapAPI IMPORT Wall, Roof, Lift, Thing, Area;
+PROCEDURE ["C"] P_AddActiveCeiling(c: Roof);
+PROCEDURE ["C"] P_RemoveActiveCeiling(c: Roof);
+PROCEDURE ["C"] EV_CeilingCrushStop(w: Wall): INTEGER;
+PROCEDURE ["C"] P_ActivateInStasisCeiling(w: Wall);
+PROCEDURE ["C"] T_MoveCeiling(ptr: ADDRESS);
+PROCEDURE ["C"] EV_DoCeiling(w: Wall; kind: INTEGER): INTEGER;
+PROCEDURE ["C"] P_AddActivePlat(p: Lift);
+PROCEDURE ["C"] P_RemoveActivePlat(p: Lift);
+PROCEDURE ["C"] EV_StopPlat(w: Wall);
+PROCEDURE ["C"] P_ActivateInStasis(tag: INTEGER);
+PROCEDURE ["C"] T_PlatRaise(ptr: ADDRESS);
+PROCEDURE ["C"] EV_DoPlat(w: Wall; kind, amount: INTEGER): INTEGER;
+PROCEDURE ["C"] T_VerticalDoor(ptr: ADDRESS);
+PROCEDURE ["C"] EV_DoDoor(w: Wall; kind: INTEGER): INTEGER;
+PROCEDURE ["C"] EV_DoLockedDoor(w: Wall; kind: INTEGER; m: Thing): INTEGER;
+PROCEDURE ["C"] EV_VerticalDoor(w: Wall; m: Thing);
+PROCEDURE ["C"] P_SpawnDoorCloseIn30(s: Area);
+PROCEDURE ["C"] P_SpawnDoorRaiseIn5Mins(s: Area; index: INTEGER);
+END Movers.
