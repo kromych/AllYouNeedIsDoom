@@ -66,6 +66,7 @@ PROCEDURE IsKeyDown(key: INTEGER): BOOLEAN;
 PROCEDURE IsMouseButtonDown(index: INTEGER): BOOLEAN;
 PROCEDURE rlGetMouseWheelMove(VAR d: Delta);
 PROCEDURE rlGetMouseDelta(VAR d: Delta);
+PROCEDURE PendingTurn(): INTEGER;
 PROCEDURE DisableCursor;
 PROCEDURE EnableCursor;
 PROCEDURE InitAudioDevice;

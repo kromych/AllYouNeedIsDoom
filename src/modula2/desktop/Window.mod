@@ -11,7 +11,7 @@ FROM Raylib IMPORT R_ConfigureView, R_CycleScale, R_PresentView,
   GetRenderWidth, GetRenderHeight, GetTime, WaitTime, BeginDrawing, EndDrawing,
   rlClearToBlack, rlLoadImageTexture, rlRefreshTexture, rlDrawImageTexture,
   rlGetMouseWheelMove, rlReleaseTexture, rlDrawRenderBatchActive, rlReadScreenPixels, rlImageColors,
-  UnloadImageColors, SaveFileData, IsKeyDown, IsMouseButtonDown, rlGetMouseDelta,
+  UnloadImageColors, SaveFileData, IsKeyDown, IsMouseButtonDown, rlGetMouseDelta, PendingTurn,
   DisableCursor, EnableCursor, M_MenuPreference, I_UpdateSound, ST_GodMode,
   R_GetRenderPreference, R_GetArtPreference, R_GetFilterPreference,
   DoomPreferencesPath, DoomTempPath, DoomReplaceFile, fopen, fread, fwrite,
@@ -22,7 +22,8 @@ VAR
   source: Image;
   texture: Texture;
   rgba: ARRAY [0..1023999] OF CARDINAL;
-  scroll: REAL;
+  scroll, turn: REAL;
+  posted: INTEGER;
   held: ARRAY [0..346] OF BOOLEAN;
   sent: ARRAY [0..346] OF CARDINAL8;
   testing, timed, captured, finished, cycleTest: BOOLEAN;
@@ -211,26 +212,37 @@ BEGIN
 END DG_SleepMs;
 
 PROCEDURE Mouse;
-VAR active: BOOLEAN; e,pulse: Event; d: Delta;
+VAR active: BOOLEAN; e: Event; d: Delta;
 BEGIN
   active := IsWindowFocused() AND (D_GrabMouseCallback() # 0);
-  e.kind := 2; e.buttons := 0; e.dx := 0; e.dy := 0; e.unused := 0;
   IF active # captured THEN
     IF active THEN DisableCursor ELSE EnableCursor END;
-    captured := active; scroll := 0.0; D_PostEvent(e)
+    captured := active; scroll := 0.0; turn := 0.0; posted := 0;
+    e := Event{2,0,0,0,0}; D_PostEvent(e)
   ELSIF active THEN
-    rlGetMouseDelta(d); e.dx := VAL(INTEGER,TRUNC(d.x));
-    IF IsMouseButtonDown(0) THEN INC(e.buttons) END;
-    IF IsMouseButtonDown(1) THEN INC(e.buttons,2) END;
-    rlGetMouseWheelMove(d); scroll := scroll+d.y;
-    IF (scroll >= 1.0) OR (scroll <= -1.0) THEN
-      pulse := e; pulse.dx := 0;
-      IF scroll > 0.0 THEN INC(pulse.buttons,8) ELSE INC(pulse.buttons,16) END;
-      D_PostEvent(pulse); scroll := 0.0
-    END;
-    D_PostEvent(e)
+    rlGetMouseDelta(d); turn := turn+d.x;
+    rlGetMouseWheelMove(d); scroll := scroll+d.y
   END
 END Mouse;
+
+(* The game keeps the last movement it was sent and clears it on use.
+   Send the unused movement again, or an event without any would erase it. *)
+PROCEDURE PostMouse;
+VAR e, pulse: Event;
+BEGIN
+  IF NOT captured THEN RETURN END;
+  e := Event{2,0,0,0,0};
+  IF IsMouseButtonDown(0) THEN INC(e.buttons) END;
+  IF IsMouseButtonDown(1) THEN INC(e.buttons,2) END;
+  IF (scroll >= 1.0) OR (scroll <= -1.0) THEN
+    pulse := e;
+    IF scroll > 0.0 THEN INC(pulse.buttons,8) ELSE INC(pulse.buttons,16) END;
+    D_PostEvent(pulse); scroll := 0.0
+  END;
+  IF PendingTurn() = 0 THEN turn := turn-VAL(REAL,posted) END;
+  posted := VAL(INTEGER,TRUNC(turn)); e.dx := posted;
+  D_PostEvent(e)
+END PostMouse;
 
 PROCEDURE Capture(p: ADDRESS; count: INTEGER; name: ARRAY OF CHAR);
 BEGIN
@@ -308,6 +320,7 @@ BEGIN
       END
     END
   END;
+  PostMouse;
   RETURN 0
 END DG_GetKey;
 

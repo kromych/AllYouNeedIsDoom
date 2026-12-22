@@ -803,6 +803,7 @@ int testcontrols_mousespeed;
 wbstartstruct_t wminfo;
 fixed_t forwardmove[2] = {25,50}, sidemove[2] = {24,40}, angleturn[3] = {640,1280,320};
 int mousex, mousey, bodyqueslot;
+int PendingTurn(void) { return mousex; }
 int vanilla_savegame_limit = 1, vanilla_demo_limit = 1;
 
 struct game_bindings {
