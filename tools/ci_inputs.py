@@ -27,6 +27,8 @@ def prepare():
 
     # Keep Cargo's relative paths and hidden checksum files inside the tar.
     config = subprocess.check_output(['cargo', 'vendor', '--locked', 'vendor'], cwd=compiler)
+    # Cargo makes no folder for a compiler without dependencies.
+    (compiler / 'vendor').mkdir(exist_ok=True)
     (compiler / '.cargo').mkdir(exist_ok=True)
     (compiler / '.cargo/config.toml').write_bytes(config)
     (compiler / '.badc-provenance').write_text(
