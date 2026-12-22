@@ -216,9 +216,9 @@ comparing frames.
 
 ### 32-bit WebAssembly
 
-The Zig, C3 and Modula-2 ports also run as `wasm32-wasi`. This check needs
-badc with their frontends, which `python tools/install.py` installs, and Node.js 26 or newer.
-CI runs it on Linux x64.
+The Zig, C3, Modula-2 and Hare ports also run as `wasm32-wasi`. This check
+needs badc with their frontends, which `python tools/install.py` installs,
+and Node.js 26 or newer. CI runs it on Linux x64.
 
 ```sh
 python tools/check.py --target wasm32-wasi
@@ -242,14 +242,15 @@ python tools/playground.py --out DIRECTORY
 This writes `DIRECTORY/doom` in the layout of the examples of badc's
 playground, with one folder for each language. It groups the port's units by
 subsystem and adds the [C backend](src/platform/playground.c) with its
-headers. The page compiles the files of one language as one program.
-`main.zig` imports the other Zig groups, and a C3 group holds one module
-section for each unit. A Modula-2 file holds one module, so that port keeps
-all its modules as separate files. The example links to its sources and
-licenses at the current commit, so write it from a commit that is public.
-The script needs only Python. Edit the units, not its output. The wasm32
-check replays the grouped sources and, given `playground.h`, plays them with
-[scripted input](tests/playground.c).
+headers. The page compiles the files of one language as one program, except
+for Hare. `main.zig` imports the other Zig groups, and a C3 group holds one
+module section for each unit. A Modula-2 file holds one module, so that port
+keeps all its modules as separate files. A directory is one Hare module, and
+the units of that port repeat names, so each unit has a directory of its
+own. The example links to its sources and licenses at the current commit, so
+write it from a commit that is public. The script needs only Python. Edit
+the units, not its output. The wasm32 check replays the grouped sources and,
+given `playground.h`, plays them with [scripted input](tests/playground.c).
 
 The program opens `/data/freedoom1.wad`. The page has to supply it as a
 read-only file before the program starts. There is no sound.

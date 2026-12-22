@@ -139,11 +139,11 @@ jobs:
         if: ${{ !cancelled() && steps.assets.outcome == 'success' }}
         run: python tools/check.py --opt O --target ${{ matrix.target }} --lang ${{ matrix.language }} --zig zig
       - uses: actions/setup-node@v4
-        if: contains(fromJSON('["zig", "c3", "modula2"]'), matrix.language) && matrix.target == 'linux-x64'
+        if: contains(fromJSON('["zig", "c3", "modula2", "hare"]'), matrix.language) && matrix.target == 'linux-x64'
         with:
           node-version: '26'
       - name: 32-bit WebAssembly replay and playground example
-        if: ${{ !cancelled() && steps.assets.outcome == 'success' && contains(fromJSON('["zig", "c3", "modula2"]'), matrix.language) && matrix.target == 'linux-x64' }}
+        if: ${{ !cancelled() && steps.assets.outcome == 'success' && contains(fromJSON('["zig", "c3", "modula2", "hare"]'), matrix.language) && matrix.target == 'linux-x64' }}
         run: python tools/check.py --target wasm32-wasi --lang ${{ matrix.language }} --playground-include build/compiler/tools/libplayground/include
       - name: Keep the tested optimized executable
         uses: actions/upload-artifact@v4

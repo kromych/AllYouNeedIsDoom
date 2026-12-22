@@ -83,15 +83,23 @@ def modula2(folder):
     return files
 
 
+def hare(folder):
+    """A directory is a Hare module with names of its own, so every unit gets one."""
+    return {f'{p.stem}/{p.name}': read(p) for part in (folder, folder / 'headless') for p in sorted(part.glob('*.ha'))}
+
+
 WRITERS = {'zig': zig, 'c3': c3}
-LANGUAGES = (*WRITERS, 'modula2')
+LANGUAGES = (*WRITERS, 'modula2', 'hare')
 
 
-def port_files(folder, lang):
-    """The sources the page gives to the compiler of the port. Zig finds the others by import."""
+def programs(folder, lang):
+    """The sources the page gives to the compiler of the port in one run each."""
     if lang == 'zig':
-        return [folder / 'main.zig']
-    return [*(sorted(folder.glob('*.def')) if lang == 'modula2' else ()), *sorted(folder.glob('*' + EXTENSIONS[lang]))]
+        # The compiler finds the others by import.
+        return [[folder / 'main.zig']]
+    if lang == 'hare':
+        return [sorted(p.glob('*.ha')) for p in sorted(folder.iterdir()) if p.is_dir()]
+    return [[*(sorted(folder.glob('*.def')) if lang == 'modula2' else ()), *sorted(folder.glob('*' + EXTENSIONS[lang]))]]
 
 
 def flags(lang):
@@ -118,6 +126,8 @@ def sources(lang):
     folder = SRC / lang
     if lang == 'modula2':
         return modula2(folder)
+    if lang == 'hare':
+        return hare(folder)
     units = {p.stem: p for p in (*folder.glob('*' + EXTENSIONS[lang]),
                                  *(folder / 'headless').glob('*' + EXTENSIONS[lang]))}
     names = [name for members in GROUPS.values() for name in members.split()]
@@ -155,10 +165,13 @@ def generate(out, commit=None):
         folder.mkdir(exist_ok=True)
         files = {**sources(lang), **host_files(lang)}
         # The page reads every file here. Drop groups from an earlier layout.
-        for old in folder.iterdir():
-            if old.name not in files:
+        for old in sorted(folder.rglob('*'), reverse=True):
+            if old.is_file() and old.relative_to(folder).as_posix() not in files:
                 old.unlink()
+            elif old.is_dir() and not any(old.iterdir()):
+                old.rmdir()
         for name, text in files.items():
+            (folder / name).parent.mkdir(exist_ok=True)
             (folder / name).write_text(text, encoding='utf-8', newline='\n')
     return example
 
@@ -168,7 +181,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True, metavar='DIR')
     example = generate(parser.parse_args().out, revision())
     for lang in LANGUAGES:
-        files = sorted((example / lang).iterdir())
+        files = [f for f in (example / lang).rglob('*') if f.is_file()]
         print(f'{example / lang}: {len(files)} files, {sum(f.stat().st_size for f in files)} bytes')
 
 

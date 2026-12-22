@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // The runtime entry points that compiled Hare calls. The port allocates only
 // through C, so rt.malloc, rt.free, rt.ensure and rt.unensure are left out.
 @symbol("abort") fn terminate() never;

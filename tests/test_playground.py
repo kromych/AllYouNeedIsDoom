@@ -23,7 +23,8 @@ class PlaygroundTest(unittest.TestCase):
             for lang, suffix in playground.EXTENSIONS.items():
                 if lang not in playground.LANGUAGES:
                     continue
-                files = {p.name: p.read_text() for p in (example / lang).iterdir()}
+                files = {p.relative_to(example / lang).as_posix(): p.read_text()
+                         for p in (example / lang).rglob('*') if p.is_file()}
                 if lang in playground.WRITERS:
                     self.assertEqual(len(playground.GROUPS), sum(n.endswith(suffix) for n in files))
                 for name, text in files.items():
@@ -61,8 +62,11 @@ class PlaygroundTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             example = playground.generate(Path(directory))
             (example / 'zig/old.zig').write_text('old')
+            (example / 'hare/old').mkdir()
+            (example / 'hare/old/old.ha').write_text('old')
             playground.generate(Path(directory))
             self.assertFalse((example / 'zig/old.zig').exists())
+            self.assertFalse((example / 'hare/old').exists())
             with patch.dict(playground.GROUPS, {'tables': ''}), self.assertRaisesRegex(ValueError, 'tables'):
                 playground.generate(Path(directory))
 

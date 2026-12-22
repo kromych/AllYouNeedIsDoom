@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 from assets import ROOT, SRC, WAD, FRAMES, reference, ensure
-from playground import EXTRA, HOST, generate, port_files
+from playground import EXTRA, HOST, generate, programs
 from playground import flags as page_flags
 from units import EXTENSIONS, MODULES, IMPORTS, SHARED
 from wadcheck import wad
@@ -31,7 +31,7 @@ TARGETS = {
 }
 WASM = 'wasm32-wasi'
 # Ports whose records follow the pointer size of the target.
-WASM_PORTS = ('zig', 'c3', 'modula2')
+WASM_PORTS = ('zig', 'c3', 'modula2', 'hare')
 SUPPORT = ('headless', 'heap', 'abi', 'static')
 
 
@@ -372,9 +372,13 @@ class Suite:
         flags = ['-q', '--target=' + self.target, *page_flags(lang)]
         if header:
             flags += ['-I', header]
-        objects = {'port': out / 'port.o'}
-        # The page compiles all sources of one language as one program.
-        run(self.cc, *flags, '-c', *port_files(folder, lang), '-o', objects['port'])
+        # Hare has no option for wrapping arithmetic or for macros.
+        options = ['--target=' + self.target, '-O'] if lang == 'hare' else flags
+        objects = {}
+        for files in programs(folder, lang):
+            name = files[0].parent.name + '-port'
+            objects[name] = out / (name + '.o')
+            run(self.cc, *options, '-c', *files, '-o', objects[name])
         for name in (*EXTRA.get(lang, ()), *(HOST if header else ())):
             objects[name] = out / (name + '.o')
             run(self.cc, *flags, '-c', folder / name, '-o', objects[name])
