@@ -259,13 +259,18 @@ export @symbol("DG_SleepMs") fn sleep(ms: u32) void = {
 };
 
 @symbol("rlGetMouseWheelMove") fn wheel(d: *delta) void;
+let mousex: int;
 let scroll: f32 = 0.0f32;
+let turn: f32 = 0.0f32;
+let posted: int = 0;
 fn mouse() void = {
 	const active = focused() && grab() != 0;
 	if (active != captured) {
 		if (active) capture() else ungrab();
 		captured = active;
 		scroll = 0.0f32;
+		turn = 0.0f32;
+		posted = 0;
 		let reset = event { kind = 2, ... };
 		post(&reset);
 		return;
@@ -273,16 +278,26 @@ fn mouse() void = {
 	if (!active) return;
 	let d = delta { ... };
 	motion(&d);
-	let ev = event { kind = 2, dx = d.x: int, ... };
-	if (button(0)) ev.buttons |= 1;
-	if (button(1)) ev.buttons |= 2;
+	turn += d.x;
 	wheel(&d);
 	scroll += d.y;
+};
+
+// The game keeps the last movement it was sent and clears it on use.
+// Send the unused movement again, or an event without any would erase it.
+fn post_mouse() void = {
+	if (!captured) return;
+	let ev = event { kind = 2, ... };
+	if (button(0)) ev.buttons |= 1;
+	if (button(1)) ev.buttons |= 2;
 	if (scroll >= 1.0f32 || scroll <= -1.0f32) {
 		let pulse = event { kind = 2, buttons = ev.buttons | (if (scroll > 0.0f32) 8 else 16), ... };
 		post(&pulse);
 		scroll = 0.0f32;
 	};
+	if (mousex == 0) turn -= posted: f32;
+	posted = turn: int;
+	ev.dx = posted;
 	post(&ev);
 };
 
@@ -383,6 +398,7 @@ export @symbol("DG_GetKey") fn read_key(pressed: *int, key: *u8) int = {
 		changes += 1;
 		return 1;
 	};
+	post_mouse();
 	return 0;
 };
 
