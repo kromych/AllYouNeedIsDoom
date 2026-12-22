@@ -381,7 +381,6 @@ export @symbol("AM_clipMline") fn clip(s: *stroke, f: *stroke) int = {
 			f.v = y;
 		};
 	};
-	return 0;
 };
 
 export @symbol("AM_drawFline") fn raster(f: *stroke, color: int) void = {
