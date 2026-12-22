@@ -217,13 +217,34 @@ WebAssembly target and Node.js 26 or newer.
 
 ```sh
 python tools/check.py --target wasm32-wasi
+python tools/check.py --target wasm32-wasi --playground-include path/to/badc/tools/libplayground/include
 ```
+
+The second form also builds and plays the playground example described below.
 
 Some texture columns read past their zone block into the next block's
 header, which has a different size with 32-bit pointers. The game state is the
 same in all 24,200 frames. The pixels differ from the 64-bit reference in the
 frames listed in [the wasm32 reference](tests/golden/freedoom1-wasm32.txt).
 The C control and the port must both reproduce them.
+
+## Playground
+
+```sh
+python tools/playground.py --out DIRECTORY
+```
+
+This writes `DIRECTORY/doom` in the layout of the examples of badc's
+playground. It groups the port's units by subsystem and adds the
+[C backend](src/platform/playground.c) with its headers. The script needs only
+Python. Edit the units, not its output. The wasm32 check replays the grouped
+sources and, given `playground.h`, plays them with [scripted input](tests/playground.c).
+
+The program opens `/data/freedoom1.wad`. The page has to supply it as a
+read-only file before the program starts. There is no sound.
+W, S, A and D move, E or Space uses, and Ctrl or the left mouse button fires.
+Buttons on the page open the menu and the map, as the page keeps Escape
+and Tab for its own focus. Saving needs a writable `/tmp`.
 
 ## Player profiles
 

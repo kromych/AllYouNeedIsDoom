@@ -13,6 +13,7 @@ import sys
 import tempfile
 
 from assets import ROOT, SRC, WAD, FRAMES, reference, ensure
+from playground import EXAMPLE, HOST, generate
 from units import EXTENSIONS, MODULES, IMPORTS, SHARED
 from wadcheck import wad
 
@@ -361,6 +362,34 @@ class Suite:
             compare('frame', golden, path.read_bytes().splitlines())
             print(f'{name} matched all {len(golden)} frames', flush=True)
 
+    def check_playground(self, lang, base, golden):
+        """Replay the grouped sources, then play them through the page's interface."""
+        folder = generate(self.out / 'playground') / lang
+        out = self.out / 'playground' / 'obj'
+        out.mkdir(exist_ok=True)
+        header = self.args.playground_include
+        flags = ['-q', '--target=' + self.target, *EXAMPLE['flags'].split()]
+        if header:
+            flags += ['-I', header]
+        objects = {}
+        for source in sorted(folder.iterdir()):
+            if source.suffix != '.h' and (header or source.name not in HOST):
+                objects[source.stem] = out / (source.stem + '.o')
+                run(self.cc, *flags, '-c', source, '-o', objects[source.stem])
+        game = {k: v for k, v in objects.items() if k + '.c' not in HOST}
+        interop = self.c_object(PLATFORM / 'interop.c', out / 'headless-interop.o', '-DAYNID_HEADLESS')
+        image = out / ('doom' + self.suffix)
+        self.link(image, {**game, 'interop': interop, **{k: base[k] for k in ('headless', 'heap', 'abi')}})
+        if not self.args.build_only and not self.args.units_only:
+            self.replay(image, out, golden, f'{lang} playground')
+        if not header:
+            print('Skipped the playground input check without --playground-include')
+            return
+        page = out / ('page' + self.suffix)
+        self.link(page, {**objects, 'page': self.c_object(ROOT / 'tests/playground.c', out / 'page.o', '-I', header)})
+        if not self.args.build_only:
+            run(*self.host, page, cwd=out, env=dict(os.environ, GAME_DATA=str(WAD.parent)), timeout=120)
+
     def check(self, golden):
         print(f'{self.target} -{self.opt}  {len(REPLACED)}/{len(UNITS)} game units translated', flush=True)
         base = self.baseline()
@@ -370,6 +399,8 @@ class Suite:
             print(f'Building {lang}', flush=True)
             try:
                 self.test_one(lang, self.compile_port(lang, base), golden, control)
+                if self.target == WASM and self.opt == 'O':
+                    self.check_playground(lang, base, golden)
             except (ValueError, subprocess.SubprocessError, OSError) as exc:
                 print(f'{lang} failed. {exc}', file=sys.stderr)
                 errors.append(lang)
@@ -386,6 +417,7 @@ def main():
     parser.add_argument('--badc', default=os.environ.get('BADC', 'badc'))
     parser.add_argument('--cc', help='use a native Clang or GCC driver for C and linking')
     parser.add_argument('--zig', help='use a native Zig executable for Zig objects')
+    parser.add_argument('--playground-include', type=Path, metavar='DIR', help='find playground.h here for the wasm32 check')
     parser.add_argument('--frames', type=int, default=FRAMES)
     parser.add_argument('--lang', dest='languages', action='append', choices=EXTENSIONS)
     mode = parser.add_mutually_exclusive_group()
