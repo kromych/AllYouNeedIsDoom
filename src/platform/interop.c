@@ -1,4 +1,5 @@
-/* Adapt C varargs, platform constants and OS APIs to fixed signatures.
+/* SPDX-License-Identifier: GPL-2.0-or-later
+ * Adapt C varargs, platform constants and OS APIs to fixed signatures.
  * Only the translated engines need this adapter. */
 #include <errno.h>
 #include <stdio.h>
@@ -18,6 +19,7 @@
 #include <sys/stat.h>
 #endif
 
+#ifndef AYNID_PLAYGROUND
 void DoomMkdir(char *path, int mode)
 {
 #ifdef _WIN32
@@ -26,6 +28,7 @@ void DoomMkdir(char *path, int mode)
     mkdir(path, mode);
 #endif
 }
+#endif
 
 /* Keep the runtime's platform spelling (_strdup on Windows) in string.h. */
 char *DoomHostStrdup(const char *text) { return strdup(text); }

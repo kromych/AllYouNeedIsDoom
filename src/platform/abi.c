@@ -1,4 +1,5 @@
-/* Keep platform constants on the C side of the engine ABI. */
+/* SPDX-License-Identifier: GPL-2.0-or-later
+ * Keep platform constants on the C side of the engine ABI. */
 #include "doomtype.h"
 int DoomPathSeparator(void) { return DIR_SEPARATOR; }
 
