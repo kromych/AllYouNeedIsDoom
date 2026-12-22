@@ -26,8 +26,19 @@ extern var mouseSensitivity: i32;
 extern var setsizeneeded: i32;
 extern var myargv: [*]Text;
 
-const Player = extern struct { body: ?*anyopaque, life: i32, rest: [316]u8 };
-const Lump = extern struct { name: [8]u8, fields: [4]usize };
+const Layer = extern struct { state: usize, values: [3]i32 };
+const Player = extern struct {
+    body: ?*anyopaque,
+    life: i32,
+    stats: [54]i32,
+    message: usize,
+    counts: [2]i32,
+    attacker: usize,
+    colors: [3]i32,
+    layers: [2]Layer,
+    secret: i32,
+};
+const Lump = extern struct { name: [8]u8, file: usize, position: u32, length: u32, cache: usize, next: usize };
 export var savegamedir: ?Text = null;
 export var iwadfile: ?Text = null;
 export var devparm: i32 = 0;

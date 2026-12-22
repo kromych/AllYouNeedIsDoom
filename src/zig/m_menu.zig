@@ -7,6 +7,7 @@ const Patch = extern struct {
     top: i16,
 };
 const Text = [*]const u8;
+const Layer = extern struct { state: usize, values: [3]i32 };
 const Player = extern struct {
     body: ?*anyopaque,
     life: i32,
@@ -35,7 +36,9 @@ const Player = extern struct {
     damage: i32,
     bonus_count: i32,
     attacker: ?*anyopaque,
-    rest: [72]u8,
+    colors: [3]i32,
+    layers: [2]Layer,
+    secret: i32,
 };
 extern var players: [4]Player;
 extern var gamemode: i32;

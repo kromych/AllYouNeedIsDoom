@@ -15,12 +15,17 @@ const Frame = extern struct {
     flips: [8]u8 = @splat(255),
 };
 const Sprite = extern struct { count: i32, frames: [*]Frame };
-const Lump = extern struct { name: [8]u8, rest: [4]usize };
+const Lump = extern struct { name: [8]u8, file: usize, position: u32, length: u32, cache: usize, next: usize };
+const Origin = extern struct { thinker: [3]usize, position: [3]i32 };
 const Sector = extern struct {
     heights: [2]i32,
     flats: [2]i16,
     light: i16,
-    data: [74]u8,
+    attributes: [2]i16,
+    heard: i32,
+    target: usize,
+    blocks: [4]i32,
+    origin: Origin,
     valid: i32,
     things: ?*Actor,
 };
@@ -36,7 +41,10 @@ const Actor = extern struct {
     frame: i32,
     links: [2]usize,
     area: **Sector,
-    motion: [64]u8,
+    motion: [9]i32,
+    info: usize,
+    tics: i32,
+    state: usize,
     flags: i32,
 };
 const State = extern struct { sprite: i32, frame: i32 };
@@ -45,7 +53,11 @@ const Player = extern struct {
     body: *Actor,
     stats: [48]u8,
     powers: [6]i32,
-    inventory: [192]u8,
+    inventory: [37]i32,
+    message: usize,
+    counts: [2]i32,
+    attacker: usize,
+    colors: [3]i32,
     weapons: [2]Overlay,
 };
 const Visible = extern struct {

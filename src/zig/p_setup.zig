@@ -75,6 +75,7 @@ const Segment = extern struct {
 };
 const Leaf = extern struct { area: *Sector, count: i16, first: i16 };
 const Node = extern struct { plane: [4]i32, bounds: [2][4]i32, children: [2]u16 };
+const Layer = extern struct { state: usize, values: [3]i32 };
 const Player = extern struct {
     body: ?*anyopaque,
     header: [20]u8,
@@ -83,7 +84,12 @@ const Player = extern struct {
     kills: i32,
     items: i32,
     secrets: i32,
-    rest: [100]u8,
+    message: usize,
+    counts: [2]i32,
+    attacker: usize,
+    colors: [3]i32,
+    layers: [2]Layer,
+    secret: i32,
 };
 const Summary = extern struct { fields: [7]i32, frags: i32, par: i32 };
 const DiskRoom = extern struct {

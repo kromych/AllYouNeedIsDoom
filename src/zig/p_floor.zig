@@ -22,6 +22,7 @@ const Motion = enum(c_int) {
     large,
 };
 
+const Origin = extern struct { thinker: [3]usize, position: [3]i32 };
 const Sector = extern struct {
     floor: i32,
     ceiling: i32,
@@ -33,7 +34,7 @@ const Sector = extern struct {
     traversed: i32,
     target: ?*anyopaque,
     blocks: [4]i32,
-    origin: [5]usize,
+    origin: Origin,
     valid: i32,
     things: ?*anyopaque,
     action: ?*anyopaque,

@@ -4,7 +4,7 @@ const Text = [*]const u8;
 const Bytes = [*]u8;
 const File = *anyopaque;
 const Node = extern struct { prev: *Node, next: *Node, action: usize };
-const State = extern struct { data: [5]usize };
+const State = extern struct { values: [3]i32, action: usize, next: [3]i32 };
 const Layer = extern struct { image: ?*State, tics: i32, x: i32, y: i32 };
 const Player = extern struct {
     body: ?*Actor,
@@ -56,6 +56,7 @@ const Actor = extern struct {
     start: [5]i16,
     tracer: usize,
 };
+const Origin = extern struct { thinker: [3]usize, position: [3]i32 };
 const Sector = extern struct {
     floor: i32,
     ceiling: i32,
@@ -66,16 +67,35 @@ const Sector = extern struct {
     tag: i16,
     heard: i32,
     target: usize,
-    data: [64]u8,
+    blocks: [4]i32,
+    origin: Origin,
+    valid: i32,
     things: usize,
     action: ?*Node,
     count: i32,
     walls: usize,
 };
 const Side = extern struct { dx: i32, dy: i32, top: i16, bottom: i16, middle: i16, area: *Sector };
-const Line = extern struct { geometry: [24]u8, flags: i16, special: i16, tag: i16, faces: [2]i16, rest: [54]u8 };
-const Mover = extern struct { link: Node, kind: i32, crush: i32, area: *Sector, fields: [7]i32 };
-const Effect = extern struct { link: Node, area: *Sector, fields: [10]i32 };
+const Line = extern struct {
+    vertices: [2]usize,
+    delta: [2]i32,
+    flags: i16,
+    special: i16,
+    tag: i16,
+    faces: [2]i16,
+    bounds: [4]i32,
+    slope: i32,
+    front: usize,
+    back: usize,
+    valid: i32,
+    data: usize,
+};
+fn Mover(comptime n: usize) type {
+    return extern struct { link: Node, kind: i32, area: *Sector, fields: [n]i32 };
+}
+fn Effect(comptime n: usize) type {
+    return extern struct { link: Node, area: *Sector, fields: [n]i32 };
+}
 const Floor = extern struct {
     link: Node,
     kind: i32,
@@ -432,7 +452,7 @@ fn special(load: bool, t: *Node, tag: i32) void {
     const running = thinker(load, t);
     switch (tag) {
         0, 1 => {
-            const m: *Mover = @ptrCast(t);
+            const m: *Mover(7) = @ptrCast(t);
             transfer(load, &m.kind, 4);
             room(load, &m.area);
             transfer(load, &m.fields, if (tag == 0) 28 else 20);
@@ -447,7 +467,7 @@ fn special(load: bool, t: *Node, tag: i32) void {
             if (load) f.area.action = t;
         },
         else => {
-            const e: *Effect = @ptrCast(t);
+            const e: *Effect(10) = @ptrCast(t);
             room(load, &e.area);
             transfer(load, &e.fields, if (tag == 3) 40 else if (tag == 6) 12 else 20);
             if (load and tag == 3) e.area.action = t;
@@ -474,7 +494,15 @@ export fn P_ArchiveSpecials() void {
 }
 
 export fn P_UnArchiveSpecials() void {
-    const sizes = [7]usize{ 72, 64, 64, 72, 56, 56, 48 };
+    const sizes = [7]usize{
+        @sizeOf(Mover(7)),
+        @sizeOf(Mover(5)),
+        @sizeOf(Floor),
+        @sizeOf(Effect(10)),
+        @sizeOf(Effect(5)),
+        @sizeOf(Effect(5)),
+        @sizeOf(Effect(3)),
+    };
     while (savegame_error == 0) {
         const tag = readByte();
         if (tag == 7 or savegame_error != 0) return;

@@ -1,6 +1,14 @@
 // Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
 // SPDX-License-Identifier: GPL-2.0-or-later
-const Sector = extern struct { planes: [48]u8, origin: [5]usize };
+const Origin = extern struct { thinker: [3]usize, position: [3]i32 };
+const Sector = extern struct {
+    heights: [2]i32,
+    attributes: [5]i16,
+    heard: i32,
+    target: usize,
+    blocks: [4]i32,
+    origin: Origin,
+};
 const Line = extern struct {
     vertices: [2]?*anyopaque,
     dx: i32,
@@ -21,7 +29,22 @@ const Side = extern struct {
     middle: i16,
     sector: *Sector,
 };
-const Actor = extern struct { movement: [192]u8, player: ?*anyopaque };
+const Actor = extern struct {
+    thinker: [3]usize,
+    position: [3]i32,
+    links: [2]usize,
+    view: [3]i32,
+    blocks: [2]usize,
+    area: usize,
+    motion: [9]i32,
+    info: usize,
+    tics: i32,
+    state: usize,
+    status: [4]i32,
+    target: usize,
+    reaction: [2]i32,
+    player: ?*anyopaque,
+};
 const Button = extern struct {
     wall: ?*Line = null,
     part: c_int = 0,

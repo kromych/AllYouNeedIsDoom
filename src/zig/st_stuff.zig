@@ -97,6 +97,7 @@ const Actor = extern struct {
     threshold: i32,
     player: ?*Player,
 };
+const Layer = extern struct { state: usize, values: [3]i32 };
 const Player = extern struct {
     body: ?*Actor,
     life: i32,
@@ -125,9 +126,11 @@ const Player = extern struct {
     damage: i32,
     bonus_count: i32,
     attacker: ?*Actor,
-    rest: [72]u8,
+    colors: [3]i32,
+    layers: [2]Layer,
+    secret: i32,
 };
-const State = extern struct { words: [5]usize };
+const State = extern struct { values: [3]i32, action: usize, next: [3]i32 };
 const Weapon = extern struct { ammo: i32, states: [5]i32 };
 extern var players: [4]Player;
 extern var weaponinfo: [9]Weapon;

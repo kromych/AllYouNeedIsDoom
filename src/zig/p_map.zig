@@ -39,6 +39,7 @@ const Box = extern struct {
 
 // These are views through pointers into engine storage. Line is complete
 // because its stride is needed to find a map line by address.
+const Origin = extern struct { thinker: [3]usize, position: [3]i32 };
 const Sector = extern struct {
     floor: i32,
     ceiling: i32,
@@ -50,7 +51,7 @@ const Sector = extern struct {
     sound_traversed: i32,
     sound_target: ?*anyopaque,
     blocks: Box,
-    origin: [5]usize,
+    origin: Origin,
     valid: i32,
     things: ?*Thing,
     action: ?*anyopaque,

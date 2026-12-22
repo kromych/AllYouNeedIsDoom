@@ -22,7 +22,22 @@ const Frame = extern struct { rotate: i32, lumps: [8]i16, flips: [8]u8 };
 const Sprite = extern struct { count: i32, frames: [*]Frame };
 const Node = extern struct { prev: *Node, next: *Node, action: ?*const fn (*Actor) callconv(.c) void };
 const Actor = extern struct { links: Node, pos: [3]i32, chain: [2]usize, angle: u32, sprite: i32 };
-const Sector = extern struct { heights: [2]i32, floor: i16, ceiling: i16, rest: [116]u8 };
+const Origin = extern struct { thinker: [3]usize, position: [3]i32 };
+const Sector = extern struct {
+    heights: [2]i32,
+    floor: i16,
+    ceiling: i16,
+    attributes: [3]i16,
+    heard: i32,
+    target: usize,
+    blocks: [4]i32,
+    origin: Origin,
+    valid: i32,
+    things: usize,
+    action: usize,
+    count: i32,
+    walls: usize,
+};
 const Side = extern struct { origin: [2]i32, top: i16, bottom: i16, middle: i16, area: *Sector };
 
 export var firstflat: i32 = 0;
@@ -218,7 +233,7 @@ fn parse(id: usize, src: Bytes, available: i32, list: []i32) void {
     if (count < 1 or count > @divTrunc(available - 22, 10) or w < 1 or h < 1)
         I_Error("R_InitTextures: invalid dimensions or patch count");
     const n: usize = @intCast(count);
-    const t: *Texture = @ptrCast(@alignCast(Z_Malloc(32 + count * 8, permanent, null)));
+    const t: *Texture = @ptrCast(@alignCast(Z_Malloc(@sizeOf(Texture) + (count - 1) * @sizeOf(Patch), permanent, null)));
     textures[id] = t;
     t.width = @intCast(w);
     t.height = @intCast(h);

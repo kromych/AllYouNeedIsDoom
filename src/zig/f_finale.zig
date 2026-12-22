@@ -36,7 +36,21 @@ const Actor = extern struct {
 };
 const Frame = extern struct { rotate: i32, lumps: [8]i16, flips: [8]u8 };
 const Sprite = extern struct { count: i32, frames: [*]Frame };
-const Player = extern struct { header: [17]u8, buttons: u8, rest: [310]u8 };
+const Layer = extern struct { state: usize, values: [3]i32 };
+const Player = extern struct {
+    body: usize,
+    life: i32,
+    movement: [5]u8,
+    buttons: u8,
+    command: [10]u8,
+    stats: [50]i32,
+    message: usize,
+    counts: [2]i32,
+    attacker: usize,
+    colors: [3]i32,
+    layers: [2]Layer,
+    secret: i32,
+};
 const Patch = *align(1) const extern struct { width: i16, height: i16, left: i16, top: i16 };
 
 extern const DoomFinaleText: [22]Text;

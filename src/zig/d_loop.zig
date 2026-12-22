@@ -236,10 +236,16 @@ export fn TryRunTics() void {
 }
 
 // DOOM uses four of the eight command slots.
+const Layer = extern struct { state: usize, values: [3]i32 };
 const Player = extern struct {
-    stats: [232]u8,
+    body: usize,
+    stats: [55]i32,
     message: ?[*:0]const u8,
-    rest: [88]u8,
+    counts: [2]i32,
+    attacker: usize,
+    colors: [3]i32,
+    layers: [2]Layer,
+    secret: i32,
 };
 extern var players: [4]Player;
 extern var playeringame: [4]c_int;

@@ -25,6 +25,7 @@ const Motion = enum(c_int) {
 const Lift = enum(c_int) { cycle, return_lift, change, nearest, express };
 const Status = enum(c_int) { up, down, waiting, stopped };
 
+const Origin = extern struct { thinker: [3]usize, position: [3]i32 };
 const Sector = extern struct {
     floor: i32,
     ceiling: i32,
@@ -36,7 +37,7 @@ const Sector = extern struct {
     traversed: i32,
     target: ?*anyopaque,
     blocks: [4]i32,
-    origin: [5]usize,
+    origin: Origin,
     valid: i32,
     things: ?*anyopaque,
     action: ?*anyopaque,
@@ -370,9 +371,10 @@ const Door = extern struct {
     }
 };
 const Inventory = extern struct {
-    before_keys: [20]i32,
+    body: usize,
+    before_keys: [18]i32,
     keys: [6]i32,
-    before_message: [32]i32,
+    before_message: [31]i32,
     message: ?[*:0]const u8,
 
     fn hasKey(self: *Inventory, color: usize, message: [*:0]const u8) bool {
@@ -382,7 +384,22 @@ const Inventory = extern struct {
         return false;
     }
 };
-const Actor = extern struct { body: [24]usize, player: ?*Inventory };
+const Actor = extern struct {
+    thinker: [3]usize,
+    position: [3]i32,
+    links: [2]usize,
+    view: [3]i32,
+    blocks: [2]usize,
+    area: usize,
+    motion: [9]i32,
+    info: usize,
+    tics: i32,
+    state: usize,
+    status: [4]i32,
+    target: usize,
+    reaction: [2]i32,
+    player: ?*Inventory,
+};
 extern fn P_FindLowestCeilingSurrounding(s: *Sector) i32;
 extern fn write(fd: i32, data: [*]const u8, n: usize) isize;
 const opening = 20;

@@ -46,7 +46,15 @@ const Point = extern struct {
     }
 };
 const Sector = extern struct { floor: i32, ceiling: i32, flat: i16, sky: i16 };
-const Line = extern struct { data: [64]u8, back: ?*Sector };
+const Line = extern struct {
+    vertices: [2]usize,
+    delta: [2]i32,
+    attributes: [5]i16,
+    bounds: [4]i32,
+    slope: i32,
+    front: usize,
+    back: ?*Sector,
+};
 const Info = extern struct {
     id: i32,
     spawn: i32,
@@ -74,6 +82,7 @@ const Info = extern struct {
 };
 const Action = *const fn (*Actor) callconv(.c) void;
 const State = extern struct { sprite: i32, frame: i32, tics: i32, action: usize, next: i32, misc: [2]i32 };
+const Layer = extern struct { state: usize, values: [3]i32 };
 const Player = extern struct {
     body: *Actor,
     life: i32,
@@ -89,14 +98,16 @@ const Player = extern struct {
     inventory: [26]i32,
     cheats: i32,
     refire: i32,
-    stats: [16]u8,
+    tallies: [3]i32,
     message: ?[*]const u8,
     damage: i32,
     bonus: i32,
     attacker: ?*Actor,
     extra: i32,
     color: i32,
-    rest: [64]u8,
+    skin: i32,
+    layers: [2]Layer,
+    secret: i32,
 };
 const Actor = extern struct {
     prev: ?*Actor,

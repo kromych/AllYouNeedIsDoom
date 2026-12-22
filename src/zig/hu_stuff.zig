@@ -24,12 +24,20 @@ const History = extern struct {
     visible: i32,
 };
 const Prompt = extern struct { row: Line, margin: i32, on: *const i32, visible: i32 };
+const Layer = extern struct { state: usize, values: [3]i32 };
 const Player = extern struct {
-    header: [16]u8,
+    body: usize,
+    life: i32,
+    movement: [4]u8,
     chat: u8,
-    stats: [215]u8,
+    command: [11]u8,
+    stats: [50]i32,
     message: ?Text,
-    rest: [88]u8,
+    counts: [2]i32,
+    attacker: usize,
+    colors: [3]i32,
+    layers: [2]Layer,
+    secret: i32,
 };
 const Event = extern struct { kind: i32, code: i32, key: i32, x: i32, y: i32 };
 

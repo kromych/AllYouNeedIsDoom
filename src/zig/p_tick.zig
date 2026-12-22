@@ -9,12 +9,19 @@ const Action = *const fn (*Thinker) callconv(.c) void;
 const removed = ~@as(usize, 0);
 
 // The C harness checks this player stride and the view_z offset.
+const Layer = extern struct { state: usize, values: [3]i32 };
 const Player = extern struct {
     actor: ?*anyopaque,
     state: i32,
     command: [16]u8,
     view_z: i32,
-    rest: [296]u8,
+    stats: [49]i32,
+    message: usize,
+    counts: [2]i32,
+    attacker: usize,
+    colors: [3]i32,
+    layers: [2]Layer,
+    secret: i32,
 };
 extern var players: [4]Player;
 extern var playeringame: [4]c_int;

@@ -3,6 +3,7 @@
 const unit = 65536;
 const Text = [*]const u8;
 const Cycle = struct { wall: bool, base: i32, count: i32 };
+const Origin = extern struct { thinker: [3]usize, position: [3]i32 };
 const Sector = extern struct {
     floor: i32,
     ceiling: i32,
@@ -11,13 +12,19 @@ const Sector = extern struct {
     light: i16,
     special: i16,
     tag: i16,
-    data: [86]u8,
+    heard: i32,
+    target: usize,
+    blocks: [4]i32,
+    origin: Origin,
+    valid: i32,
+    things: usize,
     action: ?*anyopaque,
     count: i32,
     walls: [*]*Line,
 };
 const Line = extern struct {
-    geometry: [24]u8,
+    vertices: [2]usize,
+    delta: [2]i32,
     flags: i16,
     special: i16,
     tag: i16,
@@ -31,13 +38,22 @@ const Line = extern struct {
 };
 const Side = extern struct { dx: i32, dy: i32, top: i16, bottom: i16, middle: i16, area: *Sector };
 const Actor = extern struct {
-    header: [32]u8,
+    thinker: [3]usize,
+    x: i32,
+    y: i32,
     z: i32,
-    links: [52]u8,
+    links: [2]usize,
+    view: [3]i32,
+    blocks: [2]usize,
     area: **Sector,
-    motion: [32]u8,
+    motion: [8]i32,
     kind: i32,
-    state: [60]u8,
+    info: usize,
+    tics: i32,
+    state: usize,
+    status: [4]i32,
+    target: usize,
+    reaction: [2]i32,
     player: ?*Player,
 };
 const Player = extern struct {

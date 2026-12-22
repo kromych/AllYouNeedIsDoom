@@ -90,6 +90,7 @@ const Command = extern struct {
     artifact: u8 = 0,
 };
 const Text = [*]const u8;
+const Layer = extern struct { state: usize = 0, values: [3]i32 = @splat(0) };
 const Player = extern struct {
     body: ?*Actor = null,
     life: i32 = 0,
@@ -121,7 +122,7 @@ const Player = extern struct {
     extra: i32 = 0,
     color: i32 = 0,
     skin: i32 = 0,
-    layers: [6]u64 = @splat(0),
+    layers: [2]Layer = @splat(.{}),
     secret: i32 = 0,
 };
 const Score = extern struct {

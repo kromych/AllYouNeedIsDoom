@@ -39,6 +39,7 @@ const Info = extern struct {
     raise: i32,
 };
 const State = extern struct { sprite: i32, frame: i32, tics: i32, action: usize, next: i32, misc: [2]i32 };
+const Layer = extern struct { state: usize, values: [3]i32 };
 const Player = extern struct {
     body: *Actor,
     life: i32,
@@ -54,14 +55,16 @@ const Player = extern struct {
     inventory: [26]i32,
     cheats: i32,
     refire: i32,
-    stats: [16]u8,
+    tallies: [3]i32,
     message: ?[*]const u8,
     damage: i32,
     bonus: i32,
     attacker: ?*Actor,
     extra: i32,
     color: i32,
-    rest: [64]u8,
+    skin: i32,
+    layers: [2]Layer,
+    secret: i32,
 };
 const Actor = extern struct {
     prev: ?*Actor,
@@ -116,11 +119,13 @@ const Actor = extern struct {
     }
 };
 const Node = extern struct { prev: *Node, next: *Node, action: usize };
+const Origin = extern struct { thinker: [3]usize, position: [3]i32 };
 const Sector = extern struct {
     data: [20]u8,
     heard: i32,
     target: ?*Actor,
-    geometry: [56]u8,
+    blocks: [4]i32,
+    origin: Origin,
     valid: i32,
     things: usize,
     action: usize,
@@ -128,7 +133,8 @@ const Sector = extern struct {
     walls: [*]*Line,
 };
 const Line = extern struct {
-    geometry: [24]u8,
+    vertices: [2]usize,
+    delta: [2]i32,
     flags: i16,
     special: i16,
     tag: i16,

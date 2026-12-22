@@ -1,5 +1,6 @@
 // Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
 // SPDX-License-Identifier: GPL-2.0-or-later
+const Origin = extern struct { thinker: [3]usize, position: [3]i32 };
 const Sector = extern struct {
     heights: [2]i32,
     pictures: [2]i16,
@@ -9,7 +10,7 @@ const Sector = extern struct {
     traversed: i32,
     target: ?*anyopaque,
     blocks: [4]i32,
-    origin: [5]usize,
+    origin: Origin,
     valid: i32,
     things: ?*anyopaque,
     action: ?*anyopaque,

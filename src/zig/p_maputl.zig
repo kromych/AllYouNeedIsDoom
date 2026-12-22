@@ -9,10 +9,16 @@ const infinity = 0x7fffffff;
 const Vertex = extern struct { x: i32, y: i32 };
 const Box = extern struct { top: i32, bottom: i32, left: i32, right: i32 };
 const Ray = extern struct { x: i32, y: i32, dx: i32, dy: i32 };
+const Origin = extern struct { thinker: [3]usize, position: [3]i32 };
 const Sector = extern struct {
     floor: i32,
     ceiling: i32,
-    attributes: [88]u8,
+    attributes: [5]i16,
+    heard: i32,
+    target: usize,
+    blocks: [4]i32,
+    origin: Origin,
+    valid: i32,
     things: ?*Actor,
 };
 const Line = extern struct {
@@ -47,7 +53,10 @@ const Actor = extern struct {
     floor: i32,
     ceiling: i32,
     radius: i32,
-    motion: [52]u8,
+    motion: [6]i32,
+    info: usize,
+    tics: i32,
+    state: usize,
     flags: i32,
 };
 const Hit = extern struct { frac: i32 = 0, wall: c_int = 0, object: ?*anyopaque = null };

@@ -9,10 +9,20 @@ const Ray = extern struct {
     dx: i32,
     dy: i32,
 };
+const Origin = extern struct { thinker: [3]usize, position: [3]i32 };
 const Sector = extern struct {
     floor: i32,
     ceiling: i32,
-    rest: [15]usize,
+    attributes: [5]i16,
+    heard: i32,
+    target: usize,
+    blocks: [4]i32,
+    origin: Origin,
+    valid: i32,
+    things: usize,
+    action: usize,
+    count: i32,
+    walls: usize,
 
     fn index(self: *const Sector) usize {
         return (@intFromPtr(self) - @intFromPtr(sectors)) / @sizeOf(Sector);
@@ -28,7 +38,9 @@ const Thing = extern struct {
     x: i32,
     y: i32,
     z: i32,
-    links_and_sprite: [6]usize,
+    links: [2]usize,
+    view: [3]i32,
+    blocks: [2]usize,
     sub: *Leaf,
     floor: i32,
     ceiling: i32,

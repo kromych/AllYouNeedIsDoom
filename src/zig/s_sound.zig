@@ -12,7 +12,17 @@ const Actor = extern struct {
     links: [2]usize,
     angle: u32,
 };
-const Player = extern struct { body: ?*Actor, rest: [320]u8 };
+const Layer = extern struct { state: usize, values: [3]i32 };
+const Player = extern struct {
+    body: ?*Actor,
+    stats: [55]i32,
+    message: usize,
+    counts: [2]i32,
+    attacker: usize,
+    colors: [3]i32,
+    layers: [2]Layer,
+    secret: i32,
+};
 const Song = extern struct {
     name: [*:0]const u8,
     lump: i32,

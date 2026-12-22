@@ -41,15 +41,34 @@ const Actor = extern struct {
     prev: usize,
     angle: u32,
 };
+const Layer = extern struct { state: usize, values: [3]i32 };
 const Player = extern struct {
     body: *Actor,
     data: [48]u8,
     powers: [6]i32,
-    stats: [152]u8,
+    stats: [37]i32,
     message: ?Text,
-    tail: [88]u8,
+    counts: [2]i32,
+    attacker: usize,
+    colors: [3]i32,
+    layers: [2]Layer,
+    secret: i32,
 };
-const Sector = extern struct { floor: i32, ceiling: i32, data: [88]u8, things: ?*Actor, rest: [24]u8 };
+const Origin = extern struct { thinker: [3]usize, position: [3]i32 };
+const Sector = extern struct {
+    floor: i32,
+    ceiling: i32,
+    attributes: [5]i16,
+    heard: i32,
+    target: usize,
+    blocks: [4]i32,
+    origin: Origin,
+    valid: i32,
+    things: ?*Actor,
+    action: usize,
+    count: i32,
+    walls: usize,
+};
 const Wall = extern struct {
     a: *Point,
     b: *Point,
@@ -57,10 +76,13 @@ const Wall = extern struct {
     dy: i32,
     flags: i16,
     special: i16,
-    data: [28]u8,
+    attributes: [3]i16,
+    bounds: [4]i32,
+    slope: i32,
     front: *Sector,
     back: ?*Sector,
-    rest: [16]u8,
+    valid: i32,
+    data: usize,
 };
 extern var players: [4]Player;
 extern var playeringame: [4]i32;
