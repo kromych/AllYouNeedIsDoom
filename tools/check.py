@@ -372,14 +372,13 @@ class Suite:
         if header:
             flags += ['-I', header]
         objects = {}
-        for source in sorted(folder.iterdir()):
-            if source.suffix != '.h' and (header or source.name not in HOST):
-                objects[source.stem] = out / (source.stem + '.o')
-                run(self.cc, *flags, '-c', source, '-o', objects[source.stem])
-        game = {k: v for k, v in objects.items() if k + '.c' not in HOST}
+        # The page compiles main.zig, which imports the other groups.
+        for source in [folder / 'main.zig', *(folder / name for name in HOST if header)]:
+            objects[source.stem] = out / (source.stem + '.o')
+            run(self.cc, *flags, '-c', source, '-o', objects[source.stem])
         interop = self.c_object(PLATFORM / 'interop.c', out / 'headless-interop.o', '-DAYNID_HEADLESS')
         image = out / ('doom' + self.suffix)
-        self.link(image, {**game, 'interop': interop, **{k: base[k] for k in ('headless', 'heap', 'abi')}})
+        self.link(image, {'main': objects['main'], 'interop': interop, **{k: base[k] for k in ('headless', 'heap', 'abi')}})
         if not self.args.build_only and not self.args.units_only:
             self.replay(image, out, golden, f'{lang} playground')
         if not header:

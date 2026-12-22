@@ -238,7 +238,9 @@ python tools/playground.py --out DIRECTORY
 
 This writes `DIRECTORY/doom` in the layout of the examples of badc's
 playground. It groups the port's units by subsystem and adds the
-[C backend](src/platform/playground.c) with its headers. The script needs only
+[C backend](src/platform/playground.c) with its headers. `main.zig`
+imports the other groups. The example links to its sources and licenses at the
+current commit, so write it from a commit that is public. The script needs only
 Python. Edit the units, not its output. The wasm32 check replays the grouped
 sources and, given `playground.h`, plays them with [scripted input](tests/playground.c).
 

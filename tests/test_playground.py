@@ -17,6 +17,7 @@ class PlaygroundTest(unittest.TestCase):
             for name in playground.LICENSES:
                 self.assertEqual((playground.ROOT / name).read_text(), (example / name).read_text())
             meta = json.loads((example / 'example.json').read_text())
+            self.assertNotIn('links', meta)
             self.assertEqual('run', meta['mode'])
             self.assertIn('-DAYNID_PLAYGROUND', meta['flags'])
             for lang, suffix in playground.EXTENSIONS.items():
@@ -32,6 +33,21 @@ class PlaygroundTest(unittest.TestCase):
                 combined = '\n'.join(files.values())
                 for source in (playground.SRC / lang).glob('*' + suffix):
                     self.assertIn(source.read_text().rstrip('\n'), combined)
+
+    def test_the_page_finds_the_data_the_source_and_every_group(self):
+        commit = 'a' * 40
+        with tempfile.TemporaryDirectory() as directory:
+            example = playground.generate(Path(directory), commit)
+            meta = json.loads((example / 'example.json').read_text())
+            data, = meta['data']
+            self.assertIn(f'"{data["path"]}"', (example / 'zig/playground.c').read_text())
+            self.assertEqual(playground.WAD_SHA, data['sha256'])
+            self.assertEqual(['Source', *playground.LICENSES], [link['label'] for link in meta['links']])
+            for link in meta['links']:
+                self.assertTrue(link['url'].startswith(playground.URL + '/'))
+                self.assertIn(commit, link['url'])
+            imports = set(re.findall(r'@import\("(\w+\.zig)"\)', (example / 'zig/main.zig').read_text()))
+            self.assertEqual({p.name for p in (example / 'zig').glob('*.zig')} - {'main.zig'}, imports)
 
     def test_stale_group_is_removed_and_missing_unit_is_an_error(self):
         with tempfile.TemporaryDirectory() as directory:
