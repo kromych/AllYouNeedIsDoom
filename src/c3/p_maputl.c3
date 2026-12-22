@@ -11,10 +11,16 @@ const int INFINITY = 0x7fffffff;
 struct Vertex { int x, y; }
 struct Box { int top, bottom, left, right; }
 struct Ray { int x, y, dx, dy; }
+struct Origin { void*[3] thinker; int x, y, z; }
 struct Sector
 {
     int floor, ceiling;
-    char[88] attributes;
+    short[5] data;
+    int heard;
+    void* target;
+    int[4] bounds;
+    Origin origin;
+    int valid;
     Actor* things;
 }
 struct Line
@@ -43,7 +49,11 @@ struct Actor
     Actor* bprev;
     Sector** leaf;
     int floor, ceiling, radius;
-    char[52] motion;
+    int height;
+    int[5] motion;
+    void* info;
+    int tics;
+    void* state;
     int flags;
 }
 struct Hit { int fraction, wall; void* object; }

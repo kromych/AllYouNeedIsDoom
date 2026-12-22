@@ -4,18 +4,25 @@ module doom::specials;
 
 const int UNIT = 65536;
 struct Cycle { bool wall; int base, count; }
+struct Origin { void*[3] thinker; int x, y, z; }
 struct Sector
 {
     int floor, ceiling;
     short flat, sky, light, special, tag;
-    char[86] data;
+    int heard;
+    void* target;
+    int[4] bounds;
+    Origin origin;
+    int valid;
+    void* things;
     void* action;
     int count;
     Line** walls;
 }
 struct Line
 {
-    char[24] geometry;
+    void*[2] vertices;
+    int dx, dy;
     short flags, special, tag;
     short[2] faces;
     int[4] bounds;
@@ -27,13 +34,21 @@ struct Line
 struct Side { int dx, dy; short top, bottom, middle; Sector* area; }
 struct Actor
 {
-    char[32] header;
-    int z;
-    char[52] links;
+    void*[3] thinker;
+    int x, y, z;
+    void*[2] links;
+    uint angle;
+    int sprite, frame;
+    void*[2] block;
     Sector** area;
-    char[32] motion;
+    int[8] motion;
     int kind;
-    char[60] state;
+    void* info;
+    int tics;
+    void* state;
+    int[4] status;
+    void* target;
+    int[2] reaction;
     Player* player;
 }
 struct Player

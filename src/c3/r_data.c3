@@ -18,7 +18,22 @@ struct Frame { int rotate; short[8] lumps; char[8] flips; }
 struct Sprite { int count; Frame* frames; }
 struct Node { Node* prev; Node* next; void* action; }
 struct Actor { Node links; int[3] pos; usz[2] chain; uint angle; int sprite; }
-struct Sector { int[2] heights; short floor, ceiling; char[116] rest; }
+struct Origin { void*[3] thinker; int x, y, z; }
+struct Sector
+{
+    int[2] heights;
+    short floor, ceiling;
+    short[3] data;
+    int heard;
+    void* target;
+    int[4] bounds;
+    Origin origin;
+    int valid;
+    void* things;
+    void* action;
+    int count;
+    void* lines;
+}
 struct Side { int[2] origin; short top, bottom, middle; Sector* area; }
 
 int firstflat @export;
@@ -162,7 +177,7 @@ fn uint bucket(char* name) => hash(name) % (uint)numtextures;
 
 fn void index_names()
 {
-    buckets = zeroes(numtextures*8);
+    buckets = zeroes(numtextures*(int)usz.sizeof);
     // Insert in reverse so the first occurrence wins.
     for (int i = numtextures-1; i >= 0; --i)
     {
@@ -205,7 +220,7 @@ fn void parse(int id, char* src, int available, int* list, int count)
     {
         fail("R_InitTextures: invalid dimensions or patch count");
     }
-    Texture* t = alloc(32+n*8);
+    Texture* t = alloc((int)Texture.sizeof+(n-1)*(int)Patch.sizeof);
     textures[id] = t;
     t.width = (short)width;
     t.height = (short)height;
@@ -249,10 +264,10 @@ fn void init_textures() @export("R_InitTextures")
     char* second = other < 0 ? null : load(other, STATIC);
     int m = second ? read32(second) : 0;
     numtextures = n+m;
-    textures = alloc(numtextures*8);
-    texturecolumnlump = alloc(numtextures*8);
-    texturecolumnofs = alloc(numtextures*8);
-    cache = alloc(numtextures*8);
+    textures = alloc(numtextures*(int)usz.sizeof);
+    texturecolumnlump = alloc(numtextures*(int)usz.sizeof);
+    texturecolumnofs = alloc(numtextures*(int)usz.sizeof);
+    cache = alloc(numtextures*(int)usz.sizeof);
     texturecompositesize = alloc(numtextures*4);
     texturewidthmask = alloc(numtextures*4);
     textureheight = alloc(numtextures*4);

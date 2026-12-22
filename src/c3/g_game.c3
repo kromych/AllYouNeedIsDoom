@@ -122,6 +122,7 @@ struct Command
     char chat, buttons, check, extra;
     int inventory, look;
 }
+struct Layer { void* state; int[3] values; }
 struct Player
 {
     Actor* body;
@@ -139,7 +140,7 @@ struct Player
     int damage, bonus;
     Actor* attacker;
     int extra, color, skin;
-    long[6] layers;
+    Layer[2] layers;
     int secret;
 }
 
@@ -292,7 +293,7 @@ extern fn void title_screen() @cname("D_StartTitle");
 extern fn void advance_title() @cname("D_DoAdvanceDemo");
 extern fn void free(void* p);
 extern fn int puts(char* s);
-extern fn long ftell(void* f);
+extern fn sz ftell(void* f);
 extern fn int remove(char* path);
 extern fn int replace(char* old, char* path) @cname("DoomReplaceFile");
 extern fn void* memcpy(void* dst,void* src,usz n);
@@ -508,7 +509,7 @@ fn void reborn(int i) @export("G_PlayerReborn")
     int kills = p.kills;
     int items = p.items;
     int secrets = p.secrets;
-    memset(p,0,328);
+    memset(p,0,Player.sizeof);
     p.frags = counts;
     p.kills = kills;
     p.items = items;

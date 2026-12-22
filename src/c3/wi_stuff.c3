@@ -8,6 +8,7 @@ struct Patch
 }
 extern fn void draw(int x, int y, Patch* image) @cname("V_DrawPatch");
 extern fn Patch* lump(char* name, int tag) @cname("W_CacheLumpName");
+struct Layer { void* state; int[3] values; }
 struct Player
 {
     void* body;
@@ -24,7 +25,9 @@ struct Player
     char* message;
     int damage, bonus;
     void* attacker;
-    char[72] rest;
+    int[3] colors;
+    Layer[2] layers;
+    int secret;
 }
 extern Player[4] players;
 extern int gamemode;

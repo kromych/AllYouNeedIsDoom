@@ -74,9 +74,9 @@ fn void close(Stream* s) @export("mem_fclose")
     release(s);
 }
 
-fn long tell(Stream* s) @export("mem_ftell") => s.pos;
+fn sz tell(Stream* s) @export("mem_ftell") => (sz)s.pos;
 
-fn int seek(Stream* s, long delta, int origin) @export("mem_fseek")
+fn int seek(Stream* s, sz delta, int origin) @export("mem_fseek")
 {
     uint pos = (uint)delta;
     switch (origin)

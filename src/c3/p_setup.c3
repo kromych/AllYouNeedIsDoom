@@ -45,6 +45,7 @@ struct Segment
 }
 struct Leaf { Sector* area; short count, first; }
 struct Node { int[4] plane; int[4][2] bounds; ushort[2] children; }
+struct Layer { void* state; int[3] values; }
 struct Player
 {
     void* body;
@@ -52,7 +53,12 @@ struct Player
     int z;
     char[184] inventory;
     int kills, items, secrets;
-    char[100] rest;
+    char* message;
+    int[2] counts;
+    void* attacker;
+    int[3] colors;
+    Layer[2] layers;
+    int secret;
 }
 struct Summary { int[7] fields; int frags, par; }
 

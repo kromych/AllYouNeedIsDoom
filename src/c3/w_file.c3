@@ -25,9 +25,9 @@ struct Stream
 
 extern fn void* fopen(char* path, char* mode);
 extern fn int fclose(void* file);
-extern fn int fseek(void* file, long start, int origin);
+extern fn int fseek(void* file, sz start, int origin);
 extern fn usz fread(void* buf, usz width, usz count, void* file);
-extern fn long length(void* file) @cname("M_FileLength");
+extern fn sz length(void* file) @cname("M_FileLength");
 extern fn void report(char* fmt, char* path) @cname("DoomErrorText");
 extern fn void* alloc(int n, int tag, void* owner) @cname("Z_Malloc");
 extern fn void release(void* p) @cname("Z_Free");
@@ -40,7 +40,7 @@ fn File* open_stdio(char* path)
     if (!file) return null;
 
     // Leave room for alignment and the zone header in signed byte counts.
-    long n = length(file);
+    sz n = length(file);
     if (n < 0 || n > 0x7fffff80) report("Invalid or unsupported file size for %s", path);
     Stream* s = alloc(Stream.sizeof, 1, null);
     s.wad = { &stdio, null, (uint)n };
@@ -58,7 +58,7 @@ fn void close_stdio(File* wad)
 fn usz read_stdio(File* wad, uint start, void* buf, usz n)
 {
     Stream* s = (Stream*)wad;
-    if (fseek(s.handle, start, 0)) return 0;
+    if (fseek(s.handle, (sz)start, 0)) return 0;
     return fread(buf, 1, n, s.handle);
 }
 

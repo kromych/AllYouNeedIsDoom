@@ -18,13 +18,21 @@ struct Line
 }
 struct History { Line[4] rows; int height, current; int* on; int visible; }
 struct Prompt { Line row; int margin; int* on; int visible; }
+struct Layer { void* state; int[3] values; }
 struct Player
 {
-    char[16] header;
+    void* body;
+    int life;
+    char[4] motion;
     char chat;
-    char[215] stats;
+    char[11] command;
+    int[50] stats;
     char* message;
-    char[88] rest;
+    int[2] counts;
+    void* attacker;
+    int[3] colors;
+    Layer[2] layers;
+    int secret;
 }
 struct Event { int kind, code, key, x, y; }
 

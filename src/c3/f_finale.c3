@@ -23,7 +23,22 @@ struct Actor
 }
 struct Frame { int rotate; short[8] lumps; char[8] flips; }
 struct Sprite { int count; Frame* frames; }
-struct Player { char[17] header; char buttons; char[310] rest; }
+struct Layer { void* state; int[3] values; }
+struct Player
+{
+    void* body;
+    int life;
+    char[5] motion;
+    char buttons;
+    char[10] command;
+    int[50] stats;
+    char* message;
+    int[2] counts;
+    void* attacker;
+    int[3] colors;
+    Layer[2] layers;
+    int secret;
+}
 struct Patch { short width, height, left, top; int[32767] columns; }
 
 extern char*[22] stories @cname("DoomFinaleText");

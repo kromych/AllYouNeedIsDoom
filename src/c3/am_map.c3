@@ -29,24 +29,47 @@ struct Actor
     Actor* next, prev;
     uint angle;
 }
+struct Layer { void* state; int[3] values; }
 struct Player
 {
     Actor* body;
     char[48] data;
     int[6] powers;
-    char[152] stats;
+    int[37] stats;
     char* message;
-    char[88] tail;
+    int[2] counts;
+    void* attacker;
+    int[3] colors;
+    Layer[2] layers;
+    int secret;
 }
-struct Sector { int floor, ceiling; char[88] data; Actor* things; char[24] rest; }
+struct Origin { void*[3] thinker; int x, y, z; }
+struct Sector
+{
+    int floor, ceiling;
+    short[5] data;
+    int heard;
+    void* target;
+    int[4] bounds;
+    Origin origin;
+    int valid;
+    Actor* things;
+    void* action;
+    int count;
+    void* lines;
+}
 struct Wall
 {
     Point* a, b;
     int dx, dy;
     short flags, special;
-    char[28] data;
+    short tag;
+    short[2] sides;
+    int[4] bounds;
+    int slope;
     Sector* front, back;
-    char[16] rest;
+    int valid;
+    void* data;
 }
 extern Player[4] players;
 extern int[4] playeringame;

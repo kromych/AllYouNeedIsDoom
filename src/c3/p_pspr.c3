@@ -29,9 +29,13 @@ struct Actor
     int x, y, z;
     Actor* next, prev;
     uint angle;
-    char[48] position;
+    int sprite, frame;
+    void*[2] block;
+    void* area;
+    int floor, ceiling, radius;
     int height;
-    char[32] motion;
+    int[5] motion;
+    void* info;
     int tics;
     State* state;
     int flags, health, direction, moves;
@@ -52,7 +56,10 @@ struct Player
     int[9] owned;
     int[4] ammo, limits;
     int attack, used, cheats, refire;
-    char[40] stats;
+    int kills, items, secrets;
+    char* message;
+    int damage, bonus;
+    void* attacker;
     int light, color, skin;
     Layer[2] layers;
     int secret;

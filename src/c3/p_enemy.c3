@@ -39,6 +39,7 @@ struct Actor
     Point start;
     Actor* tracer;
 }
+struct Layer { void* state; int[3] values; }
 struct Player
 {
     Actor* body;
@@ -51,8 +52,9 @@ struct Player
     char* message;
     int damage, bonus;
     Actor* attacker;
-    int extra, color;
-    char[64] rest;
+    int extra, color, map;
+    Layer[2] layers;
+    int secret;
 }
 
 extern Info[137] mobjinfo;
@@ -74,7 +76,8 @@ extern fn void sound(Actor* m, int id) @cname("S_StartSound");
 extern fn int aim(Actor* m, uint angle, int reach) @cname("P_AimLineAttack");
 struct Line
 {
-    char[24] geometry;
+    void*[2] vertices;
+    int dx, dy;
     short flags, special, tag;
     short[2] faces;
     int[4] bounds;
@@ -90,12 +93,15 @@ extern fn int floor(Line* w, int kind) @cname("EV_DoFloor");
 extern fn void leave() @cname("G_ExitLevel");
 extern fn void hurt(Actor* m, Actor* cause, Actor* source, int amount) @cname("P_DamageMobj");
 
+struct Origin { void*[3] thinker; int x, y, z; }
 struct Sector
 {
-    char[20] data;
+    int[2] heights;
+    short[5] data;
     int heard;
     Actor* target;
-    char[56] geometry;
+    int[4] bounds;
+    Origin origin;
     int valid;
     void* things;
     void* action;

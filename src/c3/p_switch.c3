@@ -2,10 +2,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module doom::switches;
 
+struct Origin { void*[3] thinker; int x, y, z; }
 struct Sector
 {
-    char[48] planes;
-    usz[5] origin;
+    int[2] heights;
+    short[5] data;
+    int heard;
+    void* target;
+    int[4] bounds;
+    Origin origin;
 }
 struct Line
 {
@@ -25,7 +30,20 @@ struct Side
 }
 struct Actor
 {
-    char[192] movement;
+    void*[3] thinker;
+    int x, y, z;
+    void*[2] links;
+    uint angle;
+    int sprite, frame;
+    void*[2] block;
+    void* area;
+    int[9] motion;
+    void* info;
+    int tics;
+    void* state;
+    int[4] status;
+    void* target;
+    int[2] reaction;
     void* player;
 }
 struct Button

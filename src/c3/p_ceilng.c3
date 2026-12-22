@@ -9,6 +9,7 @@ const int START = 18;
 const int STOP = 19;
 const int STONE = 22;
 
+struct Origin { void*[3] thinker; int x, y, z; }
 struct Sector
 {
     int floor, ceiling;
@@ -16,7 +17,7 @@ struct Sector
     int traversed;
     void* target;
     int[4] bounds;
-    usz[5] origin;
+    Origin origin;
     int valid;
     void* things;
     void* action;
@@ -322,12 +323,30 @@ struct Door
 }
 struct Inventory
 {
-    int[20] before_keys;
+    void* body;
+    int[18] before_keys;
     int[6] keys;
-    int[32] before_message;
+    int[31] before_message;
     char* message;
 }
-struct Actor { usz[24] body; Inventory* player; }
+struct Actor
+{
+    void*[3] thinker;
+    int x, y, z;
+    void*[2] links;
+    uint angle;
+    int sprite, frame;
+    void*[2] block;
+    void* area;
+    int[9] motion;
+    void* info;
+    int tics;
+    void* state;
+    int[4] status;
+    void* target;
+    int[2] reaction;
+    Inventory* player;
+}
 
 extern fn int low_ceiling(Sector* s) @cname("P_FindLowestCeilingSurrounding");
 extern fn isz write(int fd, char* data, usz size);

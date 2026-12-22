@@ -23,7 +23,15 @@ const int NOT_DM = 0x2000000;
 
 struct Point { short x, y, angle, kind, options; }
 struct Sector { int floor, ceiling; short flat, sky; }
-struct Line { char[64] data; Sector* back; }
+struct Line
+{
+    void*[2] vertices;
+    int dx, dy;
+    short[5] data;
+    int[4] bounds;
+    int slope;
+    Sector* front, back;
+}
 struct Info
 {
     int id, spawn, health, see, greeting, wait, attack, pain, chance, hurt;
@@ -54,6 +62,7 @@ struct Actor
     Point start;
     Actor* tracer;
 }
+struct Layer { void* state; int[3] values; }
 struct Player
 {
     Actor* body;
@@ -66,8 +75,9 @@ struct Player
     char* message;
     int damage, bonus;
     Actor* attacker;
-    int extra, color;
-    char[64] rest;
+    int extra, color, map;
+    Layer[2] layers;
+    int secret;
 }
 
 extern State[967] states;

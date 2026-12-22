@@ -3,8 +3,27 @@
 module doom::startup;
 
 struct Event { int kind, code, key, x, y; }
-struct Player { void* body; int life; char[316] rest; }
-struct Lump { char[8] name; long[4] fields; }
+struct Layer { void* state; int[3] values; }
+struct Player
+{
+    void* body;
+    int life;
+    int[54] stats;
+    char* message;
+    int[2] counts;
+    void* attacker;
+    int[3] colors;
+    Layer[2] layers;
+    int secret;
+}
+struct Lump
+{
+    char[8] name;
+    void* file;
+    uint position, length;
+    void* cache;
+    Lump* next;
+}
 alias Task = fn void();
 alias Grab = fn int();
 

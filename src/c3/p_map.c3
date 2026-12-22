@@ -35,6 +35,7 @@ struct Box { int top, bottom, left, right; }
 
 // Sector, Info and Thing are pointer views. Line needs the full layout
 // because its position in the array is the number used by line specials.
+struct Origin { void*[3] thinker; int x, y, z; }
 struct Sector
 {
     int floor, ceiling;
@@ -42,7 +43,7 @@ struct Sector
     int sound_traversed;
     void* sound_target;
     Box blocks;
-    usz[5] origin;
+    Origin origin;
     int valid;
     void* things;
     void* action;

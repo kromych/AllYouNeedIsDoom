@@ -10,13 +10,25 @@ const int TRANSLATION = 0xc000000;
 
 struct Frame { int rotate; short[8] lumps; char[8] flips; }
 struct Sprite { int count; Frame* frames; }
-struct Lump { char[8] name; usz[4] rest; }
+struct Lump
+{
+    char[8] name;
+    void* file;
+    uint position, length;
+    void* cache;
+    Lump* next;
+}
+struct Origin { void*[3] thinker; int x, y, z; }
 struct Sector
 {
     int[2] heights;
     short[2] flats;
     short light;
-    char[74] data;
+    short[2] tags;
+    int heard;
+    void* target;
+    int[4] bounds;
+    Origin origin;
     int valid;
     Actor* things;
 }
@@ -30,12 +42,26 @@ struct Actor
     int sprite, frame;
     usz[2] links;
     Sector** area;
-    char[64] motion;
+    int[9] motion;
+    void* info;
+    int tics;
+    void* state;
     int flags;
 }
 struct State { int sprite, frame; }
 struct Overlay { State* state; int tics, x, y; }
-struct Player { Actor* body; char[48] stats; int[6] powers; char[192] inventory; Overlay[2] weapons; }
+struct Player
+{
+    Actor* body;
+    char[48] stats;
+    int[6] powers;
+    int[37] inventory;
+    char* message;
+    int[2] counts;
+    void* attacker;
+    int[3] colors;
+    Overlay[2] weapons;
+}
 struct Visible
 {
     Visible* prev;

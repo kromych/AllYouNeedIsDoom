@@ -229,11 +229,17 @@ fn void run() @export("TryRunTics")
 }
 
 // The game uses the first four command slots.
+struct Layer { void* state; int[3] values; }
 struct Player
 {
-    char[232] stats;
+    void* body;
+    int[55] stats;
     char* message;
-    char[88] rest;
+    int[2] counts;
+    void* attacker;
+    int[3] colors;
+    Layer[2] layers;
+    int secret;
 }
 extern Player[4] players;
 extern int[4] playeringame;

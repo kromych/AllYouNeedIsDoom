@@ -4,7 +4,12 @@ module doom::saves;
 
 alias Action = fn void(Node*);
 struct Node { Node* prev, next; Action action; }
-struct State { usz[5] fields; }
+struct State
+{
+    int sprite, frame, tics;
+    void* action;
+    int next, x, y;
+}
 struct Layer { State* image; int tics, x, y; }
 struct Player
 {
@@ -43,22 +48,39 @@ struct Actor
     short[5] start;
     Actor* tracer;
 }
+struct Origin { void*[3] thinker; int x, y, z; }
 struct Sector
 {
     int floor, ceiling;
     short flat, sky, light, special, tag;
     int heard;
     Actor* target;
-    char[64] data;
+    int[4] bounds;
+    Origin origin;
+    int valid;
     Actor* things;
     Node* action;
     int count;
     void* lines;
 }
-struct Line { char[24] geometry; short flags, special, tag; short[2] faces; char[54] rest; }
+struct Line
+{
+    void*[2] vertices;
+    int dx, dy;
+    short flags, special, tag;
+    short[2] faces;
+    int[4] bounds;
+    int slope;
+    void*[2] areas;
+    int valid;
+    void* data;
+}
 struct Side { int dx, dy; short top, bottom, middle; Sector* area; }
-struct Mover { Node link; int kind, crush; Sector* area; int[7] fields; }
+struct Mover { Node link; int kind; Sector* area; int[7] fields; }
+struct Door { Node link; int kind; Sector* area; int[5] fields; }
 struct Effect { Node link; Sector* area; int[10] fields; }
+struct Flash { Node link; Sector* area; int[5] fields; }
+struct Glow { Node link; Sector* area; int[3] fields; }
 struct Floor
 {
     Node link;
@@ -96,7 +118,7 @@ extern fn usz strlen(char* s);
 extern fn int strncmp(char* a, char* b, usz n);
 extern fn void* memcpy(void* dst, void* src, usz n);
 extern fn void* memset(void* p, int value, usz n);
-extern fn long ftell(void* f);
+extern fn sz ftell(void* f);
 extern fn usz fread(void* p, usz width, usz n, void* f);
 extern fn usz fwrite(void* p, usz width, usz n, void* f);
 extern fn void warn(char* msg, int n) @cname("DoomWarnInt");
@@ -474,7 +496,9 @@ fn void save_specials() @export("P_ArchiveSpecials")
 
 fn void load_specials() @export("P_UnArchiveSpecials")
 {
-    usz[7] sizes = { 72, 64, 64, 72, 56, 56, 48 };
+    usz[7] sizes = {
+        Mover.sizeof, Door.sizeof, Floor.sizeof, Effect.sizeof, Flash.sizeof, Flash.sizeof, Glow.sizeof
+    };
     while (!savegame_error)
     {
         int tag = read_byte();

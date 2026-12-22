@@ -5,13 +5,30 @@ module doom::sight;
 const int LEAF = 0x8000;
 const short TWO_SIDED = 4;
 struct Ray { int x, y, dx, dy; }
-struct Sector { int floor, ceiling; usz[15] rest; }
+struct Origin { void*[3] thinker; int x, y, z; }
+struct Sector
+{
+    int floor, ceiling;
+    short[5] data;
+    int heard;
+    void* target;
+    int[4] bounds;
+    Origin origin;
+    int valid;
+    void* things;
+    void* action;
+    int count;
+    void* lines;
+}
 struct Leaf { Sector* area; short count, first; }
 struct Thing
 {
     usz[3] thinker;
     int x, y, z;
-    usz[6] links_and_sprite;
+    void*[2] links;
+    uint angle;
+    int sprite, frame;
+    void*[2] block;
     Leaf* sub;
     int floor, ceiling, radius, height;
 }

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module doom::lights;
 
+struct Origin { void*[3] thinker; int x, y, z; }
 struct Sector
 {
     int floor, ceiling;
@@ -9,7 +10,7 @@ struct Sector
     int traversed;
     void* target;
     int[4] bounds;
-    usz[5] origin;
+    Origin origin;
     int valid;
     void* things;
     void* action;

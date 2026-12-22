@@ -13,6 +13,7 @@ enum Motion : int
     LOWER, LOWEST, QUICK_DOWN, RAISE, NEAREST, TEXTURE, REPLACE,
     STEP, COPY, CRUSH, QUICK_UP, DONUT, LARGE
 }
+struct Origin { void*[3] thinker; int x, y, z; }
 struct Sector
 {
     int floor, ceiling;
@@ -20,7 +21,7 @@ struct Sector
     int traversed;
     void* target;
     int[4] bounds;
-    usz[5] origin;
+    Origin origin;
     int valid;
     void* things;
     void* action;

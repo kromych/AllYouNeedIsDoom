@@ -13,7 +13,18 @@ struct Actor
     void* next, prev;
     uint angle;
 }
-struct Player { Actor* body; char[320] rest; }
+struct Layer { void* state; int[3] values; }
+struct Player
+{
+    Actor* body;
+    int[55] stats;
+    char* message;
+    int[2] counts;
+    void* attacker;
+    int[3] colors;
+    Layer[2] layers;
+    int secret;
+}
 struct Effect
 {
     char* tag;

@@ -34,6 +34,7 @@ struct Actor
     int reaction, threshold;
     Player* player;
 }
+struct Layer { void* state; int[3] values; }
 struct Player
 {
     Actor* body;
@@ -50,10 +51,17 @@ struct Player
     char* message;
     int damage, bonus;
     Actor* attacker;
-    char[72] rest;
+    int[3] colors;
+    Layer[2] layers;
+    int secret;
 }
 struct Weapon { int ammo, up, down, ready, attack, flash; }
-struct State { usz[5] words; }
+struct State
+{
+    int sprite, frame, tics;
+    void* action;
+    int next, x, y;
+}
 extern Player[4] players;
 extern Weapon[9] weaponinfo;
 extern State[967] states;

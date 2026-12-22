@@ -10,8 +10,8 @@ extern fn void truncated(char* path, char* lump) @cname("DoomTruncated");
 extern fn int scan_int(char* s, char* fmt, int* out) @cname("DoomScanInt");
 extern fn void* fopen(char* path, char* mode);
 extern fn int fclose(void* f);
-extern fn long ftell(void* f);
-extern fn int fseek(void* f, long pos, int origin);
+extern fn sz ftell(void* f);
+extern fn int fseek(void* f, sz pos, int origin);
 extern fn usz fwrite(void* buf, usz width, usz n, void* f);
 extern fn usz fread(void* buf, usz width, usz n, void* f);
 extern fn char* zone(int n, int tag, void* user) @cname("Z_Malloc");
@@ -37,11 +37,11 @@ fn int exists(char* path) @export("M_FileExists")
     return 1;
 }
 
-fn long file_length(void* f) @export("M_FileLength")
+fn sz file_length(void* f) @export("M_FileLength")
 {
-    long pos = ftell(f);
+    sz pos = ftell(f);
     fseek(f, 0, 2);
-    long length = ftell(f);
+    sz length = ftell(f);
     fseek(f, pos, 0);
     return length;
 }

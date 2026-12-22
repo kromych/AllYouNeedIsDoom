@@ -11,13 +11,20 @@ struct Thinker
 }
 
 // Only view_z matters here. The ABI test checks the player array stride.
+struct Layer { void* state; int[3] values; }
 struct Player
 {
     void* actor;
     int state;
     char[16] command;
     int view_z;
-    char[296] rest;
+    int[49] stats;
+    char* message;
+    int[2] counts;
+    void* attacker;
+    int[3] colors;
+    Layer[2] layers;
+    int secret;
 }
 
 extern Player[4] players;
