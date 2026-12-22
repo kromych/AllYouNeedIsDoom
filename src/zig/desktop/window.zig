@@ -97,6 +97,7 @@ extern fn ST_GodMode() i32;
 extern var musicVolume: i32;
 extern var sfxVolume: i32;
 extern var mouseSensitivity: i32;
+extern var mousex: i32;
 extern var screenblocks: i32;
 extern var detailLevel: i32;
 extern var showMessages: i32;
@@ -265,31 +266,44 @@ export fn DG_SleepMs(ms: u32) void {
 
 extern fn rlGetMouseWheelMove(delta: *Delta) void;
 var scroll: f32 = 0;
+var turn: f32 = 0;
+var posted: i32 = 0;
 fn mouse() void {
     const active = IsWindowFocused() and D_GrabMouseCallback() != 0;
-    var e = Event{ .kind = 2, .buttons = 0, .dx = 0, .dy = 0, .unused = 0 };
     if (active != captured) {
         if (active) DisableCursor() else EnableCursor();
         captured = active;
         scroll = 0;
+        turn = 0;
+        posted = 0;
+        const e = Event{ .kind = 2, .buttons = 0, .dx = 0, .dy = 0, .unused = 0 };
         D_PostEvent(&e);
     } else if (active) {
         var delta: Delta = undefined;
         rlGetMouseDelta(&delta);
-        e.dx = @intFromFloat(delta.x);
-        if (IsMouseButtonDown(0)) e.buttons |= 1;
-        if (IsMouseButtonDown(1)) e.buttons |= 2;
+        turn += delta.x;
         rlGetMouseWheelMove(&delta);
         scroll += delta.y;
-        if (@abs(scroll) >= 1) {
-            var pulse = e;
-            pulse.dx = 0;
-            pulse.buttons |= if (scroll > 0) @as(i32, 8) else 16;
-            D_PostEvent(&pulse);
-            scroll = 0;
-        }
-        D_PostEvent(&e);
     }
+}
+
+// The game keeps the last movement it was sent and clears mousex on use.
+// Send the unused movement again, or an event without any would erase it.
+fn postMouse() void {
+    if (!captured) return;
+    var e = Event{ .kind = 2, .buttons = 0, .dx = 0, .dy = 0, .unused = 0 };
+    if (IsMouseButtonDown(0)) e.buttons |= 1;
+    if (IsMouseButtonDown(1)) e.buttons |= 2;
+    if (@abs(scroll) >= 1) {
+        var pulse = e;
+        pulse.buttons |= if (scroll > 0) @as(i32, 8) else 16;
+        D_PostEvent(&pulse);
+        scroll = 0;
+    }
+    if (mousex == 0) turn -= @floatFromInt(posted);
+    e.dx = @intFromFloat(turn);
+    posted = e.dx;
+    D_PostEvent(&e);
 }
 
 fn snapshot(path: Text, pixels: *anyopaque, size: i32) void {
@@ -388,6 +402,7 @@ export fn DG_GetKey(pressed: *i32, key: *u8) i32 {
         changes += 1;
         return 1;
     }
+    postMouse();
     return 0;
 }
 
