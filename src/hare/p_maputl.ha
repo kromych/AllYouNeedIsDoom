@@ -8,8 +8,10 @@ def NOBLOCKMAP: int = 16;
 export type vertex = struct { x: int, y: int };
 export type ray = struct { x: int, y: int, dx: int, dy: int };
 export type box = struct { top: int, bottom: int, left: int, right: int };
+export type origin = struct { thinker: [3]uintptr, x: int, y: int, z: int };
 export type sector = struct {
-	floor: int, ceiling: int, attributes: [88]u8, things: nullable *actor,
+	floor: int, ceiling: int, data: [5]i16, heard: int, target: uintptr,
+	bounds: [4]int, origin: origin, valid: int, things: nullable *actor,
 };
 export type line = struct {
 	a: *vertex, b: *vertex, dx: int, dy: int,
@@ -22,7 +24,8 @@ export type actor = struct {
 	snext: nullable *actor, sprev: nullable *actor,
 	angle: uint, sprite: int, frame: int,
 	bnext: nullable *actor, bprev: nullable *actor, leaf: **sector,
-	floor: int, ceiling: int, radius: int, motion: [52]u8, flags: int,
+	floor: int, ceiling: int, radius: int, height: int, motion: [5]int,
+	stats: uintptr, tics: int, state: uintptr, flags: int,
 };
 export type hit = struct { frac: int, wall: int, obj: nullable *opaque };
 

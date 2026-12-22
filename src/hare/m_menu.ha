@@ -1,13 +1,15 @@
 // Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
 // SPDX-License-Identifier: GPL-2.0-or-later
 export type patch = struct { width: i16, height: i16, left: i16, top: i16 };
+export type layer = struct { state: nullable *opaque, values: [3]int };
 export type player = struct {
 	body: *opaque, life: int, command: [16]u8, view: [4]int,
 	health: int, armor: int, protection: int, powers: [6]int, keys: [6]int,
 	backpack: int, frags: [4]int, ready: int, pending: int, owned: [9]int,
 	ammo: [4]int, limits: [4]int, attack: int, using: int, cheats: int, refire: int,
 	kills: int, items: int, secrets: int, message: nullable *[*]u8,
-	damage: int, bonus: int, attacker: nullable *opaque, rest: [72]u8,
+	damage: int, bonus: int, attacker: nullable *opaque, colors: [3]int,
+	layers: [2]layer, secret: int,
 };
 let players: [4]player;
 let gamemode: int;

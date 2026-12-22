@@ -9,8 +9,8 @@ export type text = *[*]u8;
 @symbol("DoomScanInt") fn scan(s: text, format: text, out: *int) int;
 @symbol("fopen") fn open(path: text, mode: text) nullable *opaque;
 @symbol("fclose") fn close(f: *opaque) int;
-@symbol("ftell") fn tell(f: *opaque) i64;
-@symbol("fseek") fn seek(f: *opaque, pos: i64, origin: int) int;
+@symbol("ftell") fn tell(f: *opaque) size;
+@symbol("fseek") fn seek(f: *opaque, pos: size, origin: int) int;
 @symbol("fwrite") fn write(p: text, size_: size, n: size, f: *opaque) size;
 @symbol("fread") fn read(p: text, size_: size, n: size, f: *opaque) size;
 @symbol("Z_Malloc") fn zone(n: int, tag: int, user: nullable *opaque) text;
@@ -40,7 +40,7 @@ export @symbol("M_FileExists") fn exists(path: text) int = {
 	return 1;
 };
 
-export @symbol("M_FileLength") fn file_length(f: *opaque) i64 = {
+export @symbol("M_FileLength") fn file_length(f: *opaque) size = {
 	const pos = tell(f);
 	seek(f, 0, 2);
 	const end = tell(f);

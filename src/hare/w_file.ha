@@ -14,10 +14,10 @@ export type backend = struct {
 type stream = struct { wad: file, handle: *opaque };
 
 @symbol("fopen") fn fopen(path: *[*]u8, mode: *[*]u8) nullable *opaque;
-@symbol("fseek") fn fseek(f: *opaque, pos: i64, origin: int) int;
+@symbol("fseek") fn fseek(f: *opaque, pos: size, origin: int) int;
 @symbol("fread") fn fread(buf: *opaque, width: size, n: size, f: *opaque) size;
 @symbol("fclose") fn fclose(f: *opaque) int;
-@symbol("M_FileLength") fn length(f: *opaque) i64;
+@symbol("M_FileLength") fn length(f: *opaque) size;
 @symbol("DoomErrorText") fn report(fmt: *[*]u8, path: *[*]u8) never;
 @symbol("Z_Malloc") fn zone(bytes: int, tag: int, owner: nullable *opaque) *stream;
 @symbol("Z_Free") fn release(p: *opaque) void;
@@ -34,7 +34,7 @@ fn open_stdio(path: *[*]u8) nullable *file = {
 	if (handle == null) return null;
 	// Leave room for alignment and the zone header in signed byte counts.
 	const n = length(handle as *opaque);
-	if (n < 0 || n > 0x7fffff80) {
+	if (n > 0x7fffff80) {
 		const msg = "Invalid or unsupported file size for %s\0";
 		report(*(&msg: **[*]u8), path);
 	};
@@ -54,7 +54,7 @@ fn close_stdio(wad: *file) void = {
 
 fn read_stdio(wad: *file, start: uint, buf: *opaque, n: size) size = {
 	const s = wad: *stream;
-	if (fseek(s.handle, start: i64, 0) != 0) return 0;
+	if (fseek(s.handle, start: size, 0) != 0) return 0;
 	return fread(buf, 1, n, s.handle);
 };
 

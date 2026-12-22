@@ -3,19 +3,23 @@
 def UNIT: int = 65536;
 type text = *[*]u8;
 type cycle = struct { wall: bool, base: int, count: int };
+export type origin = struct { thinker: [3]uintptr, x: int, y: int, z: int };
 export type sector = struct {
 	floor: int, ceiling: int, flat: i16, sky: i16, light: i16, special: i16, tag: i16,
-	data: [86]u8, action: nullable *opaque, count: int, walls: *[*]*line,
+	heard: int, target: uintptr, bounds: [4]int, origin: origin,
+	valid: int, things: uintptr, action: nullable *opaque, count: int, walls: *[*]*line,
 };
 export type line = struct {
-	geometry: [24]u8, flags: i16, special: i16, tag: i16, faces: [2]i16,
+	vertices: [2]uintptr, dx: int, dy: int, flags: i16, special: i16, tag: i16, faces: [2]i16,
 	bounds: [4]int, slope: int, front: *sector, back: nullable *sector,
 	valid: int, data: nullable *opaque,
 };
 export type side = struct { dx: int, dy: int, top: i16, bottom: i16, middle: i16, area: *sector };
 export type actor = struct {
-	header: [32]u8, z: int, links: [52]u8, area: **sector, motion: [32]u8,
-	kind: int, state: [60]u8, player: nullable *player,
+	thinker: [3]uintptr, x: int, y: int, z: int, links: [2]uintptr, angle: uint,
+	sprite: int, frame: int, blocks: [2]uintptr, area: **sector, motion: [8]int,
+	kind: int, stats: uintptr, tics: int, state: uintptr, status: [4]int,
+	target: uintptr, reaction: [2]int, player: nullable *player,
 };
 export type player = struct {
 	body: *actor, view: [36]u8, health: int, armor: [2]int,

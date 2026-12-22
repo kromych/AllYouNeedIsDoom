@@ -199,7 +199,12 @@ export @symbol("TryRunTics") fn run() void = {
 };
 
 // The DOOM callbacks use four of the eight command slots.
-type player = struct { stats: [232]u8, message: nullable *[*]u8, rest: [88]u8 };
+type layer = struct { state: nullable *opaque, values: [3]int };
+type player = struct {
+	body: uintptr, stats: [55]int, message: nullable *[*]u8,
+	counts: [2]int, attacker: uintptr, colors: [3]int,
+	layers: [2]layer, secret: int,
+};
 let players: [4]player;
 let playeringame: [4]int;
 let gamemode: int;

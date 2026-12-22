@@ -18,7 +18,9 @@ export type state = struct {
 export type layer = struct { state: nullable *state, tics: int, x: int, y: int };
 export type actor = struct {
 	thinker: [3]uintptr, x: int, y: int, z: int, links: [2]uintptr, angle: uint,
-	position: [48]u8, height: int, motion: [32]u8, tics: int, state: nullable *state,
+	sprite: int, frame: int, blocks: [2]uintptr, area: uintptr,
+	floor: int, ceiling: int, radius: int, height: int, motion: [5]int,
+	stats: uintptr, tics: int, state: nullable *state,
 	flags: int, health: int, direction: int, moves: int, target: nullable *actor,
 };
 export type player = struct {
@@ -26,7 +28,8 @@ export type player = struct {
 	view: [3]int, bob: int, health: int, armor: [2]int, powers: [6]int,
 	inventory: [11]int, ready: int, pending: int, owned: [9]int,
 	ammo: [4]int, limits: [4]int, attack: int, using: int, cheats: int, refire: int,
-	stats: [40]u8, light: int, color: int, skin: int, layers: [2]layer, secret: int,
+	kills: int, items: int, secrets: int, message: uintptr,
+	damage: int, bonus: int, attacker: uintptr, light: int, color: int, skin: int, layers: [2]layer, secret: int,
 };
 type weapon = struct { ammo: int, up: int, down: int, ready: int, attack: int, flash: int };
 type action = *fn(p: *player, gun: *layer) void;

@@ -4,9 +4,17 @@ export type line = struct {
 	vertices: [2]*opaque, dx: int, dy: int, flags: i16, special: i16,
 	tag: i16, side: [2]i16, bounds: [4]int, slope: int, front: *sector,
 };
-export type sector = struct { planes: [48]u8, origin: [5]uintptr };
+export type origin = struct { thinker: [3]uintptr, x: int, y: int, z: int };
+export type sector = struct {
+	heights: [2]int, data: [5]i16, heard: int, target: uintptr, bounds: [4]int, origin: origin,
+};
 type side = struct { dx: int, dy: int, top: i16, bottom: i16, middle: i16, area: *sector };
-export type actor = struct { movement: [192]u8, player: nullable *opaque };
+export type actor = struct {
+	thinker: [3]uintptr, x: int, y: int, z: int, links: [2]uintptr, angle: uint,
+	sprite: int, frame: int, blocks: [2]uintptr, area: uintptr, motion: [9]int,
+	stats: uintptr, tics: int, state: uintptr, status: [4]int, target: uintptr,
+	reaction: [2]int, player: nullable *opaque,
+};
 export type button = struct {
 	wall: nullable *line, where: int, texture: int, time: int, origin: nullable *opaque,
 };

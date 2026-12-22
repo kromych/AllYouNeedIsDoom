@@ -22,18 +22,23 @@ export type actor = struct {
 	flags: int, health: int, direction: int, moves: int, target: nullable *actor,
 	reaction: int, threshold: int, player: nullable *player,
 };
+export type layer = struct { state: nullable *opaque, values: [3]int };
 export type player = struct {
 	body: *actor, life: int, command: [16]u8, view: [4]int,
 	health: int, armor: int, protection: int, powers: [6]int, keys: [6]int,
 	backpack: int, frags: [4]int, ready: int, pending: int, owned: [9]int,
 	ammo: [4]int, limits: [4]int, attack: int, using: int, cheats: int, refire: int,
 	kills: int, items: int, secrets: int, message: nullable *[*]u8,
-	damage: int, bonus: int, attacker: nullable *actor, rest: [72]u8,
+	damage: int, bonus: int, attacker: nullable *actor, colors: [3]int,
+	layers: [2]layer, secret: int,
+};
+type state = struct {
+	sprite: int, frame: int, tics: int, action: uintptr, next: int, misc: [2]int,
 };
 type weapon = struct { ammo: int, states: [5]int };
 let players: [4]player;
 let weaponinfo: [9]weapon;
-let states: [967][5]uintptr;
+let states: [967]state;
 let finesine: [10240]int;
 let DoomPickupText: [40]nullable *[*]u8;
 let gameskill: int;

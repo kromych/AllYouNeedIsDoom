@@ -7,7 +7,12 @@ type text = *[*]u8;
 export type actor = struct {
 	thinker: [3]uintptr, x: int, y: int, z: int, links: [2]uintptr, angle: uint,
 };
-type player = struct { body: nullable *actor, rest: [320]u8 };
+type layer = struct { state: nullable *opaque, values: [3]int };
+type player = struct {
+	body: nullable *actor, stats: [55]int, message: uintptr,
+	counts: [2]int, attacker: uintptr, colors: [3]int,
+	layers: [2]layer, secret: int,
+};
 type song = struct {
 	name: text, lump: int, data: nullable *opaque, handle: nullable *opaque,
 };

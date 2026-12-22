@@ -13,7 +13,12 @@ type sprite = struct { count: int, frames: *[*]frame };
 type frame = struct { rotate: int, lumps: [8]i16, flips: [8]u8 };
 type node = struct { prev: *node, next: *node, action: uintptr };
 type actor = struct { links: node, pos: [3]int, chain: [2]uintptr, angle: uint, sprite: int };
-type sector = struct { heights: [2]int, floor: i16, ceiling: i16, rest: [116]u8 };
+type origin = struct { thinker: [3]uintptr, x: int, y: int, z: int };
+type sector = struct {
+	heights: [2]int, floor: i16, ceiling: i16, data: [3]i16, heard: int, target: uintptr,
+	bounds: [4]int, origin: origin, valid: int, things: uintptr, action: uintptr,
+	count: int, lines: uintptr,
+};
 type side = struct { origin: [2]int, top: i16, bottom: i16, middle: i16, area: *sector };
 
 export let firstflat: int = 0;
@@ -149,7 +154,7 @@ export @symbol("R_GetColumn") fn column(id: int, x: int) bytes = {
 fn bucket(name: bytes) uint = hash(name) % (numtextures: uint);
 
 fn index_names() void = {
-	buckets = zeroes(numtextures*8): *[*]nullable *texture;
+	buckets = zeroes(numtextures*(size(uintptr): int)): *[*]nullable *texture;
 	// Prepend in reverse order so the first texture with a given name wins.
 	for (let i = numtextures-1; i >= 0; i -= 1) {
 		const t = textures[i], key = bucket(&t.name[0]: bytes);
@@ -182,7 +187,7 @@ fn parse(id: int, src: bytes, available: int, list: ints, count: int) void = {
 	const n = short(src, 20), width = short(src, 12), height = short(src, 14);
 	if (n < 1 || n > (available-22)/10 || width < 1 || height < 1)
 		fail(cstr("R_InitTextures: bad texture dimensions or patch count\0"));
-	const t = allocate(32+n*8): *texture;
+	const t = allocate((size(texture): int)+(n-1)*(size(patch): int)): *texture;
 	textures[id] = t;
 	t.width = width: i16;
 	t.height = height: i16;
@@ -225,10 +230,10 @@ export @symbol("R_InitTextures") fn init_textures() void = {
 		m = longword(second, 0);
 	};
 	numtextures = n+m;
-	textures = allocate(numtextures*8): *[*]*texture;
-	texturecolumnlump = allocate(numtextures*8): *[*]*[*]i16;
-	texturecolumnofs = allocate(numtextures*8): *[*]*[*]u16;
-	cache = allocate(numtextures*8): *[*]nullable *opaque;
+	textures = allocate(numtextures*(size(uintptr): int)): *[*]*texture;
+	texturecolumnlump = allocate(numtextures*(size(uintptr): int)): *[*]*[*]i16;
+	texturecolumnofs = allocate(numtextures*(size(uintptr): int)): *[*]*[*]u16;
+	cache = allocate(numtextures*(size(uintptr): int)): *[*]nullable *opaque;
 	texturecompositesize = allocate(numtextures*4): ints;
 	texturewidthmask = allocate(numtextures*4): ints;
 	textureheight = allocate(numtextures*4): ints;

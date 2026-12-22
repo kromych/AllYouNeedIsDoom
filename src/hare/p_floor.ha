@@ -7,10 +7,11 @@ def STOP: int = 19;
 def STONE: int = 22;
 def TWO_SIDED: i16 = 4;
 
+export type origin = struct { thinker: [3]uintptr, x: int, y: int, z: int };
 export type sector = struct {
 	floor: int, ceiling: int, picture: i16, ceiling_pic: i16,
 	light: i16, special: i16, tag: i16, traversed: int,
-	target: nullable *opaque, blocks: [4]int, origin: [5]uintptr,
+	target: nullable *opaque, blocks: [4]int, origin: origin,
 	valid: int, things: nullable *opaque, action: nullable *opaque,
 	count: int, lines: *[*]*line,
 };

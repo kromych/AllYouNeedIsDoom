@@ -15,8 +15,12 @@ type history = struct {
 	rows: [4]line, height: int, current: int, on: nullable *int, visible: int,
 };
 type prompt = struct { row: line, margin: int, on: nullable *int, visible: int };
+type layer = struct { state: nullable *opaque, values: [3]int };
 type player = struct {
-	header: [16]u8, chat: u8, stats: [215]u8, message: nullable *[*]u8, rest: [88]u8,
+	body: uintptr, life: int, motion: [4]u8, chat: u8, command: [11]u8,
+	stats: [50]int, message: nullable *[*]u8,
+	counts: [2]int, attacker: uintptr, colors: [3]int,
+	layers: [2]layer, secret: int,
 };
 export type event = struct { kind: int, code: int, key: int, axes: [2]int };
 

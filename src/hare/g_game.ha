@@ -87,6 +87,7 @@ let key_nextweapon: int;
 let key_demo_quit: int;
 let key_spy: int;
 
+export type layer = struct { state: nullable *opaque, values: [3]int };
 export type player = struct {
 	body: nullable *actor, life: int, cmd: command,
 	view: [4]int, health: int, armor: int, protection: int, powers: [6]int, keys: [6]int,
@@ -94,7 +95,7 @@ export type player = struct {
 	ammo: [4]int, limits: [4]int, attack: int, using: int, cheats: int, refire: int,
 	kills: int, items: int, secrets: int, message: nullable *[*]u8,
 	damage: int, bonus: int, attacker: nullable *actor, extra: int, color: int,
-	skin: int, layers: [6]u64, secret: int,
+	skin: int, layers: [2]layer, secret: int,
 };
 
 export let gameaction = 0;
@@ -255,7 +256,7 @@ let strafe_click = click { ... };
 @symbol("DoomFormatText") fn format(p: text, n: size, fmt: text, s: text) void;
 @symbol("fopen") fn open(path: text, mode: text) nullable *opaque;
 @symbol("fclose") fn close(f: *opaque) int;
-@symbol("ftell") fn tell(f: *opaque) i64;
+@symbol("ftell") fn tell(f: *opaque) size;
 @symbol("remove") fn unlink(path: text) int;
 @symbol("DoomReplaceFile") fn replace(old: text, new: text) int;
 @symbol("memcpy") fn copy_bytes(dst: *opaque, src: *opaque, n: size) *opaque;

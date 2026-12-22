@@ -23,13 +23,22 @@ type window = struct { x: int, y: int, w: int, h: int };
 type actor = struct {
 	link: [3]uintptr, x: int, y: int, z: int, next: nullable *actor, prev: uintptr, angle: uint,
 };
+type layer = struct { state: nullable *opaque, values: [3]int };
 type player = struct {
-	body: *actor, data: [48]u8, powers: [6]int, stats: [152]u8, message: nullable *[*]u8, tail: [88]u8,
+	body: *actor, data: [48]u8, powers: [6]int, stats: [37]int, message: nullable *[*]u8,
+	counts: [2]int, attacker: uintptr, colors: [3]int,
+	layers: [2]layer, secret: int,
 };
-type sector = struct { floor: int, ceiling: int, data: [88]u8, things: nullable *actor, rest: [24]u8 };
+type origin = struct { thinker: [3]uintptr, x: int, y: int, z: int };
+type sector = struct {
+	floor: int, ceiling: int, data: [5]i16, heard: int, target: uintptr, bounds: [4]int,
+	origin: origin, valid: int, things: nullable *actor,
+	action: uintptr, count: int, lines: uintptr,
+};
 type wall = struct {
-	a: *point, b: *point, dx: int, dy: int, flags: i16, special: i16, data: [28]u8,
-	front: *sector, back: nullable *sector, rest: [16]u8,
+	a: *point, b: *point, dx: int, dy: int, flags: i16, special: i16, tag: i16, sides: [2]i16,
+	bounds: [4]int, slope: int, front: *sector, back: nullable *sector,
+	valid: int, data: uintptr,
 };
 let players: [4]player;
 let playeringame: [4]int;

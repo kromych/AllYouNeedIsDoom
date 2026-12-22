@@ -7,9 +7,12 @@ export type thinker = struct {
 };
 
 // Only view_z is read here. The C driver checks the player array stride.
+type layer = struct { state: nullable *opaque, values: [3]int };
 type player = struct {
 	actor: nullable *opaque, state: int, command: [16]u8,
-	view_z: i32, rest: [296]u8,
+	view_z: i32, stats: [49]int, message: uintptr,
+	counts: [2]int, attacker: uintptr, colors: [3]int,
+	layers: [2]layer, secret: int,
 };
 
 let players: [4]player;

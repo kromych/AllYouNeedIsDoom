@@ -16,12 +16,14 @@ export type info = struct {
 export type state = struct {
 	sprite: int, frame: int, tics: int, action: uintptr, next: int, misc: [2]int,
 };
+export type layer = struct { state: nullable *opaque, values: [3]int };
 export type player = struct {
 	body: nullable *actor, life: int, forward: i8, side: i8, command: [14]u8,
 	z: int, height: int, delta: int, bob: int, health: int, armor: [2]int,
 	powers: [6]int, keys: [6]int, inventory: [26]int, cheats: int, refire: int,
-	stats: [16]u8, message: nullable *opaque, damage: int, bonus: int,
-	attacker: nullable *actor, extra: int, color: int, rest: [64]u8,
+	stats: [3]int, message: nullable *opaque, damage: int, bonus: int,
+	attacker: nullable *actor, extra: int, color: int, map: int,
+	layers: [2]layer, secret: int,
 };
 export type actor = struct {
 	prev: nullable *actor, next: nullable *actor, action: uintptr,
@@ -34,12 +36,14 @@ export type actor = struct {
 	lastlook: int, start: point, tracer: nullable *actor,
 };
 type node = struct { prev: *node, next: *node, action: uintptr };
+export type origin = struct { thinker: [3]uintptr, x: int, y: int, z: int };
 export type sector = struct {
-	data: [20]u8, heard: int, target: nullable *actor, geometry: [56]u8,
+	heights: [2]int, data: [5]i16, heard: int, target: nullable *actor,
+	bounds: [4]int, origin: origin,
 	valid: int, things: uintptr, action: uintptr, count: int, walls: *[*]*line,
 };
 export type line = struct {
-	geometry: [24]u8, flags: i16, special: i16, tag: i16, faces: [2]i16,
+	vertices: [2]uintptr, dx: int, dy: int, flags: i16, special: i16, tag: i16, faces: [2]i16,
 	bounds: [4]int, slope: int, front: nullable *sector, back: nullable *sector,
 	valid: int, data: nullable *opaque,
 };

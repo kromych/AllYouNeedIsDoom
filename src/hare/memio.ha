@@ -72,9 +72,9 @@ export @symbol("mem_fclose") fn close(s: *stream) void = {
 	release(s);
 };
 
-export @symbol("mem_ftell") fn tell(s: *stream) i64 = s.pos: i64;
+export @symbol("mem_ftell") fn tell(s: *stream) size = s.pos: size;
 
-export @symbol("mem_fseek") fn seek(s: *stream, delta: i64, origin: int) int = {
+export @symbol("mem_fseek") fn seek(s: *stream, delta: size, origin: int) int = {
 	const base = switch (origin) {
 	case 0 => yield 0u;
 	case 1 => yield s.pos;

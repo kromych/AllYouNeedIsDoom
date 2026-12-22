@@ -3,8 +3,15 @@
 export type text = *[*]u8;
 fn cstr(s: str) text = *(&s: *text);
 export type event = struct { kind: int, code: int, key: int, axes: [2]int };
-type player = struct { body: nullable *opaque, life: int, rest: [316]u8 };
-type lump = struct { name: [8]u8, fields: [4]uintptr };
+type layer = struct { state: nullable *opaque, values: [3]int };
+type player = struct {
+	body: nullable *opaque, life: int, stats: [54]int, message: uintptr,
+	counts: [2]int, attacker: uintptr, colors: [3]int,
+	layers: [2]layer, secret: int,
+};
+type lump = struct {
+	name: [8]u8, file: uintptr, position: uint, length: uint, cache: uintptr, next: uintptr,
+};
 export let savegamedir: nullable *[*]u8 = null;
 export let iwadfile: nullable *[*]u8 = null;
 export let devparm = 0;

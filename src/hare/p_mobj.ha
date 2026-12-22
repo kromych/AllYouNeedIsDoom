@@ -31,12 +31,14 @@ export type state = struct {
 	sprite: int, frame: int, tics: int, action: uintptr, next: int, misc: [2]int,
 };
 export type sector = struct { floor: int, ceiling: int, flat: i16, sky: i16 };
+export type layer = struct { state: nullable *opaque, values: [3]int };
 export type player = struct {
 	body: nullable *actor, life: int, forward: i8, side: i8, command: [14]u8,
 	z: int, height: int, delta: int, bob: int, health: int, armor: [2]int,
 	powers: [6]int, keys: [6]int, inventory: [26]int, cheats: int, refire: int,
-	stats: [16]u8, message: nullable *opaque, damage: int, bonus: int,
-	attacker: nullable *actor, extra: int, color: int, rest: [64]u8,
+	stats: [3]int, message: nullable *opaque, damage: int, bonus: int,
+	attacker: nullable *actor, extra: int, color: int, map: int,
+	layers: [2]layer, secret: int,
 };
 export type actor = struct {
 	prev: nullable *actor, next: nullable *actor, action: uintptr,
@@ -48,7 +50,10 @@ export type actor = struct {
 	reaction: int, threshold: int, player: nullable *player,
 	lastlook: int, start: point, tracer: nullable *actor,
 };
-type line = struct { data: [64]u8, back: nullable *sector };
+type line = struct {
+	vertices: [2]uintptr, dx: int, dy: int, data: [5]i16, bounds: [4]int, slope: int,
+	front: uintptr, back: nullable *sector,
+};
 type action = *fn(m: *actor) void;
 let states: [967]state;
 let mobjinfo: [137]info;

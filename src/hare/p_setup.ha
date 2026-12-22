@@ -6,10 +6,11 @@ export type bytes = *[*]u8;
 export type point = struct { x: i16, y: i16, angle: i16, kind: i16, options: i16 };
 export type vertex = struct { x: int, y: int };
 export type box = struct { top: int, bottom: int, left: int, right: int };
+export type origin = struct { thinker: [3]uintptr, x: int, y: int, z: int };
 export type sector = struct {
 	floor: int, ceiling: int, flat: i16, sky: i16, light: i16, special: i16, tag: i16,
-	heard: int, target: nullable *opaque, blocks: box, thinker: [3]uintptr,
-	x: int, y: int, z: int, padding: int, valid: int, things: nullable *opaque,
+	heard: int, target: nullable *opaque, blocks: box, origin: origin,
+	valid: int, things: nullable *opaque,
 	action: nullable *opaque, count: int, walls: *[*]*wall,
 };
 export type side = struct { dx: int, dy: int, top: i16, bottom: i16, middle: i16, area: *sector };
@@ -24,9 +25,12 @@ export type segment = struct {
 };
 export type leaf = struct { area: *sector, count: i16, first: i16 };
 export type node = struct { plane: [4]int, bounds: [2][4]int, children: [2]u16 };
+type layer = struct { state: nullable *opaque, values: [3]int };
 type player = struct {
 	body: nullable *opaque, header: [20]u8, z: int, inventory: [184]u8,
-	kills: int, items: int, secrets: int, rest: [100]u8,
+	kills: int, items: int, secrets: int, message: uintptr,
+	counts: [2]int, attacker: uintptr, colors: [3]int,
+	layers: [2]layer, secret: int,
 };
 type summary = struct { fields: [7]int, frags: int, par: int };
 
@@ -285,8 +289,8 @@ fn bounds(s: *sector) void = {
 		extend(&b, w.a.x, w.a.y);
 		extend(&b, w.b.x, w.b.y);
 	};
-	s.x = (b.right+b.left)/2;
-	s.y = (b.top+b.bottom)/2;
+	s.origin.x = (b.right+b.left)/2;
+	s.origin.y = (b.top+b.bottom)/2;
 	s.blocks.top = min((b.top-bmaporgy+RADIUS)>>23, bmapheight-1);
 	s.blocks.bottom = max((b.bottom-bmaporgy-RADIUS)>>23, 0);
 	s.blocks.right = min((b.right-bmaporgx+RADIUS)>>23, bmapwidth-1);

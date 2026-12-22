@@ -4,11 +4,15 @@
 def LEAF: int = 0x8000;
 def TWO_SIDED: i16 = 4;
 export type ray = struct { x: int, y: int, dx: int, dy: int };
-export type sector = struct { floor: int, ceiling: int, rest: [15]uintptr };
+export type origin = struct { thinker: [3]uintptr, x: int, y: int, z: int };
+export type sector = struct {
+	floor: int, ceiling: int, data: [5]i16, heard: int, target: uintptr, bounds: [4]int,
+	origin: origin, valid: int, things: uintptr, action: uintptr, count: int, lines: uintptr,
+};
 export type leaf = struct { area: *sector, count: i16, first: i16 };
 export type thing = struct {
 	thinker: [3]uintptr, x: int, y: int, z: int,
-	links_and_sprite: [6]uintptr, sub: *leaf,
+	links: [2]uintptr, angle: uint, sprite: int, frame: int, blocks: [2]uintptr, sub: *leaf,
 	floor: int, ceiling: int, radius: int, height: int,
 };
 type vertex = struct { x: int, y: int };

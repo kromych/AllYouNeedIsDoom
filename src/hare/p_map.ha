@@ -39,11 +39,12 @@ export type box = struct { top: int, bottom: int, left: int, right: int };
 
 // Pointer-only views end at the last field used here. Lines also need
 // their trailing fields because we compute their index in the lines array.
+export type origin = struct { thinker: [3]uintptr, x: int, y: int, z: int };
 export type sector = struct {
 	floor: int, ceiling: int, floorpic: i16, ceilingpic: i16,
 	light: i16, special: i16, tag: i16, traversed: int,
 	sound_target: nullable *opaque, blocks: box,
-	origin: [5]uintptr, valid: int, things: nullable *opaque,
+	origin: origin, valid: int, things: nullable *opaque,
 	action: nullable *opaque, count: int, lines: *[*]*line,
 };
 export type line = struct {

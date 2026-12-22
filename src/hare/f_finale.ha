@@ -16,7 +16,13 @@ type actor = struct {
 };
 type spriteframe = struct { rotate: int, lumps: [8]i16, flip: [8]u8 };
 type sprite = struct { count: int, frames: *[*]spriteframe };
-type player = struct { header: [17]u8, buttons: u8, rest: [310]u8 };
+type layer = struct { state: nullable *opaque, values: [3]int };
+type player = struct {
+	body: uintptr, life: int, motion: [5]u8, buttons: u8, command: [10]u8,
+	stats: [50]int, message: uintptr,
+	counts: [2]int, attacker: uintptr, colors: [3]int,
+	layers: [2]layer, secret: int,
+};
 
 let DoomFinaleText: [22]bytes;
 let DoomCastNames: [17]bytes;

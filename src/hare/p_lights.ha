@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Sector lights share a thinker header. The save format distinguishes
 // the field order of the flash and strobe records.
+export type origin = struct { thinker: [3]uintptr, x: int, y: int, z: int };
 export type sector = struct {
 	heights: [2]int, pictures: [2]i16, light: i16, special: i16,
 	tag: i16, traversed: int, sound_target: nullable *opaque,
-	blocks: [4]int, origin: [5]uintptr, valid: int,
+	blocks: [4]int, origin: origin, valid: int,
 	things: nullable *opaque, action: nullable *opaque,
 	count: int, lines: *[*]*opaque,
 };

@@ -11,10 +11,11 @@ def STONE: int = 22;
 def CRUSHED: int = 1;
 def PAST: int = 2;
 
+export type origin = struct { thinker: [3]uintptr, x: int, y: int, z: int };
 export type sector = struct {
 	floor: int, ceiling: int, picture: i16, ceiling_pic: i16,
 	light: i16, special: i16, tag: i16, traversed: int,
-	target: nullable *opaque, blocks: [4]int, origin: [5]uintptr,
+	target: nullable *opaque, blocks: [4]int, origin: origin,
 	valid: int, things: nullable *opaque, action: nullable *opaque,
 	count: int, lines: nullable *opaque,
 };
@@ -272,11 +273,16 @@ export type door = struct {
 	node: thinker, kind: door_kind, area: *sector,
 	top: int, speed: int, direction: int, wait: int, count: int,
 };
-export type inventory = struct { before_keys: [20]int, keys: [6]int,
-	before_message: [32]int, message: nullable *[*]u8 };
-export type actor = struct { body: [24]uintptr, player: nullable *inventory };
+export type inventory = struct { body: uintptr, before_keys: [18]int, keys: [6]int,
+	before_message: [31]int, message: nullable *[*]u8 };
+export type actor = struct {
+	thinker: [3]uintptr, x: int, y: int, z: int, links: [2]uintptr, angle: uint,
+	sprite: int, frame: int, blocks: [2]uintptr, area: uintptr, motion: [9]int,
+	stats: uintptr, tics: int, state: uintptr, status: [4]int, target: uintptr,
+	reaction: [2]int, player: nullable *inventory,
+};
 @symbol("P_FindLowestCeilingSurrounding") fn low_ceiling(s: *sector) int;
-@symbol("write") fn write(fd: int, msg: *[*]u8, n: size) i64;
+@symbol("write") fn write(fd: int, msg: *[*]u8, n: size) size;
 
 def OPEN_SOUND: int = 20;
 def CLOSE_SOUND: int = 21;

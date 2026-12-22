@@ -8,20 +8,25 @@ def TRANSLATION: int = 0xc000000;
 export type bytes = *[*]u8;
 export type frame = struct { rotate: int, lumps: [8]i16, flips: [8]u8 };
 export type sprite = struct { count: int, frames: *[*]frame };
-type lump = struct { name: [8]u8, rest: [4]uintptr };
+type lump = struct {
+	name: [8]u8, file: uintptr, position: uint, length: uint, cache: uintptr, next: uintptr,
+};
+export type origin = struct { thinker: [3]uintptr, x: int, y: int, z: int };
 export type sector = struct {
-	heights: [2]int, flats: [2]i16, light: i16, data: [74]u8,
+	heights: [2]int, flats: [2]i16, light: i16, tags: [2]i16,
+	heard: int, target: uintptr, bounds: [4]int, origin: origin,
 	valid: int, things: nullable *actor,
 };
 export type actor = struct {
 	thinker: [3]uintptr, x: int, y: int, z: int, next: nullable *actor, prev: nullable *actor,
 	angle: uint, sprite: int, frame: int, links: [2]uintptr, area: **sector,
-	motion: [64]u8, flags: int,
+	motion: [9]int, stats: uintptr, tics: int, state: uintptr, flags: int,
 };
 export type state = struct { sprite: int, frame: int };
 export type overlay = struct { state: nullable *state, tics: int, x: int, y: int };
 type player = struct {
-	body: *actor, stats: [48]u8, powers: [6]int, inventory: [192]u8, weapons: [2]overlay,
+	body: *actor, stats: [48]u8, powers: [6]int, inventory: [37]int, message: uintptr,
+	counts: [2]int, attacker: uintptr, colors: [3]int, weapons: [2]overlay,
 };
 export type visible = struct {
 	prev: nullable *visible, next: nullable *visible,

@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 export type text = *[*]u8;
 type node = struct { prev: *node, next: *node, action: uintptr };
-type state = [5]uintptr;
+type state = struct {
+	sprite: int, frame: int, tics: int, action: uintptr, next: int, misc: [2]int,
+};
 type layer = struct { image: nullable *state, tics: int, x: int, y: int };
 type player = struct {
 	body: nullable *actor, life: int, move: [4]u8, chat: u8, buttons: u8,
@@ -18,16 +20,22 @@ type actor = struct {
 	moves: int, target: uintptr, reaction: int, threshold: int, player: nullable *player,
 	lastlook: int, start: [5]i16, tracer: uintptr,
 };
+type origin = struct { thinker: [3]uintptr, x: int, y: int, z: int };
 type sector = struct {
 	floor: int, ceiling: int, flat: i16, sky: i16, light: i16, special: i16, tag: i16,
-	heard: int, target: uintptr, data: [64]u8, things: uintptr,
+	heard: int, target: uintptr, bounds: [4]int, origin: origin, valid: int, things: uintptr,
 	action: nullable *node, count: int, walls: uintptr,
 };
 type side = struct { dx: int, dy: int, top: i16, bottom: i16, middle: i16, area: *sector };
 type line = struct {
-	geometry: [24]u8, flags: i16, special: i16, tag: i16, faces: [2]i16, rest: [54]u8,
+	vertices: [2]uintptr, dx: int, dy: int,
+	flags: i16, special: i16, tag: i16, faces: [2]i16,
+	bounds: [4]int, slope: int, areas: [2]uintptr, valid: int, data: uintptr,
 };
-type mover = struct { link: node, kind: int, crush: int, area: *sector, fields: [7]int };
+type mover = struct { link: node, kind: int, area: *sector, fields: [7]int };
+type vertical = struct { link: node, kind: int, area: *sector, fields: [5]int };
+type flicker = struct { link: node, area: *sector, fields: [5]int };
+type pulse = struct { link: node, area: *sector, fields: [3]int };
 type effect = struct { link: node, area: *sector, fields: [10]int };
 type floor_move = struct {
 	link: node, kind: int, crush: int, area: *sector,
@@ -61,7 +69,7 @@ let activeceilings: [30]nullable *node;
 @symbol("strncmp") fn compare(a: text, b: text, n: size) int;
 @symbol("memcpy") fn copy(dst: *opaque, src: *opaque, n: size) *opaque;
 @symbol("memset") fn fill(dst: *opaque, c: int, n: size) *opaque;
-@symbol("ftell") fn tell(f: *opaque) i64;
+@symbol("ftell") fn tell(f: *opaque) size;
 @symbol("fread") fn get(p: *opaque, width: size, n: size, f: *opaque) size;
 @symbol("fwrite") fn put(p: *opaque, width: size, n: size, f: *opaque) size;
 @symbol("DoomWarnInt") fn warn(s: text, n: int) void;
@@ -394,7 +402,8 @@ export @symbol("P_ArchiveSpecials") fn save_specials() void = {
 };
 
 export @symbol("P_UnArchiveSpecials") fn load_specials() void = {
-	const sizes = [72z, 64z, 64z, 72z, 56z, 56z, 48z];
+	const sizes = [size(mover), size(vertical), size(floor_move), size(effect),
+		size(flicker), size(flicker), size(pulse)];
 	for (savegame_error == 0) {
 		const tag = byte(true, 7);
 		if (tag == 7) return;
