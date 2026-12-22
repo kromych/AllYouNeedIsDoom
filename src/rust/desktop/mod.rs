@@ -40,6 +40,7 @@ unsafe extern "C" {
     fn I_AtExit(run: extern "C" fn(), error: i32);
     fn D_GrabMouseCallback() -> i32;
     fn D_PostEvent(event: *const [i32; 5]);
+    static mut mousex: i32;
     fn M_CheckParm(key: Text) -> i32;
     fn exit(status: i32) -> !;
     fn strdup(path: Text) -> *mut c_char;
@@ -99,6 +100,9 @@ static mut CYCLE_TEST: bool = false;
 static mut TIMED: bool = false;
 static mut FINISHED: bool = false;
 static mut CAPTURED: bool = false;
+static mut SCROLL: f32 = 0.0;
+static mut TURN: f32 = 0.0;
+static mut POSTED: i32 = 0;
 static mut FRAMES: i32 = 0;
 static mut CHANGES: i32 = 0;
 static mut CLOCK: u64 = 35000;
@@ -182,7 +186,6 @@ unsafe extern "C" fn DG_SleepMs(ms: u32) {
 }
 
 unsafe fn mouse() {
-    static mut SCROLL: f32 = 0.0;
     unsafe {
         let active = IsWindowFocused() && D_GrabMouseCallback() != 0;
         if active != CAPTURED {
@@ -193,21 +196,37 @@ unsafe fn mouse() {
             }
             CAPTURED = active;
             SCROLL = 0.0;
+            TURN = 0.0;
+            POSTED = 0;
             D_PostEvent(&[2, 0, 0, 0, 0]);
         } else if active {
             let mut delta = [0.0; 2];
             rlGetMouseDelta(&mut delta);
-            let buttons = IsMouseButtonDown(0) as i32 | ((IsMouseButtonDown(1) as i32) << 1);
-            let mut wheel = [0.0; 2];
-            rlGetMouseWheelMove(&mut wheel);
-            SCROLL += wheel[1];
-            if SCROLL.abs() >= 1.0 {
-                let bit = if SCROLL > 0.0 { 8 } else { 16 };
-                D_PostEvent(&[2, buttons | bit, 0, 0, 0]);
-                SCROLL = 0.0;
-            }
-            D_PostEvent(&[2, buttons, delta[0] as i32, 0, 0]);
+            TURN += delta[0];
+            rlGetMouseWheelMove(&mut delta);
+            SCROLL += delta[1];
         }
+    }
+}
+
+/// The game keeps the last movement it was sent and clears it on use.
+/// Send the unused movement again, or an event without any would erase it.
+unsafe fn post_mouse() {
+    unsafe {
+        if !CAPTURED {
+            return;
+        }
+        let buttons = IsMouseButtonDown(0) as i32 | ((IsMouseButtonDown(1) as i32) << 1);
+        if SCROLL.abs() >= 1.0 {
+            let bit = if SCROLL > 0.0 { 8 } else { 16 };
+            D_PostEvent(&[2, buttons | bit, 0, 0, 0]);
+            SCROLL = 0.0;
+        }
+        if mousex == 0 {
+            TURN -= POSTED as f32;
+        }
+        POSTED = TURN as i32;
+        D_PostEvent(&[2, buttons, POSTED, 0, 0]);
     }
 }
 
@@ -383,6 +402,7 @@ unsafe extern "C" fn DG_GetKey(pressed: *mut i32, key: *mut u8) -> i32 {
                 return 1;
             }
         }
+        post_mouse();
         0
     }
 }
