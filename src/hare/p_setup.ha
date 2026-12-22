@@ -1,7 +1,7 @@
 // Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
 // SPDX-License-Identifier: GPL-2.0-or-later
 def LEVEL: int = 5;
-def RADIUS: int = 32 << 16;
+def RADIUS: int = 32 * 65536;
 export type bytes = *[*]u8;
 export type point = struct { x: i16, y: i16, angle: i16, kind: i16, options: i16 };
 export type vertex = struct { x: int, y: int };

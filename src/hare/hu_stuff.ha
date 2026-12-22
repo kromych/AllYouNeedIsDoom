@@ -159,7 +159,7 @@ export @symbol("HU_Ticker") fn tick() void = {
 	};
 	const p = &players[local];
 	if (p.message != null && (urgent != 0 || (showMessages != 0 && !locked))) {
-		post(&messages, null, p.message as text);
+		post(&messages, null, p.message as *[*]u8);
 		p.message = null;
 		refresh();
 		locked = urgent != 0;

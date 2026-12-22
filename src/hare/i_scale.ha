@@ -72,14 +72,14 @@ fn squash_table(p: pixels) void = {
 
 export @symbol("I_ResetScaleTables") fn reset(p: pixels) void = {
 	if (fifth != null) {
-		release(fifth as pixels);
-		release(two_fifths as pixels);
+		release(fifth as *[*]u8);
+		release(two_fifths as *[*]u8);
 		puts(cstr("I_ResetScaleTables: Regenerating lookup tables..\0"));
 		fifth = table(p, 20);
 		two_fifths = table(p, 40);
 	};
 	if (half != null) {
-		release(half as pixels);
+		release(half as *[*]u8);
 		puts(cstr("I_ResetScaleTables: Regenerating lookup table..\0"));
 		half = table(p, 50);
 	};
@@ -91,12 +91,12 @@ fn sample(at: int, stride: int, remain: int, span: int) u8 = {
 	const a = source[at]: int;
 	if (remain >= span) return a: u8;
 	const b = source[at+stride]: int;
-	if (span == 2) return (half as pixels)[256*a+b];
+	if (span == 2) return (half as *[*]u8)[256*a+b];
 	switch (remain) {
-	case 1 => return (fifth as pixels)[256*a+b];
-	case 2 => return (two_fifths as pixels)[256*a+b];
-	case 3 => return (two_fifths as pixels)[256*b+a];
-	case => return (fifth as pixels)[256*b+a];
+	case 1 => return (fifth as *[*]u8)[256*a+b];
+	case 2 => return (two_fifths as *[*]u8)[256*a+b];
+	case 3 => return (two_fifths as *[*]u8)[256*b+a];
+	case => return (fifth as *[*]u8)[256*b+a];
 	};
 };
 

@@ -164,7 +164,7 @@ fn path(name: text) text = {
 export @symbol("M_LoadDefaults") fn load() void = {
 	const settings = preferences();
 	if (settings != null) {
-		print(cstr("Preferences in %s\n\0"), settings as text);
+		print(cstr("Preferences in %s\n\0"), settings as *[*]u8);
 		return;
 	};
 	const main = option(cstr("-config\0"), 1);
@@ -185,7 +185,7 @@ export @symbol("M_SetConfigDir") fn directory(dir: nullable *[*]u8) void = {
 		configdir = allocate(2);
 		configdir[0] = '.';
 		configdir[1] = 0;
-	} else configdir = dir as text;
+	} else configdir = dir as *[*]u8;
 	if (preferences() != null) return;
 	if (configdir[0] != 0) print(cstr("Using %s for configuration and saves\n\0"), configdir);
 	mkdir(configdir);
@@ -197,7 +197,7 @@ export @symbol("M_GetSaveGameDir") fn save_directory(iwad: text) text = {
 	const desktop = profile(iwad);
 	if (desktop != null) {
 		vanilla_savegame_limit = option(cstr("-vanilla-save-limit\0"), 0);
-		return desktop as text;
+		return desktop as *[*]u8;
 	};
 	if (configdir[0] == 0) return duplicate(configdir);
 	const sep: [2]u8 = [separator(): u8, 0];

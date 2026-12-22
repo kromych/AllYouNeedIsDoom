@@ -380,7 +380,7 @@ let render_pitch: int;
 @symbol("R_SpriteArt") fn sprite_art(id: int, data: bytes) *image;
 
 fn draw_art(v: *visible, img: *image) void = {
-	const shift = art_shift, light = dc_colormap as bytes;
+	const shift = art_shift, light = dc_colormap as *[*]u8;
 	const upper = max(0, (sprtopscreen+UNIT-1) >> 16);
 	const lower = min(viewheight-1, (sprtopscreen+spryscale*(img.h >> shift)-1) >> 16);
 	let frac = v.start;

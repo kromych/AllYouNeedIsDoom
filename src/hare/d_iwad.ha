@@ -50,7 +50,7 @@ export @symbol("D_SetGameDirectory") fn set_dir(path: text) void = {
 
 fn beside(name: text) nullable *[*]u8 = {
 	if (game_dir == null) return null;
-	const parts: [2]text = [game_dir as text, name];
+	const parts: [2]text = [game_dir as *[*]u8, name];
 	const path = join(&parts, 2);
 	if (exists(path) != 0) return path;
 	release(path);
@@ -71,7 +71,7 @@ export @symbol("D_FindWADByName") fn find(name: text) nullable *[*]u8 = {
 export @symbol("D_TryFindWADByName") fn try_find(name: text) text = {
 	const path = find(name);
 	if (path == null) return name;
-	return path as text;
+	return path as *[*]u8;
 };
 
 fn allowed(g: *game, mask: int) bool = (mask & (1 << g.mission)) != 0;
@@ -95,7 +95,7 @@ export @symbol("D_FindIWAD") fn select_game(mask: int, mission: *int) nullable *
 	if (pos != 0) {
 		const path = find(myargv[pos+1]);
 		if (path == null) fail(cstr("IWAD file '%s' not found!\0"), myargv[pos+1]);
-		*mission = identify(path as text, mask);
+		*mission = identify(path as *[*]u8, mask);
 		return path;
 	};
 	puts(cstr("-iwad not specified, trying a few iwad names\0"));

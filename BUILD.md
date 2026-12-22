@@ -86,6 +86,9 @@ and desktop builds. You can also run `cargo clippy --features desktop` in
 Modula-2 and C3 use their frontends with `-Wall -Wextra -Werror`. The
 `--lang c` check covers the host code, tests and library bindings.
 
+CI does not run Hare's own compiler. All files of the Hare port were last
+checked by hand with harec 0.26.3 for arm64.
+
 ## Desktop
 
 ```sh

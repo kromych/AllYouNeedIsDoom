@@ -29,7 +29,7 @@ fn flag(b: bool) int = if (b) 1 else 0;
 fn buffer(n: size) text = {
 	const out = allocate(n);
 	if (out == null) fail(cstr("Cannot allocate string\0"));
-	return out as text;
+	return out as *[*]u8;
 };
 
 export @symbol("M_MakeDirectory") fn make_directory(path: text) void = mkdir(path, 493);
@@ -114,7 +114,7 @@ export @symbol("M_StrCaseStr") fn search(s: text, part: text) nullable *[*]u8 = 
 export @symbol("M_StringDuplicate") fn duplicate(s: text) text = {
 	const p = clone(s);
 	if (p == null) fail(cstr("Failed to duplicate string\0"));
-	return p as text;
+	return p as *[*]u8;
 };
 
 export @symbol("M_StringReplace") fn replace(s: text, part: text, value: text) text = {

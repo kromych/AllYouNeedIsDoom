@@ -142,7 +142,7 @@ fn restore() void = {
 	if ((testing || timed) && option(cstr("-test-prefs\0")) == 0) return;
 	config = settings_path();
 	if (config == null) return;
-	const file = open(config as text, cstr("rb\0"));
+	const file = open(config as *[*]u8, cstr("rb\0"));
 	if (file == null) return;
 	let data: [4096]u8 = [0...];
 	const n = read(&data, 1, len(data), file as *opaque): int;
@@ -168,7 +168,7 @@ fn restore() void = {
 
 export @symbol("DesktopRemember") fn remember() void = {
 	if (config == null) return;
-	const path = config as text;
+	const path = config as *[*]u8;
 	if (render_scale() != 0) {
 		prefs[0] = render_scale();
 		prefs[1] = art_scale();
@@ -183,7 +183,7 @@ export @symbol("DesktopRemember") fn remember() void = {
 	prefs[9] = usegamma;
 	const name = temporary(path);
 	if (name == null) return;
-	const tmp = name as text;
+	const tmp = name as *[*]u8;
 	defer dispose(tmp);
 	const file = open(tmp, cstr("wb\0"));
 	if (file == null) return;

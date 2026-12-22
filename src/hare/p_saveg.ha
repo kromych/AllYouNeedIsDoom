@@ -92,7 +92,7 @@ export @symbol("P_TempSaveGameFile") fn temp() text = {
 		const parts = [savegamedir, cstr("temp.dsg\0")];
 		temporary = join(&parts: *[*]text, 2);
 	};
-	return temporary as text;
+	return temporary as *[*]u8;
 };
 
 export @symbol("P_SaveGameFile") fn slot(n: int) text = {
@@ -101,7 +101,7 @@ export @symbol("P_SaveGameFile") fn slot(n: int) text = {
 		capacity = prefix+32;
 		filename = alloc_bytes(capacity);
 	};
-	const path = filename as text;
+	const path = filename as *[*]u8;
 	copy(path, savegamedir, prefix);
 	format(&path[prefix]: text, 32, cstr("doomsav%d.dsg\0"), n);
 	return path;
