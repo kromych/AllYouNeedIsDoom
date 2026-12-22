@@ -1,4 +1,5 @@
-/* Modula-2 fills these arrays once during module initialization.
+/* SPDX-License-Identifier: GPL-2.0-or-later
+ * Modula-2 fills these arrays once during module initialization.
  * The C declarations used by the rest of the engine are read-only. */
 int finetangent[4096], finesine[10240];
 const int *finecosine = finesine + 2048;

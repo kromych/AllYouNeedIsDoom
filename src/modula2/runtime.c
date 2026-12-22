@@ -1,4 +1,5 @@
-/* Modula-2 qualifies exported data symbols. Provide the C engine's exact
+/* SPDX-License-Identifier: GPL-2.0-or-later
+ * Modula-2 qualifies exported data symbols. Provide the C engine's exact
  * names here and let the Modula-2 modules operate on that same storage. */
 #include "doomgeneric.h"
 #include "m_argv.h"

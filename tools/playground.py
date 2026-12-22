@@ -31,10 +31,11 @@ GROUPS = dict(
 LICENSES = ('COPYING', 'COPYING3')
 HOST = ('playground.c', 'interop.c', 'abi.c')
 # C sources that single ports need as well.
-EXTRA = {'c3': ('static.c',)}
+EXTRA = {'c3': ('static.c',), 'modula2': ('static.c', 'runtime.c', 'lookup.c')}
 EXAMPLE = {
     'name': 'All You Need Is Doom', 'group': ['Playground Graphics', 'Games'], 'mode': 'run',
     'flags': '-O -fwrapv -DAYNID_PLAYGROUND', 'sameOutput': False, 'order': 90,
+    'flagsByLang': {'modula2': '-O -fwrapv -DAYNID_PLAYGROUND --m2-no-checks'},
     # The page's build packs the file with gzip -9n and adds its license. The size and digest are
     # of the unpacked file.
     'data': [{'path': '/data/' + WAD.name, 'url': f'data/{WAD.name}.gz', 'size': 28795076,
@@ -70,12 +71,31 @@ def c3(sources, _):
     return '\n'.join(lines) + '\n'
 
 
+def modula2(folder):
+    """A Modula-2 file holds a single module, so every module keeps its own file."""
+    files = {p.name: read(p) for part in (folder, folder / 'headless') for p in sorted(part.glob('*.*'))
+             if p.suffix in ('.def', '.mod')}
+    for name, text in files.items():
+        if 'SPDX-License-Identifier' not in text:
+            # A definition module has the license of its implementation.
+            licenses = re.findall(r'SPDX-License-Identifier: (\S+)', files.get(Path(name).stem + '.mod', ''))
+            files[name] = f'(* SPDX-License-Identifier: {(licenses or ["GPL-2.0-or-later"])[0]} *)\n{text}'
+    return files
+
+
 WRITERS = {'zig': zig, 'c3': c3}
+LANGUAGES = (*WRITERS, 'modula2')
 
 
 def port_files(folder, lang):
     """The sources the page gives to the compiler of the port. Zig finds the others by import."""
-    return [folder / 'main.zig'] if lang == 'zig' else sorted(folder.glob('*' + EXTENSIONS[lang]))
+    if lang == 'zig':
+        return [folder / 'main.zig']
+    return [*(sorted(folder.glob('*.def')) if lang == 'modula2' else ()), *sorted(folder.glob('*' + EXTENSIONS[lang]))]
+
+
+def flags(lang):
+    return EXAMPLE['flagsByLang'].get(lang, EXAMPLE['flags']).split()
 
 
 def read(path):
@@ -89,23 +109,24 @@ def host_files(lang):
         name = pending.pop()
         if name in files:
             continue
-        path = PLATFORM / name
-        files[name] = read(path if path.exists() else ENGINE / name)
+        files[name] = read(next(p for p in (PLATFORM / name, SRC / lang / name, ENGINE / name) if p.exists()))
         pending += re.findall(r'^\s*#\s*include\s+"([^"]+)"', files[name], re.M)
     return files
 
 
-def grouped(lang):
+def sources(lang):
     folder = SRC / lang
-    sources = {p.stem: p for p in (*folder.glob('*' + EXTENSIONS[lang]),
-                                   *(folder / 'headless').glob('*' + EXTENSIONS[lang]))}
-    names = [name for units in GROUPS.values() for name in units.split()]
-    if sorted(names) != sorted(sources) or not set(MODULES.values()) <= set(names):
-        raise ValueError(f'The groups do not cover {lang} at {sorted(set(names) ^ set(sources))}')
+    if lang == 'modula2':
+        return modula2(folder)
+    units = {p.stem: p for p in (*folder.glob('*' + EXTENSIONS[lang]),
+                                 *(folder / 'headless').glob('*' + EXTENSIONS[lang]))}
+    names = [name for members in GROUPS.values() for name in members.split()]
+    if sorted(names) != sorted(units) or not set(MODULES.values()) <= set(names):
+        raise ValueError(f'The groups do not cover {lang} at {sorted(set(names) ^ set(units))}')
     others = [group for group in GROUPS if group != 'main']
-    return {group + EXTENSIONS[lang]: WRITERS[lang]([(n, read(sources[n])) for n in units.split()],
+    return {group + EXTENSIONS[lang]: WRITERS[lang]([(n, read(units[n])) for n in members.split()],
                                                     others if group == 'main' else [])
-            for group, units in GROUPS.items()}
+            for group, members in GROUPS.items()}
 
 
 def revision():
@@ -129,10 +150,10 @@ def generate(out, commit=None):
     (example / 'example.json').write_text(json.dumps(meta, indent=2) + '\n', encoding='utf-8', newline='\n')
     for name in LICENSES:
         (example / name).write_text(read(ROOT / name), encoding='utf-8', newline='\n')
-    for lang in WRITERS:
+    for lang in LANGUAGES:
         folder = example / lang
         folder.mkdir(exist_ok=True)
-        files = {**grouped(lang), **host_files(lang)}
+        files = {**sources(lang), **host_files(lang)}
         # The page reads every file here. Drop groups from an earlier layout.
         for old in folder.iterdir():
             if old.name not in files:
@@ -146,7 +167,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True, metavar='DIR')
     example = generate(parser.parse_args().out, revision())
-    for lang in WRITERS:
+    for lang in LANGUAGES:
         files = sorted((example / lang).iterdir())
         print(f'{example / lang}: {len(files)} files, {sum(f.stat().st_size for f in files)} bytes')
 

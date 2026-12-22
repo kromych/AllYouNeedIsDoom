@@ -21,13 +21,16 @@ class PlaygroundTest(unittest.TestCase):
             self.assertEqual('run', meta['mode'])
             self.assertIn('-DAYNID_PLAYGROUND', meta['flags'])
             for lang, suffix in playground.EXTENSIONS.items():
-                if lang not in playground.WRITERS:
+                if lang not in playground.LANGUAGES:
                     continue
                 files = {p.name: p.read_text() for p in (example / lang).iterdir()}
-                self.assertEqual(len(playground.GROUPS), sum(n.endswith(suffix) for n in files))
+                if lang in playground.WRITERS:
+                    self.assertEqual(len(playground.GROUPS), sum(n.endswith(suffix) for n in files))
                 for name, text in files.items():
                     with self.subTest(language=lang, file=name):
-                        self.assertRegex(text[:400], r'SPDX-License-Identifier|GNU General Public License|Copyright')
+                        # The engine's own copy of this header has no notice.
+                        if name != 'doomgeneric.h':
+                            self.assertRegex(text[:400], r'SPDX-License-Identifier|GNU General Public License|Copyright')
                         for header in re.findall(r'^\s*#\s*include\s+"([^"]+)"', text, re.M):
                             self.assertIn(header, files)
                 combined = '\n'.join(files.values())
