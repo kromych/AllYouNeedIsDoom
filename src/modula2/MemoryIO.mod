@@ -16,7 +16,7 @@ PROCEDURE ["C"] mem_fread(buf: ADDRESS; width, count: LONGCARD; s: File): LONGCA
 VAR left, bytes: LONGCARD; ignored: ADDRESS; rc: INTEGER;
 BEGIN
   IF s^.mode # ORD(reading) THEN
-    rc := printf("not a read stream%c", 10);
+    rc := printf("not a read stream%c", VAL(INTEGER,10));
     RETURN MAX(LONGCARD)
   END;
   left := s^.length - VAL(LONGCARD, s^.pos);
@@ -76,7 +76,7 @@ BEGIN
   END;
   INC(pos, VAL(CARDINAL, delta));
   IF VAL(LONGCARD, pos) >= s^.length THEN
-    rc := printf("Error seeking to %i%c", VAL(INTEGER, pos), 10);
+    rc := printf("Error seeking to %i%c", VAL(INTEGER, pos), VAL(INTEGER,10));
     RETURN -1
   END;
   s^.pos := pos;

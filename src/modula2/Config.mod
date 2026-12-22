@@ -117,17 +117,17 @@ PROCEDURE ["C"] M_LoadDefaults;
 VAR pos, rc: INTEGER; prefs: ADDRESS;
 BEGIN
   prefs := DoomPreferencesPath();
-  IF prefs # NIL THEN rc := printf("Preferences in %s%c",prefs,10); RETURN END;
+  IF prefs # NIL THEN rc := printf("Preferences in %s%c",prefs,VAL(INTEGER,10)); RETURN END;
   pos := M_CheckParmWithArgs("-config",1);
   IF pos > 0 THEN
     mainFile := Argument(pos+1);
-    rc := printf("%cdefault file: %s%c",9,mainFile,10)
+    rc := printf("%cdefault file: %s%c",VAL(INTEGER,9),mainFile,VAL(INTEGER,10))
   ELSE mainFile := Path(mainName) END;
-  rc := printf("saving config in %s%c",mainFile,10);
+  rc := printf("saving config in %s%c",mainFile,VAL(INTEGER,10));
   pos := M_CheckParmWithArgs("-extraconfig",1);
   IF pos > 0 THEN
     extraFile := Argument(pos+1);
-    rc := printf("        extra configuration file: %s%c",extraFile,10)
+    rc := printf("        extra configuration file: %s%c",extraFile,VAL(INTEGER,10))
   ELSE extraFile := Path(extraName) END
 END M_LoadDefaults;
 
@@ -139,7 +139,7 @@ BEGIN
   ELSE s := dir END;
   config^ := s;
   IF DoomPreferencesPath() # NIL THEN RETURN END;
-  IF s^[0] # 0C THEN rc := printf("Using %s for configuration and saves%c",s,10) END;
+  IF s^[0] # 0C THEN rc := printf("Using %s for configuration and saves%c",s,VAL(INTEGER,10)) END;
   M_MakeDirectory(s)
 END M_SetConfigDir;
 
@@ -162,7 +162,7 @@ BEGIN
   parts[0] := s; parts[1] := ADR(sep); parts[2] := ADR(tail);
   path := DoomJoin(ADR(parts),3);
   M_MakeDirectory(path);
-  rc := printf("Using %s for savegames%c",path,10);
+  rc := printf("Using %s for savegames%c",path,VAL(INTEGER,10));
   RETURN path
 END M_GetSaveGameDir;
 

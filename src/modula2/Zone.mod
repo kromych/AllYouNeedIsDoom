@@ -159,9 +159,9 @@ BEGIN RETURN VAL(CARDINAL, zone^.bytes) END Z_ZoneSize;
 PROCEDURE Report(file: ADDRESS; strict: BOOLEAN; msg: ARRAY OF CHAR);
 VAR rc: INTEGER;
 BEGIN
-  IF strict THEN I_Error("Z_CheckHeap: %s%c", ADR(msg[0]), 10)
-  ELSIF file = NIL THEN rc := printf("ERROR: %s%c", ADR(msg[0]), 10)
-  ELSE rc := fprintf(file, "ERROR: %s%c", ADR(msg[0]), 10)
+  IF strict THEN I_Error("Z_CheckHeap: %s%c", ADR(msg[0]), VAL(INTEGER,10))
+  ELSIF file = NIL THEN rc := printf("ERROR: %s%c", ADR(msg[0]), VAL(INTEGER,10))
+  ELSE rc := fprintf(file, "ERROR: %s%c", ADR(msg[0]), VAL(INTEGER,10))
   END
 END Report;
 
@@ -170,16 +170,16 @@ CONST title = "zone size: %i  location: %p%c";
       row = "block:%p    size:%7i    user:%p    tag:%3i%c";
 VAR rc: INTEGER; b: Block;
 BEGIN
-  IF file # NIL THEN rc := fprintf(file, title, zone^.bytes, zone, 10)
+  IF file # NIL THEN rc := fprintf(file, title, zone^.bytes, zone, VAL(INTEGER,10))
   ELSIF NOT strict THEN
-    rc := printf(title, zone^.bytes, zone, 10);
-    rc := printf("tag range: %i to %i%c", low, high, 10)
+    rc := printf(title, zone^.bytes, zone, VAL(INTEGER,10));
+    rc := printf("tag range: %i to %i%c", low, high, VAL(INTEGER,10))
   END;
   b := zone^.head.next;
   WHILE b # ADR(zone^.head) DO
-    IF file # NIL THEN rc := fprintf(file, row, b, b^.bytes, b^.user, b^.tag, 10)
+    IF file # NIL THEN rc := fprintf(file, row, b, b^.bytes, b^.user, b^.tag, VAL(INTEGER,10))
     ELSIF NOT strict AND (b^.tag >= low) AND (b^.tag <= high) THEN
-      rc := printf(row, b, b^.bytes, b^.user, b^.tag, 10)
+      rc := printf(row, b, b^.bytes, b^.user, b^.tag, VAL(INTEGER,10))
     END;
     IF b^.next = ADR(zone^.head) THEN RETURN END;
     IF ADDADR(b, VAL(CARDINAL, b^.bytes)) # b^.next THEN

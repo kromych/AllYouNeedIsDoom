@@ -72,7 +72,7 @@ BEGIN
   IF i > 0 THEN
     mode := Argument(i+1);
     IF strcmp(mode, "rgb565") = 0 THEN bpp := 16
-    ELSIF strcmp(mode, "rgba8888") # 0 THEN I_Error("Unknown gfxmode value: %s%c", mode, 10)
+    ELSIF strcmp(mode, "rgba8888") # 0 THEN I_Error("Unknown gfxmode value: %s%c", mode, VAL(INTEGER,10))
     END
   END;
   i := M_CheckParmWithArgs("-scaling", 1);

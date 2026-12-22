@@ -91,7 +91,7 @@ BEGIN
   rc := puts("-iwad not specified, trying a few iwad names");
   FOR i := 0 TO Last DO
     IF Allowed(i,mask) THEN
-      rc := printf("Trying IWAD file:%s%c",catalog[i].name,10);
+      rc := printf("Trying IWAD file:%s%c",catalog[i].name,VAL(INTEGER,10));
       IF M_FileExists(catalog[i].name) # 0 THEN
         mission := catalog[i].mission;
         RETURN M_StringDuplicate(catalog[i].name)

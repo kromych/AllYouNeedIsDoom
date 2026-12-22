@@ -51,7 +51,7 @@ BEGIN
     ELSE
       IF arg^ = 0C THEN I_Error("-file requires a filename") END;
       path := D_TryFindWADByName(arg);
-      rc := printf(" adding %s%c", path, 10);
+      rc := printf(" adding %s%c", path, VAL(INTEGER,10));
       IF W_AddFile(path) = NIL THEN I_Error("Cannot load -file '%s'",path) END;
       modified := TRUE
     END

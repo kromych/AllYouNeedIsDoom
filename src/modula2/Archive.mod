@@ -63,13 +63,13 @@ VAR f: File; h: Header; records: Records; i, first, count: CARDINAL;
     n, bytes, got: LONGCARD; rc: INTEGER; e: Entry; ignored: ADDRESS;
 BEGIN
   f := W_OpenFile(path);
-  IF f = NIL THEN rc := printf(" couldn't open %s%c", path, 10); RETURN NIL END;
+  IF f = NIL THEN rc := printf(" couldn't open %s%c", path, VAL(INTEGER,10)); RETURN NIL END;
   n := strlen(path);
   IF (n >= 3) AND (strcasecmp(ADDADR(path, n-3), "wad") = 0) THEN
     got := W_Read(f, 0, ADR(h), SIZE(Header));
     IF got # VAL(LONGCARD, SIZE(Header)) THEN I_Error("Short WAD header in %s", path) END;
     IF (strncmp(ADR(h.magic), "IWAD", 4) # 0) AND (strncmp(ADR(h.magic), "PWAD", 4) # 0) THEN
-      I_Error("Wad file %s doesn't have IWAD or PWAD id%c", path, 10)
+      I_Error("Wad file %s doesn't have IWAD or PWAD id%c", path, VAL(INTEGER,10))
     END;
     IF (h.start < SIZE(Header)) OR (h.start > f^.length) OR (h.count = 0) OR
        (h.count > (f^.length - h.start) DIV SIZE(DiskEntry)) THEN
