@@ -35,9 +35,11 @@ EXTRA = {'c3': ('static.c',)}
 EXAMPLE = {
     'name': 'All You Need Is Doom', 'group': ['Playground Graphics', 'Games'], 'mode': 'run',
     'flags': '-O -fwrapv -DAYNID_PLAYGROUND', 'sameOutput': False, 'order': 90,
-    # The page's build packs the file with gzip -9n. The size and digest are of the unpacked file.
+    # The page's build packs the file with gzip -9n and adds its license. The size and digest are
+    # of the unpacked file.
     'data': [{'path': '/data/' + WAD.name, 'url': f'data/{WAD.name}.gz', 'size': 28795076,
-              'downloadSize': 10225692, 'label': 'Freedoom: Phase 1', 'sha256': WAD_SHA}],
+              'downloadSize': 10225692, 'label': 'Freedoom: Phase 1', 'sha256': WAD_SHA,
+              'license': 'data/FREEDOOM-COPYING.txt'}],
     # The page's check of the examples expects at least this many frames.
     'gfxFrames': 120,
 }
