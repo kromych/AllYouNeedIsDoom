@@ -37,6 +37,15 @@ class LintTests(unittest.TestCase):
             lint.lint_port('zig', 'badc', 'zig')
         run.assert_called_once_with('zig', 'fmt', '--check', '--ast-check', lint.SRC / 'zig')
 
+    def test_c_users_of_the_playground_header_need_its_directory(self):
+        for header in (None, Path('include')):
+            with patch('lint.run') as run, patch('raylib.source', return_value=Path('raylib')):
+                lint.lint_c(header)
+            names = {str(a) for a in run.call_args.args if str(a).endswith('.c')}
+            self.assertIn(str(lint.PLATFORM / 'heap.c'), names)
+            for path in (lint.PLATFORM / 'playground.c', lint.ROOT / 'tests/playground.c'):
+                self.assertEqual(header is not None, str(path) in names)
+
     def test_workflow_lints_every_language_and_the_harness(self):
         ci = (lint.ROOT / '.github/workflows/ci.yml').read_text()
         self.assertIn('python tools/lint.py --lang ${{ matrix.language }}', ci)
