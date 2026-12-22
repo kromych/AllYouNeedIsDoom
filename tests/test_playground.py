@@ -41,7 +41,11 @@ class PlaygroundTest(unittest.TestCase):
             meta = json.loads((example / 'example.json').read_text())
             data, = meta['data']
             self.assertIn(f'"{data["path"]}"', (example / 'zig/playground.c').read_text())
-            self.assertEqual(playground.WAD_SHA, data['sha256'])
+            self.assertEqual({
+                'path': '/data/freedoom1.wad', 'url': 'data/freedoom1.wad.gz', 'size': 28795076,
+                'downloadSize': 10225692, 'label': 'Freedoom: Phase 1',
+                'sha256': '7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d'}, data)
+            self.assertEqual(120, meta['gfxFrames'])
             self.assertEqual(['Source', *playground.LICENSES], [link['label'] for link in meta['links']])
             for link in meta['links']:
                 self.assertTrue(link['url'].startswith(playground.URL + '/'))
