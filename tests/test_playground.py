@@ -14,6 +14,8 @@ class PlaygroundTest(unittest.TestCase):
     def test_example_is_flat_complete_and_licensed(self):
         with tempfile.TemporaryDirectory() as directory:
             example = playground.generate(Path(directory))
+            for name in playground.LICENSES:
+                self.assertEqual((playground.ROOT / name).read_text(), (example / name).read_text())
             meta = json.loads((example / 'example.json').read_text())
             self.assertEqual('run', meta['mode'])
             self.assertIn('-DAYNID_PLAYGROUND', meta['flags'])

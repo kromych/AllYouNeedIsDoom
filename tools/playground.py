@@ -26,6 +26,7 @@ GROUPS = dict(
     actors='p_mobj p_enemy p_inter p_pspr',
     render='r_bsp r_data r_draw r_main r_plane r_segs r_sky r_things',
 )
+LICENSES = ('COPYING', 'COPYING3')
 HOST = ('playground.c', 'interop.c', 'abi.c')
 EXAMPLE = {
     'name': 'All You Need Is Doom', 'group': ['Playground Graphics', 'Games'], 'mode': 'run',
@@ -79,6 +80,8 @@ def generate(out):
     example = out / 'doom'
     example.mkdir(parents=True, exist_ok=True)
     (example / 'example.json').write_text(json.dumps(EXAMPLE, indent=2) + '\n', encoding='utf-8', newline='\n')
+    for name in LICENSES:
+        (example / name).write_text(read(ROOT / name), encoding='utf-8', newline='\n')
     for lang in WRITERS:
         folder = example / lang
         folder.mkdir(exist_ok=True)
