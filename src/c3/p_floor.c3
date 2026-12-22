@@ -109,7 +109,7 @@ fn void tick(Floor* f) @export("T_MoveFloor")
 
 fn Floor* Sector.attach(&self)
 {
-    Floor* f = alloc(Floor.sizeof, LEVEL_SPECIAL, null);
+    Floor* f = alloc(Floor::size, LEVEL_SPECIAL, null);
     add(f);
     self.action = f;
     f.tick = &tick;
@@ -120,7 +120,7 @@ fn Floor* Sector.attach(&self)
 
 fn int shortest(int i, int count)
 {
-    int height = int.max;
+    int height = int::max;
     for (int j = 0; j < count; j++)
     {
         if (!paired(i, j)) continue;

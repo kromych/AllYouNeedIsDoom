@@ -80,20 +80,20 @@ struct Drawseg
 }
 alias Draw = fn void();
 
-int pspritescale @export;
-int pspriteiscale @export;
-short[1280] negonearray @export;
-short[1280] screenheightarray @export;
-Sprite* sprites @export;
-int numsprites @export;
-Visible[LIMIT] vissprites @export;
-Visible* vissprite_p @export;
-Visible vsprsortedhead @export;
-Visible overflowsprite @export;
-short* mfloorclip @export;
-short* mceilingclip @export;
-int spryscale @export;
-int sprtopscreen @export;
+int pspritescale @export("pspritescale");
+int pspriteiscale @export("pspriteiscale");
+short[1280] negonearray @export("negonearray");
+short[1280] screenheightarray @export("screenheightarray");
+Sprite* sprites @export("sprites");
+int numsprites @export("numsprites");
+Visible[LIMIT] vissprites @export("vissprites");
+Visible* vissprite_p @export("vissprite_p");
+Visible vsprsortedhead @export("vsprsortedhead");
+Visible overflowsprite @export("overflowsprite");
+short* mfloorclip @export("mfloorclip");
+short* mceilingclip @export("mceilingclip");
+int spryscale @export("spryscale");
+int sprtopscreen @export("sprtopscreen");
 Frame[29] staged;
 int count, light;
 short[1280] clip_top, clip_bottom;
@@ -183,11 +183,11 @@ fn void definitions(char** names) @export("R_InitSpriteDefs")
     numsprites = 0;
     while (names[numsprites]) ++numsprites;
     if (!numsprites) return;
-    sprites = zone(numsprites*(int)Sprite.sizeof, 1, null);
+    sprites = zone(numsprites*(int)Sprite::size, 1, null);
     for (int i = 0; i < numsprites; ++i)
     {
         count = 0;
-        memset(&staged[0], -1, 29*Frame.sizeof);
+        memset(&staged[0], -1, 29*Frame::size);
         for (int j = firstspritelump; j <= lastspritelump; ++j)
         {
             char* name = &lumpinfo[j].name[0];
@@ -205,7 +205,7 @@ fn void definitions(char** names) @export("R_InitSpriteDefs")
                 if (staged[j].lumps[k] == -1) fail("R_InitSprites: missing frame or rotation");
             }
         }
-        int bytes = count*(int)Frame.sizeof;
+        int bytes = count*(int)Frame::size;
         sprites[i].frames = zone(bytes, 1, null);
         memcpy(sprites[i].frames, &staged[0], (usz)bytes);
     }
@@ -243,7 +243,7 @@ fn void masked(char* p) @export("R_DrawMaskedColumn")
             dc_texturemid = base-p[0]*UNIT;
             colfunc();
         }
-        p += p[1]+4;
+        p += (sz)(p[1]+4);
     }
     dc_texturemid = base;
 }
@@ -304,7 +304,8 @@ fn void place(Visible* v, int first, int last, int id, bool flip, int scale, int
 
 fn void project(Actor* m) @export("R_ProjectSprite")
 {
-    int x = m.x-viewx, y = m.y-viewy;
+    int x = m.x-viewx;
+    int y = m.y-viewy;
     int depth = mul(x, viewcos)+mul(y, viewsin);
     if (depth < 4*UNIT) return;
     int lateral = mul(x, viewsin)-mul(y, viewcos);
@@ -388,7 +389,8 @@ fn void draw(Visible* v) @export("R_DrawSprite")
     while (d != &drawsegs[0])
     {
         --d;
-        int first = max(d.first, v.first), last = min(d.last, v.last);
+        int first = max(d.first, v.first);
+        int last = min(d.last, v.last);
         if (first > last || (!d.mask && !d.columns)) continue;
         if (max(d.scale, d.end) < v.scale ||
             (min(d.scale, d.end) < v.scale && !side(v.x, v.y, d.wall)))
@@ -445,7 +447,8 @@ fn void draw_art(Visible* v, Picture* img)
         int u = frac >> (16-art_shift);
         frac += v.step;
         if (u < 0 || u >= img.w) continue;
-        int a = max(upper, mceilingclip[x]+1), b = min(lower, mfloorclip[x]-1);
+        int a = max(upper, mceilingclip[x]+1);
+        int b = min(lower, mfloorclip[x]-1);
         for (int y = a; y <= b; ++y)
         {
             int row = (v.origin+(y-(centeryfrac >> 16))*dc_iscale) >> (16-art_shift);

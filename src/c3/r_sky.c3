@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module doom::sky;
 
-int skyflatnum @export;
-int skytexture @export;
-int skytexturemid @export;
+int skyflatnum @export("skyflatnum");
+int skytexture @export("skytexture");
+int skytexturemid @export("skytexturemid");
 
 fn void init_sky_map() @export("R_InitSkyMap")
 {

@@ -85,15 +85,15 @@ extern fn Plane* check(Plane* p, int first, int last) @cname("R_CheckPlane");
 extern fn char* column(int texture, int x) @cname("R_GetColumn");
 extern fn void draw_masked(char* src) @cname("R_DrawMaskedColumn");
 
-uint rw_normalangle @export;
-uint rw_angle1 @export;
-int rw_distance @export;
-int rw_x @export;
-int rw_stopx @export;
-char** walllights @export;
-int segtextured @export;
-int markfloor @export;
-int markceiling @export;
+uint rw_normalangle @export("rw_normalangle");
+uint rw_angle1 @export("rw_angle1");
+int rw_distance @export("rw_distance");
+int rw_x @export("rw_x");
+int rw_stopx @export("rw_stopx");
+char** walllights @export("walllights");
+int segtextured @export("segtextured");
+int markfloor @export("markfloor");
+int markceiling @export("markceiling");
 int scale, step, offset;
 uint center;
 Edge top, bottom, high, low;
@@ -180,8 +180,10 @@ fn void render() @export("R_RenderSegLoop")
     for (; rw_x < rw_stopx; ++rw_x)
     {
         int x = rw_x;
-        int first = ceilingclip[x]+1, last = floorclip[x]-1;
-        int y1 = max((top.y+4095) >> 12, first), y2 = min(bottom.y >> 12, last);
+        int first = ceilingclip[x]+1;
+        int last = floorclip[x]-1;
+        int y1 = max((top.y+4095) >> 12, first);
+        int y2 = min(bottom.y >> 12, last);
         if (markceiling) mark(ceilingplane, x, first, min(y1-1, last));
         if (markfloor) mark(floorplane, x, max(y2+1, first), last);
         int col = 0;
@@ -290,7 +292,8 @@ fn void surfaces(Drawseg* d)
     Sector* b = backsector;
     Face* s = sidedef;
     bool unpeg = (linedef.flags & 16) != 0;
-    int roof = f.ceiling-viewz, base = f.floor-viewz;
+    int roof = f.ceiling-viewz;
+    int base = f.floor-viewz;
     middle.texture = upper.texture = lower.texture = 0;
     masked = null;
     markfloor = markceiling = 1;
@@ -307,7 +310,8 @@ fn void surfaces(Drawseg* d)
     else
     {
         silhouette(d, f, b);
-        int hi = b.ceiling-viewz, lo = b.floor-viewz;
+        int hi = b.ceiling-viewz;
+        int lo = b.floor-viewz;
         if (f.sky == skyflatnum && b.sky == skyflatnum) roof = hi;
         if (b.ceiling > f.floor && b.floor < f.ceiling && f.light == b.light)
         {

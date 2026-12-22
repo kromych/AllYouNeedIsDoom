@@ -47,15 +47,15 @@ extern fn void* plane(int height, int pic, int light) @cname("R_FindPlane");
 extern fn void sprites(Sector* sector) @cname("R_AddSprites");
 extern fn void draw(int first, int last) @cname("R_StoreWallRange");
 
-Segment* curline @export;
-Side* sidedef @export;
-void* linedef @export;
-Sector* frontsector @export;
-Sector* backsector @export;
-Drawseg[256] drawsegs @export;
-Drawseg* ds_p @export;
-Span[642] solidsegs @export;
-Span* newend @export;
+Segment* curline @export("curline");
+Side* sidedef @export("sidedef");
+void* linedef @export("linedef");
+Sector* frontsector @export("frontsector");
+Sector* backsector @export("backsector");
+Drawseg[256] drawsegs @export("drawsegs");
+Drawseg* ds_p @export("ds_p");
+Span[642] solidsegs @export("solidsegs");
+Span* newend @export("newend");
 int count;
 
 fn void reset_walls() @export("R_ClearDrawSegs")
@@ -75,7 +75,9 @@ fn void clip(int first, int last, bool solid)
 {
     int i = 0;
     while (solidsegs[i].last < first-1) i++;
-    int j = i, cursor = first, right = last;
+    int j = i;
+    int cursor = first;
+    int right = last;
     while (j < count && solidsegs[j].first <= last+1 && cursor <= last)
     {
         Span p = solidsegs[j++];
@@ -111,7 +113,8 @@ fn void window(int first, int last) @export("R_ClipPassWallSegment") => clip(fir
 
 fn bool project(uint a, uint b, Span* result)
 {
-    uint arc = a-b, width = 2*clipangle;
+    uint arc = a-b;
+    uint width = 2*clipangle;
     a -= viewangle;
     b -= viewangle;
     if (a + clipangle > width)

@@ -223,7 +223,8 @@ fn void remember() @export("DesktopRemember")
             char[16] number;
             format(&number[0],16,"%i\n",prefs[i]);
             char* key = label(i);
-            usz n = strlen(&number[0]), len = strlen(key);
+            usz n = strlen(&number[0]);
+            usz len = strlen(key);
             if (fwrite(key,1,len,file) != len || fwrite(&number,1,n,file) != n)
             {
                 ok = false;
@@ -370,7 +371,8 @@ fn void present() @export("DG_DrawFrame")
         return;
     }
     upload(&texture, &rgba);
-    float w = (float)width(), h = (float)height();
+    float w = (float)width();
+    float h = (float)height();
     float unit = w*3 < h*4 ? w/4 : h/3;
     Rect src = { 0.0, 0.0, (float)frame_width, (float)frame_height };
     Rect dst = { w/2 - 2*unit, h/2 - 1.5f*unit, 4*unit, 3*unit };
@@ -380,7 +382,8 @@ fn void present() @export("DG_DrawFrame")
     if (timed && frames == 120)
     {
         flush();
-        int rw = render_width(), rh = render_height();
+        int rw = render_width();
+        int rh = render_height();
         snapshot("window.rgba", read_pixels(rw, rh), rw*rh*4);
     }
     end();

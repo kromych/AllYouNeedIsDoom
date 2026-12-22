@@ -23,7 +23,7 @@ extern fn void zone_log(void* base, int n) @cname("DoomZoneLog");
 
 fn void at_exit(Callback run, int on_error) @export("I_AtExit")
 {
-    Hook* entry = malloc(Hook.sizeof);
+    Hook* entry = malloc(Hook::size);
     if (!entry) fail("Cannot register exit callback");
     *entry = { run, on_error != 0, hooks };
     hooks = entry;

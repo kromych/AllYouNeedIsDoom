@@ -102,10 +102,10 @@ extern Line* ceilingline;
 extern int[10240] finesine;
 extern int attackrange;
 extern Actor* linetarget;
-int iquehead @export;
-int iquetail @export;
-Point[128] itemrespawnque @export;
-int[128] itemrespawntime @export;
+int iquehead @export("iquehead");
+int iquetail @export("iquetail");
+Point[128] itemrespawnque @export("itemrespawnque");
+int[128] itemrespawntime @export("itemrespawntime");
 Actor dummy;
 
 extern fn Actor* zone(int n, int tag, void* owner) @cname("Z_Malloc");
@@ -188,7 +188,8 @@ fn void horizontal(Actor* m) @export("P_XYMovement")
     int dy = m.my = clamp(m.my);
     while (dx || dy)
     {
-        int x = m.x, y = m.y;
+        int x = m.x;
+        int y = m.y;
         // Only a positive component triggers the split. The two halves
         // round differently for a negative odd component.
         if (dx > LIMIT/2 || dy > LIMIT/2)
@@ -229,7 +230,9 @@ fn void horizontal(Actor* m) @export("P_XYMovement")
         (!p || (!p.command[0] && !p.command[1])))
     {
         if (p && p.body.state >= &states[150] && p.body.state < &states[154])
+        {
             set_state(p.body, 149);
+        }
         m.mx = m.my = 0;
     }
     else
@@ -292,12 +295,12 @@ fn void tick(Actor* m) @export("P_MobjThinker")
     if (m.mx || m.my || (m.flags & SKULL_FLY))
     {
         horizontal(m);
-        if (m.action == (Action)(isz)-1) return;
+        if (m.action == (Action)uptr::max) return;
     }
     if (m.z != m.floor || m.mz)
     {
         vertical(m);
-        if (m.action == (Action)(isz)-1) return;
+        if (m.action == (Action)uptr::max) return;
     }
     if (m.tics != -1)
     {
@@ -311,8 +314,8 @@ fn void tick(Actor* m) @export("P_MobjThinker")
 
 fn Actor* spawn(int x, int y, int z, int kind) @export("P_SpawnMobj")
 {
-    Actor* m = zone(Actor.sizeof, 5, null);
-    memset(m, 0, Actor.sizeof);
+    Actor* m = zone(Actor::size, 5, null);
+    memset(m, 0, Actor::size);
     Info* stats = &mobjinfo[kind];
     m.kind = kind;
     m.stats = stats;
@@ -372,7 +375,8 @@ fn Actor* place(Point* at, int kind)
 fn void nightmare(Actor* old) @export("P_NightmareRespawn")
 {
     Point* at = &old.start;
-    int x = (int)at.x*UNIT, y = (int)at.y*UNIT;
+    int x = (int)at.x*UNIT;
+    int y = (int)at.y*UNIT;
     if (!check(old, x, y)) return;
     sound(spawn(old.x, old.y, (*old.area).floor, 39), 35);
     sound(spawn(x, y, (*subsector(x, y)).floor, 39), 35);
@@ -387,7 +391,8 @@ fn void respawn() @export("P_RespawnSpecials")
     if (deathmatch != 2 || iquehead == iquetail) return;
     if (leveltime - itemrespawntime[iquetail] < 30*35) return;
     Point* at = &itemrespawnque[iquetail];
-    int x = (int)at.x*UNIT, y = (int)at.y*UNIT;
+    int x = (int)at.x*UNIT;
+    int y = (int)at.y*UNIT;
     sound(spawn(x, y, (*subsector(x, y)).floor, 40), 90);
     place(at, lookup(at));
     iquetail = (iquetail+1) & 127;

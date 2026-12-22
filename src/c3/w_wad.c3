@@ -17,8 +17,8 @@ struct Entry
 
 const int STATIC = 1;
 const int CACHE = 8;
-uint numlumps @export;
-Entry* lumpinfo @export;
+uint numlumps @export("numlumps");
+Entry* lumpinfo @export("lumpinfo");
 Entry** buckets;
 
 extern fn File* open(char* path) @cname("W_OpenFile");
@@ -56,7 +56,7 @@ fn uint hash(char* name) @export("W_LumpNameHash")
 
 fn void extend(uint count)
 {
-    Entry* entries = calloc(count, Entry.sizeof);
+    Entry* entries = calloc(count, Entry::size);
     if (!entries) fail("Couldn't realloc lumpinfo");
     for (uint i = 0; i < numlumps; i++)
     {
@@ -92,26 +92,32 @@ fn File* add(char* path) @export("W_AddFile")
     if (n >= 3 && !strcasecmp(path + n - 3, "wad"))
     {
         Header h;
-        if (read(wad, 0, &h, Header.sizeof) != Header.sizeof)
+        if (read(wad, 0, &h, Header::size) != Header::size)
+        {
             error_text("Short WAD header in %s", path);
+        }
         if (strncmp(&h.magic[0], "IWAD", 4) && strncmp(&h.magic[0], "PWAD", 4))
         {
             error_text("Wad file %s doesn't have IWAD or PWAD id", path);
         }
-        if (h.start < Header.sizeof || h.start > wad.length ||
-            !h.count || h.count > (wad.length - h.start) / (uint)Record.sizeof)
+        if (h.start < Header::size || h.start > wad.length ||
+            !h.count || h.count > (wad.length - h.start) / (uint)Record::size)
+        {
             error_text("Invalid WAD directory in %s", path);
+        }
         count = h.count;
-        usz bytes = count * Record.sizeof;
+        usz bytes = count * Record::size;
         records = alloc((int)bytes, STATIC, null);
         if (read(wad, h.start, records, bytes) != bytes)
+        {
             error_text("Short WAD directory in %s", path);
+        }
         include_file(path);
     }
     else
     {
         count = 1;
-        records = alloc(Record.sizeof, STATIC, null);
+        records = alloc(Record::size, STATIC, null);
         records.pos = 0;
         records.length = wad.length;
         base(path, &records.name[0]);
@@ -125,7 +131,9 @@ fn File* add(char* path) @export("W_AddFile")
         // Empty markers have no data and can carry arbitrary offsets.
         if (!r.length && r.pos > wad.length) r.pos = 0;
         if (r.pos > wad.length || r.length > wad.length - r.pos)
+        {
             error_text("Invalid lump bounds in %s", path);
+        }
         Entry* e = &lumpinfo[first + i];
         e.file = wad;
         e.pos = r.pos;
@@ -176,13 +184,19 @@ fn void section(uint id, uint part, char* name, uint stride)
 {
     char* map = &lumpinfo[id].name[0];
     if (!matches(id, part, name))
+    {
         error_pair("Map %.8s is missing %s or has it out of order", map, name);
+    }
     uint n = lumpinfo[id + part].length;
     // Only NODES and REJECT may be empty. LINEDEFS through SECTORS use 16-bit indices.
     if (n % stride || (!n && part != 7 && part != 9))
+    {
         error_pair("Map %.8s has invalid %s data", map, name);
+    }
     if (part >= 2 && part <= 8 && n > 32768 * stride)
+    {
         error_pair("Map %.8s has too many %s for classic Doom", map, name);
+    }
 }
 
 fn int get_map(char* name) @export("W_GetMap")
@@ -254,7 +268,7 @@ fn void generate() @export("W_GenerateHashTable")
 {
     discard_index();
     if (!numlumps) return;
-    buckets = alloc((int)(numlumps * usz.sizeof), STATIC, null);
+    buckets = alloc((int)(numlumps * usz::size), STATIC, null);
     for (uint i = 0; i < numlumps; i++) buckets[i] = null;
     for (uint i = 0; i < numlumps; i++)
     {

@@ -106,7 +106,8 @@ fn void uppercase(char* s) @export("M_ForceUppercase")
 
 fn char* find_case(char* s, char* part) @export("M_StrCaseStr")
 {
-    usz n = strlen(s), m = strlen(part);
+    usz n = strlen(s);
+    usz m = strlen(part);
     if (n < m) return null;
     for (usz i = 0; i <= n-m; ++i)
     {
@@ -124,7 +125,8 @@ fn char* duplicate(char* s) @export("M_StringDuplicate")
 
 fn char* replace(char* s, char* part, char* value) @export("M_StringReplace")
 {
-    usz m = strlen(part), width = strlen(value);
+    usz m = strlen(part);
+    usz width = strlen(value);
     if (!m) return duplicate(s);
     usz needed = strlen(s) + 1;
     for (char* p = s; *p;)
@@ -132,7 +134,7 @@ fn char* replace(char* s, char* part, char* value) @export("M_StringReplace")
         if (!strncmp(p, part, m))
         {
             needed = needed - m + width;
-            p += m;
+            p += (sz)m;
         }
         else { ++p; }
     }
@@ -144,8 +146,8 @@ fn char* replace(char* s, char* part, char* value) @export("M_StringReplace")
         if (!strncmp(s, part, m))
         {
             memcpy(out, value, width);
-            out += width;
-            s += m;
+            out += (sz)width;
+            s += (sz)m;
         }
         else { *out++ = *s++; }
     }
@@ -175,7 +177,8 @@ fn int starts(char* s, char* prefix) @export("M_StringStartsWith")
 
 fn int ends(char* s, char* suffix) @export("M_StringEndsWith")
 {
-    usz n = strlen(s), m = strlen(suffix);
+    usz n = strlen(s);
+    usz m = strlen(suffix);
     return n >= m && !strncmp(s+(n-m), suffix, m) ? 1 : 0;
 }
 
@@ -190,7 +193,7 @@ fn char* join(char** parts, usz count) @export("DoomJoin")
     {
         usz n = strlen(parts[i]);
         memcpy(out, parts[i], n);
-        out += n;
+        out += (sz)n;
     }
     *out = 0;
     return result;

@@ -15,7 +15,7 @@ fn void create(int argc, char** argv) @export("doomgeneric_Create")
     myargc = argc;
     myargv = argv;
     find_response_file();
-    screen = malloc(640 * 400 * uint.sizeof);
+    screen = malloc(640 * 400 * uint::size);
     init_backend();
     doom_main();
 }

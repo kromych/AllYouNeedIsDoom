@@ -40,7 +40,7 @@ alias Hook = fn void();
 
 int sfx_volume @export("sfxVolume") = 8;
 int music_volume @export("musicVolume") = 8;
-int snd_channels @export = 8;
+int snd_channels @export("snd_channels") = 8;
 Channel* channels;
 int master;
 bool paused;
@@ -106,7 +106,7 @@ fn void init(int fx, int music) @export("S_Init")
     preload(&effects[0], effects.len);
     set_effects(fx);
     set_music(music);
-    channels = zone(snd_channels * (int)Channel.sizeof, 1, null);
+    channels = zone(snd_channels * (int)Channel::size, 1, null);
     for (int i = 0; i < snd_channels; ++i) channels[i].sound = null;
     paused = false;
     for (int i = 1; i < effects.len; ++i)
@@ -155,7 +155,8 @@ fn int choose(Actor* origin, int priority)
 // Map eight keeps a minimum volume beyond the usual clipping distance.
 fn int spatial(Actor* ear, Actor* src, int* vol, int* pan) @export("DoomSpatial")
 {
-    int dx = abs(ear.x-src.x), dy = abs(ear.y-src.y);
+    int dx = abs(ear.x-src.x);
+    int dy = abs(ear.y-src.y);
     int distance = dx + dy - ((dx < dy ? dx : dy) >> 1);
     if (gamemap != 8 && distance > LIMIT) return 0;
     uint angle = bearing(ear.x, ear.y, src.x, src.y);
@@ -186,7 +187,8 @@ fn void start_sound(Actor* origin, int id) @export("S_StartSound")
 {
     if (id < 1 || id >= effects.len) report_int("Bad sfx #: %d", id);
     Effect* sound = &effects[id];
-    int vol = sound.level(), pan = CENTER;
+    int vol = sound.level();
+    int pan = CENTER;
     if (vol < 0) return;
     if (origin && origin != players[consoleplayer].body)
     {
@@ -213,7 +215,8 @@ fn void update(Actor* ear) @export("S_UpdateSounds")
     {
         Channel* c = &channels[i];
         if (!c.sound) continue;
-        int vol = c.sound.level(), pan = CENTER;
+        int vol = c.sound.level();
+        int pan = CENTER;
         if (!active(c.handle) || vol < 0)
         {
             c.clear();

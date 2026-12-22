@@ -3,13 +3,13 @@
 module doom::audio;
 
 const int SOUND_BLASTER = 3;
-int snd_samplerate @export = 44100;
-int snd_cachesize @export = 64 * 1024 * 1024;
-int snd_maxslicetime_ms @export = 28;
-int snd_musicdevice @export = SOUND_BLASTER;
-int snd_sfxdevice @export = SOUND_BLASTER;
+int snd_samplerate @export("snd_samplerate") = 44100;
+int snd_cachesize @export("snd_cachesize") = 64 * 1024 * 1024;
+int snd_maxslicetime_ms @export("snd_maxslicetime_ms") = 28;
+int snd_musicdevice @export("snd_musicdevice") = SOUND_BLASTER;
+int snd_sfxdevice @export("snd_sfxdevice") = SOUND_BLASTER;
 char empty;
-char* snd_musiccmd @export = &empty;
+char* snd_musiccmd @export("snd_musiccmd") = &empty;
 int port, irq, dma, midi;
 
 extern fn void bind(char* name, void* value) @cname("M_BindVariable");

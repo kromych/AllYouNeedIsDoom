@@ -53,7 +53,8 @@ fn int variable(Reader* r)
 
 fn bool parse_track(Reader* r)
 {
-    int tick = 0, running = 0;
+    int tick = 0;
+    int running = 0;
     while (r.pos < r.limit)
     {
         int delta = variable(r);
@@ -61,7 +62,8 @@ fn bool parse_track(Reader* r)
         tick += delta;
         int st = take(r, 1);
         if (st < 0) return false;
-        int a = 0, b = 0;
+        int a = 0;
+        int b = 0;
         if (st >= 240)
         {
             if (st != 255 && st != 240 && st != 247) return false;
@@ -110,7 +112,8 @@ fn bool decode_mus(char* data, int size)
 {
     const int[15] CONTROLS = { 0,32,1,7,10,11,91,93,64,67,120,123,126,127,121 };
     if (size < 16) return false;
-    int span = mus_word(data, 4), start = mus_word(data, 6);
+    int span = mus_word(data, 4);
+    int start = mus_word(data, 6);
     if (start < 16 + 2*mus_word(data, 12) || start > size || span > size-start) return false;
     if (mus_word(data, 8) > 15 || mus_word(data, 10) > 15) return false;
     Reader r = { data, start, start+span };
@@ -126,7 +129,9 @@ fn bool decode_mus(char* data, int size)
         if (count == MAX_EVENTS) return false;
         int src = desc & 15;
         int ch = src == 15 ? 9 : src >= 9 ? src+1 : src;
-        int a = take(&r, 1), b = 0, status = 0;
+        int a = take(&r, 1);
+        int b = 0;
+        int status = 0;
         if (a < 0) return false;
         switch (kind)
         {
@@ -213,11 +218,13 @@ fn bool decode(char* data, int size)
         r.limit = size;
     }
     // Merge tracks in file order, accumulating fractional samples across tempos.
-    long elapsed = 0, tempo = 500000;
+    long elapsed = 0;
+    long tempo = 500000;
     int last = 0;
     for (int i = 0; i < count; ++i)
     {
-        int first = -1, tick = 16000001;
+        int first = -1;
+        int tick = 16000001;
         for (int j = 0; j < tracks; ++j)
         {
             int k = parts[j].first;
@@ -284,7 +291,9 @@ fn void tune(Voice* v)
 
 fn void configure(Operator* op, int p)
 {
-    int ad = bank[p+1], sr = bank[p+2], level = bank[p+5] & 63;
+    int ad = bank[p+1];
+    int sr = bank[p+2];
+    int level = bank[p+5] & 63;
     op.flags = bank[p];
     op.multiple = MULT[op.flags & 15];
     op.wave = bank[p+3] & 3;
@@ -379,8 +388,10 @@ fn void reset_channel(Channel* c)
 
 fn void dispatch(Event* e)
 {
-    int cmd = e.status/16, ch = e.status%16;
-    int a = e.a, b = e.b;
+    int cmd = e.status/16;
+    int ch = e.status%16;
+    int a = e.a;
+    int b = e.b;
     Channel* c = &channels[ch];
     if (cmd == 9 && b)
     {
@@ -413,7 +424,9 @@ fn void dispatch(Event* e)
         Voice* v = &voices[i];
         if (!v.state || v.channel != ch) continue;
         if (((cmd == 8 || cmd == 9) && a == v.key) || (cmd == 11 && a == 123))
+        {
             v.state = c.pedal ? 2 : 3;
+        }
         if (v.state == 2 && !c.pedal) v.state = 3;
         if (cmd == 11 && a == 120) v.state = 0;
         if (cmd == 14 || (cmd == 11 && (a == 6 || a == 121))) tune(v);

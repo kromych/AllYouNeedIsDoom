@@ -42,7 +42,7 @@ extern fn void copy(int sx, int sy, char* src, int w, int h, int x, int y) @cnam
 extern fn void draw(int x, int y, Patch* image) @cname("V_DrawPatch");
 extern fn Patch* lump(char* name, int tag) @cname("W_CacheLumpName");
 extern fn void fail(char* message, ...) @cname("I_Error");
-Patch* sttminus @export;
+Patch* sttminus @export("sttminus");
 
 fn void init() @export("STlib_init")
 {

@@ -16,7 +16,7 @@ fn int fixed_div(int a, int b) @export("FixedDiv")
     // The original conservative overflow test also catches zero divisors.
     if ((magnitude(a) >> 14) >= magnitude(b))
     {
-        return (a ^ b) < 0 ? int.min : int.max;
+        return (a ^ b) < 0 ? int::min : int::max;
     }
     return (int)(((long)a << FRACBITS) / b);
 }

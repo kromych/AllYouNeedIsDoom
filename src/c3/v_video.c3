@@ -8,9 +8,9 @@ enum Style { NORMAL, FLIPPED, TINT, XLA, SHADOW }
 struct Patch { short w, h, left, top; int first; }
 alias Clip = fn int(Patch*, int, int);
 
-char* tinttable @export;
-char* xlatab @export;
-int[4] dirtybox @export;
+char* tinttable @export("tinttable");
+char* xlatab @export("xlatab");
+int[4] dirtybox @export("dirtybox");
 char* dest;
 extern char[64000] ui_coverage;
 Clip filter;
@@ -80,7 +80,8 @@ fn void paint(int x, int y, Patch* p, Style mode)
 {
     x -= p.left;
     y -= p.top;
-    int w = p.w, h = p.h;
+    int w = p.w;
+    int h = p.h;
     if (filter && (mode == NORMAL || mode == FLIPPED || mode == XLA) && !filter(p,x,y)) return;
     // Widescreen pages and status bars add columns on both sides of the original.
     int first = 0;
@@ -99,7 +100,8 @@ fn void paint(int x, int y, Patch* p, Style mode)
         char* post = (char*)p + starts[index];
         while (post[0] != 255)
         {
-            int row = y+post[0], n = post[1];
+            int row = y+post[0];
+            int n = post[1];
             int pos = row*WIDTH+x+col;
             for (int j = 0; j < n && row+j < y+h; ++j)
             {
@@ -122,7 +124,7 @@ fn void paint(int x, int y, Patch* p, Style mode)
                 dest[pos] = pixel;
                 pos += WIDTH;
             }
-            post += n+4;
+            post += (sz)(n+4);
         }
     }
 }
@@ -215,9 +217,12 @@ fn void screenshot(char* format) @export("V_ScreenShot")
 
 fn void speed_box(int speed) @export("V_DrawMouseSpeedBox")
 {
-    int bg = color(119,119,119), border = color(85,85,85);
-    int red = color(255,0,0), black = color(0,0,0);
-    int yellow = color(255,255,0), white = color(255,255,255);
+    int bg = color(119,119,119);
+    int border = color(85,85,85);
+    int red = color(255,0,0);
+    int black = color(0,0,0);
+    int yellow = color(255,255,0);
+    int white = color(255,255,255);
     float a = mouse_acceleration;
     int limit = mouse_threshold;
     if (!usemouse || limit <= 0 || a <= 0.0 || (a > 0.99 && a < 1.01)) return;

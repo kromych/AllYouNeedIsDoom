@@ -115,7 +115,8 @@ fn bool mix()
     bool audible = false;
     for (int i = 0; i < 1024; ++i)
     {
-        int left = 0, right = 0;
+        int left = 0;
+        int right = 0;
         for (int j = 0; j < 32; ++j)
         {
             Voice* v = &voices[j];

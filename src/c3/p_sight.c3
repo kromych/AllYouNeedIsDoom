@@ -71,11 +71,11 @@ extern fn int divide(int x, int y) @cname("FixedDiv");
 
 Ray path @export("strace");
 int eye @export("sightzstart");
-int topslope @export;
-int bottomslope @export;
-int t2x @export;
-int t2y @export;
-int[2] sightcounts @export;
+int topslope @export("topslope");
+int bottomslope @export("bottomslope");
+int t2x @export("t2x");
+int t2y @export("t2y");
+int[2] sightcounts @export("sightcounts");
 
 fn int side(int x, int y, Ray* r) @export("P_DivlineSide")
 {

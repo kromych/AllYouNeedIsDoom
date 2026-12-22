@@ -51,11 +51,11 @@ extern fn void fail(char* msg, ...) @cname("I_Error");
 extern fn void at_exit(Task callback, int on_error) @cname("I_AtExit");
 extern fn int puts(char* msg);
 
-int gametic @export;
-int ticdup @export;
-int singletics @export;
-int offsetms @export;
-int lasttime @export;
+int gametic @export("gametic");
+int ticdup @export("ticdup");
+int singletics @export("singletics");
+int offsetms @export("offsetms");
+int lasttime @export("lasttime");
 Hooks* hooks;
 Batch[BACKUP] ring;
 int made, received, single_class, previous, skip;
@@ -263,7 +263,7 @@ extern int autostart;
 extern int demorecording;
 extern int demoplayback;
 extern int advancedemo;
-Command* netcmds @export;
+Command* netcmds @export("netcmds");
 char[80] notice;
 
 extern fn int option(char* key) @cname("M_CheckParm");

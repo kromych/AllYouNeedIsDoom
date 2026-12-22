@@ -72,9 +72,9 @@ extern fn void erase_line(Line* l) @cname("HUlib_eraseTextLine");
 extern fn void erase_history(History* s) @cname("HUlib_eraseSText");
 extern fn void erase_input(Prompt* p) @cname("HUlib_eraseIText");
 
-Glyph*[63] hu_font @export;
-char chat_char @export;
-int chat_on @export;
+Glyph*[63] hu_font @export("hu_font");
+char chat_char @export("chat_char");
+int chat_on @export("chat_on");
 int urgent @export("message_dontfuckwithme");
 Player* local;
 History messages;

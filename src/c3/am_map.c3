@@ -114,8 +114,8 @@ extern fn void format(char* p, usz n, char* fmt, int i) @cname("DoomFormatInt");
 extern fn void patch(int x, int y, void* p) @cname("V_DrawPatch");
 extern fn void dirty(int x, int y, int w, int h) @cname("V_MarkRect");
 
-int automapactive @export;
-Cheat cheat_amap @export = { .sequence = {'i','d','d','t',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, .original_len = 4 };
+int automapactive @export("automapactive");
+Cheat cheat_amap @export("cheat_amap") = { .sequence = {'i','d','d','t',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, .original_len = 4 };
 char* fb;
 Player* local;
 Window view;

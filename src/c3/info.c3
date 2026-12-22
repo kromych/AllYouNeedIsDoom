@@ -9,9 +9,9 @@ struct Info
     int damage, active_sound, flags, raise;
 }
 struct State { int sprite, frame, tics; void* action; int next, x, y; }
-State[967] states @export;
-Info[137] mobjinfo @export;
-char*[139] sprnames @export;
+State[967] states @export("states");
+Info[137] mobjinfo @export("mobjinfo");
+char*[139] sprnames @export("sprnames");
 extern fn void* memcpy(void* dst, void* src, usz n);
 
 extern fn void light0(void* p,void* gun) @cname("A_Light0");
@@ -133,7 +133,7 @@ fn void initialize() @init
         int j = i*5;
         states[i] = {frames[j], frames[j+1], frames[j+2], actions[frames[j+3]], frames[j+4], 0, 0};
     }
-    memcpy(&mobjinfo[0],&actors[0],Info.sizeof*137);
+    memcpy(&mobjinfo[0],&actors[0],Info::size*137);
 }
 
 // Original info.c data. Each row holds sprite, frame, tics, action and successor.

@@ -27,41 +27,41 @@ struct Player
 }
 alias Draw = fn void();
 
-int viewangleoffset @export;
-int validcount @export = 1;
-int framecount @export;
-int sscount @export;
-int linecount @export;
-int loopcount @export;
-int viewx @export;
-int viewy @export;
-int viewz @export;
-uint viewangle @export;
-int viewcos @export;
-int viewsin @export;
-Player* viewplayer @export;
-uint clipangle @export;
-int[4096] viewangletox @export;
-uint[1281] xtoviewangle @export;
-int centerx @export;
-int centery @export;
-int centerxfrac @export;
-int centeryfrac @export;
-int projection @export;
-int detailshift @export;
-int extralight @export;
-char* fixedcolormap @export;
-char*[48][16] scalelight @export;
-char*[48] scalelightfixed @export;
-char*[128][16] zlight @export;
-Draw colfunc @export;
-Draw basecolfunc @export;
-Draw fuzzcolfunc @export;
-Draw transcolfunc @export;
-Draw spanfunc @export;
-int setsizeneeded @export;
-int setblocks @export;
-int setdetail @export;
+int viewangleoffset @export("viewangleoffset");
+int validcount @export("validcount") = 1;
+int framecount @export("framecount");
+int sscount @export("sscount");
+int linecount @export("linecount");
+int loopcount @export("loopcount");
+int viewx @export("viewx");
+int viewy @export("viewy");
+int viewz @export("viewz");
+uint viewangle @export("viewangle");
+int viewcos @export("viewcos");
+int viewsin @export("viewsin");
+Player* viewplayer @export("viewplayer");
+uint clipangle @export("clipangle");
+int[4096] viewangletox @export("viewangletox");
+uint[1281] xtoviewangle @export("xtoviewangle");
+int centerx @export("centerx");
+int centery @export("centery");
+int centerxfrac @export("centerxfrac");
+int centeryfrac @export("centeryfrac");
+int projection @export("projection");
+int detailshift @export("detailshift");
+int extralight @export("extralight");
+char* fixedcolormap @export("fixedcolormap");
+char*[48][16] scalelight @export("scalelight");
+char*[48] scalelightfixed @export("scalelightfixed");
+char*[128][16] zlight @export("zlight");
+Draw colfunc @export("colfunc");
+Draw basecolfunc @export("basecolfunc");
+Draw fuzzcolfunc @export("fuzzcolfunc");
+Draw transcolfunc @export("transcolfunc");
+Draw spanfunc @export("spanfunc");
+int setsizeneeded @export("setsizeneeded");
+int setblocks @export("setblocks");
+int setdetail @export("setdetail");
 
 extern Node* nodes;
 extern int numnodes;
@@ -154,7 +154,8 @@ fn uint angle(int x, int y) @export("R_PointToAngle")
     x -= viewx;
     y -= viewy;
     if (!x && !y) return 0;
-    int dx = abs(x), dy = abs(y);
+    int dx = abs(x);
+    int dy = abs(y);
     if (dx > dy)
     {
         uint a = tantoangle[slope((uint)dy, (uint)dx)];
@@ -175,7 +176,8 @@ fn uint bearing(int x, int y, int tx, int ty) @export("R_PointToAngle2")
 
 fn int distance(int x, int y) @export("R_PointToDist")
 {
-    int dx = abs(x-viewx), dy = abs(y-viewy);
+    int dx = abs(x-viewx);
+    int dy = abs(y-viewy);
     if (dy > dx)
     {
         int temp = dx;

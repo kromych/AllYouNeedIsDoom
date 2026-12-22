@@ -91,8 +91,8 @@ struct Floor
     int dest, speed;
 }
 
-void* save_stream @export;
-int savegame_error @export;
+void* save_stream @export("save_stream");
+int savegame_error @export("savegame_error");
 extern char* savegamedir;
 char* temporary;
 char* filename;
@@ -217,7 +217,8 @@ fn int header(bool load, char* description)
         gameepisode = read_byte();
         gamemap = read_byte();
         for (int i = 0; i < 4; i++) playeringame[i] = read_byte();
-        int high = read_byte(), mid = read_byte();
+        int high = read_byte();
+        int mid = read_byte();
         leveltime = (high << 16) | (mid << 8) | read_byte();
     }
     else
@@ -242,7 +243,7 @@ fn int read_end() @export("P_ReadSaveGameEOF") => read_byte() == 29 ? 1 : 0;
 fn void address(bool load, void* p)
 {
     transfer(load, p, 4);
-    if (load) memset(p, 0, usz.sizeof);
+    if (load) memset(p, 0, usz::size);
 }
 
 fn void image(bool load, State** p, bool weapon)
@@ -390,7 +391,7 @@ fn void load_thinkers() @export("P_UnArchiveThinkers")
         if (!tag) return;
         if (tag != 1) fail("Unknown tclass %i in savegame", tag);
         pad(true);
-        Actor* m = fresh(Actor.sizeof);
+        Actor* m = fresh(Actor::size);
         entity(true, m);
         if (savegame_error) return;
         if (m.kind < 0 || m.kind >= 137) fail("Invalid savegame actor %i", m.kind);
@@ -497,7 +498,7 @@ fn void save_specials() @export("P_ArchiveSpecials")
 fn void load_specials() @export("P_UnArchiveSpecials")
 {
     usz[7] sizes = {
-        Mover.sizeof, Door.sizeof, Floor.sizeof, Effect.sizeof, Flash.sizeof, Flash.sizeof, Glow.sizeof
+        Mover::size, Door::size, Floor::size, Effect::size, Flash::size, Flash::size, Glow::size
     };
     while (!savegame_error)
     {

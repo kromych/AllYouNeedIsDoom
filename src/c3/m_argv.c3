@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 module doom::arguments;
 
-int myargc @export;
-char** myargv @export;
+int myargc @export("myargc");
+char** myargv @export("myargv");
 extern fn int strcasecmp(char* a, char* b);
 extern fn int separator() @cname("DoomPathSeparator");
 extern fn char* strrchr(char* s, int c);
@@ -37,7 +37,8 @@ extern fn void fail(char* fmt, ...) @cname("I_Error");
 
 fn int load_files() @export("W_ParseCommandLine")
 {
-    bool loading = false, modified = false;
+    bool loading = false;
+    bool modified = false;
     for (int i = 1; i < myargc; i++)
     {
         char* arg = myargv[i];
@@ -45,7 +46,9 @@ fn int load_files() @export("W_ParseCommandLine")
         {
             loading = !strcasecmp(arg, "-file");
             if (loading && (i+1 == myargc || myargv[i+1][0] == '-'))
+            {
                 fail("-file requires a filename");
+            }
             continue;
         }
         if (!*arg) fail("-file requires a filename");

@@ -27,7 +27,7 @@ fn Event* pop() @export("D_PopEvent")
 extern fn int get_key(int* pressed, char* key) @cname("DG_GetKey");
 extern fn int physical() @cname("DesktopInputText");
 const char RSHIFT = 0xb6;
-int vanilla_keyboard_mapping @export = 1;
+int vanilla_keyboard_mapping @export("vanilla_keyboard_mapping") = 1;
 int shifts;
 
 fn int shifted(char key)

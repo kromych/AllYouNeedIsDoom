@@ -104,15 +104,15 @@ extern fn void wait(int tics) @cname("I_WaitVBL");
 extern fn int time() @cname("I_GetTime");
 extern fn void quit() @cname("I_Quit");
 
-int mouseSensitivity @export = 5;
-int showMessages @export = 1;
-int detailLevel @export;
-int screenblocks @export = 10;
-int quickSaveSlot @export;
-int inhelpscreens @export;
-int menuactive @export;
-short whichSkull @export;
-short skullAnimCounter @export;
+int mouseSensitivity @export("mouseSensitivity") = 5;
+int showMessages @export("showMessages") = 1;
+int detailLevel @export("detailLevel");
+int screenblocks @export("screenblocks") = 10;
+int quickSaveSlot @export("quickSaveSlot");
+int inhelpscreens @export("inhelpscreens");
+int menuactive @export("menuactive");
+short whichSkull @export("whichSkull");
+short skullAnimCounter @export("skullAnimCounter");
 
 const int MAIN = 0;
 const int EPISODE = 1;

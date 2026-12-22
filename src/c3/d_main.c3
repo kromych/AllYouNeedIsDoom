@@ -27,29 +27,29 @@ struct Lump
 alias Task = fn void();
 alias Grab = fn int();
 
-char* savegamedir @export;
-char* iwadfile @export;
-int devparm @export;
-int nomonsters @export;
-int respawnparm @export;
-int fastparm @export;
-int startskill @export;
-int startepisode @export;
-int startmap @export;
-int autostart @export;
-int startloadgame @export;
-int advancedemo @export;
-int storedemo @export;
-int bfgedition @export;
-int main_loop_started @export;
-char[1024] wadfile @export;
-char[1024] mapdir @export;
-int show_endoom @export = 1;
-int wipegamestate @export = 3;
-int demosequence @export;
-int pagetic @export;
-char* pagename @export;
-char[128] title @export;
+char* savegamedir @export("savegamedir");
+char* iwadfile @export("iwadfile");
+int devparm @export("devparm");
+int nomonsters @export("nomonsters");
+int respawnparm @export("respawnparm");
+int fastparm @export("fastparm");
+int startskill @export("startskill");
+int startepisode @export("startepisode");
+int startmap @export("startmap");
+int autostart @export("autostart");
+int startloadgame @export("startloadgame");
+int advancedemo @export("advancedemo");
+int storedemo @export("storedemo");
+int bfgedition @export("bfgedition");
+int main_loop_started @export("main_loop_started");
+char[1024] wadfile @export("wadfile");
+char[1024] mapdir @export("mapdir");
+int show_endoom @export("show_endoom") = 1;
+int wipegamestate @export("wipegamestate") = 3;
+int demosequence @export("demosequence");
+int pagetic @export("pagetic");
+char* pagename @export("pagename");
+char[128] title @export("title");
 
 extern Player[4] players;
 extern int gamestate;
@@ -392,7 +392,9 @@ fn void next_demo() @export("D_DoAdvanceDemo")
         default: break;
     }
     if (bfgedition && pagename && !strcasecmp(pagename,"TITLEPIC") && find("titlepic") < 0)
+    {
         pagename = "INTERPIC";
+    }
 }
 
 fn bool original() { return gamemission == 0 || gamemission == 4; }
@@ -481,7 +483,9 @@ fn void version()
     else { gameversion = 4; }
     if (gameversion < 6 && gamemode == 3) gamemode = 1;
     if (gameversion < 7 && gamemode == 2 && (gamemission == 2 || gamemission == 3))
+    {
         gamemission = 1;
+    }
 }
 
 fn void print_version() @export("PrintGameVersion")
@@ -550,7 +554,9 @@ fn int number(int p, int offset, int low, int high)
     {
         int digit = (int)s[i] - '0';
         if (digit < 0 || digit > 9 || n*10 + digit > high)
+        {
             error_text("Invalid number for %s", myargv[p]);
+        }
         n = n*10 + digit;
     }
     if (!*s || n < low) error_text("Invalid number for %s", myargv[p]);

@@ -95,7 +95,8 @@ fn bool fade(int n, int ticks)
     bool done = true;
     for (int i = 0; i < n; i++)
     {
-        int a = video[i], b = after[i];
+        int a = video[i];
+        int b = after[i];
         if (a == b) continue;
         done = false;
         if (a < b - ticks) { video[i] = (char)(a + ticks); }

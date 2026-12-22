@@ -17,41 +17,41 @@ const int END = 0xcf;
 
 extern fn void bind(char* name, int* key) @cname("M_BindVariable");
 
-int key_right @export = RIGHT;
-int key_left @export = LEFT;
-int key_up @export = UP;
-int key_down @export = DOWN;
-int key_strafeleft @export = 0xa0;
-int key_straferight @export = 0xa1;
-int key_fire @export = 0xa3;
-int key_use @export = 0xa2;
-int key_strafe @export = 0xb8;
-int key_speed @export = 0xb6;
-int key_pause @export = 0xff;
-int key_message_refresh @export = ENTER;
-int dclick_use @export = 1;
+int key_right @export("key_right") = RIGHT;
+int key_left @export("key_left") = LEFT;
+int key_up @export("key_up") = UP;
+int key_down @export("key_down") = DOWN;
+int key_strafeleft @export("key_strafeleft") = 0xa0;
+int key_straferight @export("key_straferight") = 0xa1;
+int key_fire @export("key_fire") = 0xa3;
+int key_use @export("key_use") = 0xa2;
+int key_strafe @export("key_strafe") = 0xb8;
+int key_speed @export("key_speed") = 0xb6;
+int key_pause @export("key_pause") = 0xff;
+int key_message_refresh @export("key_message_refresh") = ENTER;
+int dclick_use @export("dclick_use") = 1;
 
-int mousebfire @export = 0;
-int mousebstrafe @export = 1;
-int mousebforward @export = 2;
-int mousebjump @export = -1;
-int mousebstrafeleft @export = -1;
-int mousebstraferight @export = -1;
-int mousebbackward @export = -1;
-int mousebuse @export = -1;
-int mousebprevweapon @export = -1;
-int mousebnextweapon @export = -1;
+int mousebfire @export("mousebfire") = 0;
+int mousebstrafe @export("mousebstrafe") = 1;
+int mousebforward @export("mousebforward") = 2;
+int mousebjump @export("mousebjump") = -1;
+int mousebstrafeleft @export("mousebstrafeleft") = -1;
+int mousebstraferight @export("mousebstraferight") = -1;
+int mousebbackward @export("mousebbackward") = -1;
+int mousebuse @export("mousebuse") = -1;
+int mousebprevweapon @export("mousebprevweapon") = -1;
+int mousebnextweapon @export("mousebnextweapon") = -1;
 
-int joybfire @export = 0;
-int joybstrafe @export = 1;
-int joybuse @export = 3;
-int joybspeed @export = 2;
-int joybstrafeleft @export = -1;
-int joybstraferight @export = -1;
-int joybjump @export = -1;
-int joybprevweapon @export = -1;
-int joybnextweapon @export = -1;
-int joybmenu @export = -1;
+int joybfire @export("joybfire") = 0;
+int joybstrafe @export("joybstrafe") = 1;
+int joybuse @export("joybuse") = 3;
+int joybspeed @export("joybspeed") = 2;
+int joybstrafeleft @export("joybstrafeleft") = -1;
+int joybstraferight @export("joybstraferight") = -1;
+int joybjump @export("joybjump") = -1;
+int joybprevweapon @export("joybprevweapon") = -1;
+int joybnextweapon @export("joybnextweapon") = -1;
+int joybmenu @export("joybmenu") = -1;
 
 extern fn int desktop() @cname("DoomDesktop");
 fn void defaults() @export("M_ApplyPlatformDefaults")
@@ -94,15 +94,15 @@ fn void base() @export("M_BindBaseControls")
     bind("key_message_refresh", &key_message_refresh);
 }
 
-int key_flyup @export = PAGE_UP;
-int key_flydown @export = INSERT;
-int key_flycenter @export = HOME;
-int key_lookup @export = PAGE_DOWN;
-int key_lookdown @export = DELETE;
-int key_lookcenter @export = END;
-int key_invleft @export = '[';
-int key_invright @export = ']';
-int key_useartifact @export = ENTER;
+int key_flyup @export("key_flyup") = PAGE_UP;
+int key_flydown @export("key_flydown") = INSERT;
+int key_flycenter @export("key_flycenter") = HOME;
+int key_lookup @export("key_lookup") = PAGE_DOWN;
+int key_lookdown @export("key_lookdown") = DELETE;
+int key_lookcenter @export("key_lookcenter") = END;
+int key_invleft @export("key_invleft") = '[';
+int key_invright @export("key_invright") = ']';
+int key_useartifact @export("key_useartifact") = ENTER;
 
 fn void heretic() @export("M_BindHereticControls")
 {
@@ -117,15 +117,15 @@ fn void heretic() @export("M_BindHereticControls")
     bind("key_useartifact", &key_useartifact);
 }
 
-int key_jump @export = '/';
-int key_arti_all @export = BACKSPACE;
-int key_arti_health @export = 92;
-int key_arti_poisonbag @export = '0';
-int key_arti_blastradius @export = '9';
-int key_arti_teleport @export = '8';
-int key_arti_teleportother @export = '7';
-int key_arti_egg @export = '6';
-int key_arti_invulnerability @export = '5';
+int key_jump @export("key_jump") = '/';
+int key_arti_all @export("key_arti_all") = BACKSPACE;
+int key_arti_health @export("key_arti_health") = 92;
+int key_arti_poisonbag @export("key_arti_poisonbag") = '0';
+int key_arti_blastradius @export("key_arti_blastradius") = '9';
+int key_arti_teleport @export("key_arti_teleport") = '8';
+int key_arti_teleportother @export("key_arti_teleportother") = '7';
+int key_arti_egg @export("key_arti_egg") = '6';
+int key_arti_invulnerability @export("key_arti_invulnerability") = '5';
 
 fn void hexen() @export("M_BindHexenControls")
 {
@@ -142,15 +142,15 @@ fn void hexen() @export("M_BindHexenControls")
     bind("key_arti_invulnerability", &key_arti_invulnerability);
 }
 
-int key_usehealth @export = 'h';
-int key_invquery @export = 'q';
-int key_mission @export = 'w';
-int key_invpop @export = 'z';
-int key_invkey @export = 'k';
-int key_invhome @export = HOME;
-int key_invend @export = END;
-int key_invuse @export = ENTER;
-int key_invdrop @export = BACKSPACE;
+int key_usehealth @export("key_usehealth") = 'h';
+int key_invquery @export("key_invquery") = 'q';
+int key_mission @export("key_mission") = 'w';
+int key_invpop @export("key_invpop") = 'z';
+int key_invkey @export("key_invkey") = 'k';
+int key_invhome @export("key_invhome") = HOME;
+int key_invend @export("key_invend") = END;
+int key_invuse @export("key_invuse") = ENTER;
+int key_invdrop @export("key_invdrop") = BACKSPACE;
 
 fn void strife() @export("M_BindStrifeControls")
 {
@@ -178,16 +178,16 @@ fn void strife() @export("M_BindStrifeControls")
     bind("joyb_jump", &joybjump);
 }
 
-int key_weapon1 @export = '1';
-int key_weapon2 @export = '2';
-int key_weapon3 @export = '3';
-int key_weapon4 @export = '4';
-int key_weapon5 @export = '5';
-int key_weapon6 @export = '6';
-int key_weapon7 @export = '7';
-int key_weapon8 @export = '8';
-int key_prevweapon @export;
-int key_nextweapon @export;
+int key_weapon1 @export("key_weapon1") = '1';
+int key_weapon2 @export("key_weapon2") = '2';
+int key_weapon3 @export("key_weapon3") = '3';
+int key_weapon4 @export("key_weapon4") = '4';
+int key_weapon5 @export("key_weapon5") = '5';
+int key_weapon6 @export("key_weapon6") = '6';
+int key_weapon7 @export("key_weapon7") = '7';
+int key_weapon8 @export("key_weapon8") = '8';
+int key_prevweapon @export("key_prevweapon");
+int key_nextweapon @export("key_nextweapon");
 
 fn void weapons() @export("M_BindWeaponControls")
 {
@@ -207,18 +207,18 @@ fn void weapons() @export("M_BindWeaponControls")
     bind("mouseb_nextweapon", &mousebnextweapon);
 }
 
-int key_map_north @export = UP;
-int key_map_south @export = DOWN;
-int key_map_east @export = RIGHT;
-int key_map_west @export = LEFT;
-int key_map_zoomin @export = '=';
-int key_map_zoomout @export = '-';
-int key_map_toggle @export = 9;
-int key_map_maxzoom @export = '0';
-int key_map_follow @export = 'f';
-int key_map_grid @export = 'g';
-int key_map_mark @export = 'm';
-int key_map_clearmark @export = 'c';
+int key_map_north @export("key_map_north") = UP;
+int key_map_south @export("key_map_south") = DOWN;
+int key_map_east @export("key_map_east") = RIGHT;
+int key_map_west @export("key_map_west") = LEFT;
+int key_map_zoomin @export("key_map_zoomin") = '=';
+int key_map_zoomout @export("key_map_zoomout") = '-';
+int key_map_toggle @export("key_map_toggle") = 9;
+int key_map_maxzoom @export("key_map_maxzoom") = '0';
+int key_map_follow @export("key_map_follow") = 'f';
+int key_map_grid @export("key_map_grid") = 'g';
+int key_map_mark @export("key_map_mark") = 'm';
+int key_map_clearmark @export("key_map_clearmark") = 'c';
 
 fn void automap() @export("M_BindMapControls")
 {
@@ -236,31 +236,31 @@ fn void automap() @export("M_BindMapControls")
     bind("key_map_clearmark", &key_map_clearmark);
 }
 
-int key_menu_activate @export = 27;
-int key_menu_up @export = UP;
-int key_menu_down @export = DOWN;
-int key_menu_left @export = LEFT;
-int key_menu_right @export = RIGHT;
-int key_menu_back @export = BACKSPACE;
-int key_menu_forward @export = ENTER;
-int key_menu_confirm @export = 'y';
-int key_menu_abort @export = 'n';
-int key_menu_help @export = 0xbb;
-int key_menu_save @export = 0xbc;
-int key_menu_load @export = 0xbd;
-int key_menu_volume @export = 0xbe;
-int key_menu_detail @export = 0xbf;
-int key_menu_qsave @export = 0xc0;
-int key_menu_endgame @export = 0xc1;
-int key_menu_messages @export = 0xc2;
-int key_menu_qload @export = 0xc3;
-int key_menu_quit @export = 0xc4;
-int key_menu_gamma @export = 0xd7;
-int key_menu_incscreen @export = '=';
-int key_menu_decscreen @export = '-';
-int key_menu_screenshot @export;
-int key_demo_quit @export = 'q';
-int key_spy @export = 0xd8;
+int key_menu_activate @export("key_menu_activate") = 27;
+int key_menu_up @export("key_menu_up") = UP;
+int key_menu_down @export("key_menu_down") = DOWN;
+int key_menu_left @export("key_menu_left") = LEFT;
+int key_menu_right @export("key_menu_right") = RIGHT;
+int key_menu_back @export("key_menu_back") = BACKSPACE;
+int key_menu_forward @export("key_menu_forward") = ENTER;
+int key_menu_confirm @export("key_menu_confirm") = 'y';
+int key_menu_abort @export("key_menu_abort") = 'n';
+int key_menu_help @export("key_menu_help") = 0xbb;
+int key_menu_save @export("key_menu_save") = 0xbc;
+int key_menu_load @export("key_menu_load") = 0xbd;
+int key_menu_volume @export("key_menu_volume") = 0xbe;
+int key_menu_detail @export("key_menu_detail") = 0xbf;
+int key_menu_qsave @export("key_menu_qsave") = 0xc0;
+int key_menu_endgame @export("key_menu_endgame") = 0xc1;
+int key_menu_messages @export("key_menu_messages") = 0xc2;
+int key_menu_qload @export("key_menu_qload") = 0xc3;
+int key_menu_quit @export("key_menu_quit") = 0xc4;
+int key_menu_gamma @export("key_menu_gamma") = 0xd7;
+int key_menu_incscreen @export("key_menu_incscreen") = '=';
+int key_menu_decscreen @export("key_menu_decscreen") = '-';
+int key_menu_screenshot @export("key_menu_screenshot");
+int key_demo_quit @export("key_demo_quit") = 'q';
+int key_spy @export("key_spy") = 0xd8;
 
 fn void menu() @export("M_BindMenuControls")
 {
@@ -291,8 +291,8 @@ fn void menu() @export("M_BindMenuControls")
     bind("key_spy", &key_spy);
 }
 
-int key_multi_msg @export = 't';
-int[8] key_multi_msgplayer @export;
+int key_multi_msg @export("key_multi_msg") = 't';
+int[8] key_multi_msgplayer @export("key_multi_msgplayer");
 
 fn void chat(uint players) @export("M_BindChatControls")
 {

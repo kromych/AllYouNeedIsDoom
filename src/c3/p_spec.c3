@@ -97,8 +97,8 @@ extern int numflats;
 extern char** myargv;
 int timer @export("levelTimer");
 int remaining @export("levelTimeCount");
-short numlinespecials @export;
-Line*[64] linespeciallist @export;
+short numlinespecials @export("numlinespecials");
+Line*[64] linespeciallist @export("linespeciallist");
 
 extern fn int desktop() @cname("DoomDesktop");
 extern int showMessages;
@@ -215,7 +215,9 @@ fn int dimmest(Sector* s, int max) @export("P_FindMinSurroundingLight") => extre
 
 fn int next_floor(Sector* s, int current) @export("P_FindNextHighestFloor")
 {
-    int best = current, threshold = current, found = 0;
+    int best = current;
+    int threshold = current;
+    int found = 0;
     for (int i = 0; i < s.count; i++)
     {
         Sector* other = neighbor(s.walls[i], s);
@@ -234,7 +236,13 @@ fn bool monster_can_cross(int kind, int code)
     if (kind == 16 || (kind >= 31 && kind <= 35)) return false;
     switch (code)
     {
-        case 4, 10, 39, 88, 97, 125, 126: return true;
+        case 4:
+        case 10:
+        case 39:
+        case 88:
+        case 97:
+        case 125:
+        case 126: return true;
         default: return false;
     }
 }
@@ -246,55 +254,92 @@ fn void cross(int i, int from, Actor* m) @export("P_CrossSpecialLine")
     if (!m.player && !monster_can_cross(m.kind, code)) return;
     switch (code)
     {
-        case 2, 86: door(w, 3);
-        case 3, 75: door(w, 2);
-        case 4, 90: door(w, 0);
-        case 5, 91: floor(w, 3);
-        case 6, 77: ceiling(w, 4);
+        case 2:
+        case 86: door(w, 3);
+        case 3:
+        case 75: door(w, 2);
+        case 4:
+        case 90: door(w, 0);
+        case 5:
+        case 91: floor(w, 3);
+        case 6:
+        case 77: ceiling(w, 4);
         case 8: stairs(w, 0);
-        case 10, 88: lift(w, 1, 0);
-        case 12, 80: light(w, 0);
-        case 13, 81: light(w, 255);
-        case 16, 76: door(w, 1);
+        case 10:
+        case 88: lift(w, 1, 0);
+        case 12:
+        case 80: light(w, 0);
+        case 13:
+        case 81: light(w, 255);
+        case 16:
+        case 76: door(w, 1);
         case 17: pulse(w);
-        case 19, 83: floor(w, 0);
-        case 22, 95: lift(w, 3, 0);
-        case 25, 73: ceiling(w, 3);
-        case 30, 96: floor(w, 5);
-        case 35, 79: light(w, 35);
-        case 36, 98: floor(w, 2);
-        case 37, 84: floor(w, 6);
-        case 38, 82: floor(w, 1);
-        case 39, 97: teleport(w, from, m);
+        case 19:
+        case 83: floor(w, 0);
+        case 22:
+        case 95: lift(w, 3, 0);
+        case 25:
+        case 73: ceiling(w, 3);
+        case 30:
+        case 96: floor(w, 5);
+        case 35:
+        case 79: light(w, 35);
+        case 36:
+        case 98: floor(w, 2);
+        case 37:
+        case 84: floor(w, 6);
+        case 38:
+        case 82: floor(w, 1);
+        case 39:
+        case 97: teleport(w, from, m);
         case 40:
             ceiling(w, 1);
             floor(w, 1);
-        case 44, 72: ceiling(w, 2);
+        case 44:
+        case 72: ceiling(w, 2);
         case 52: leave(); return;
-        case 53, 87: lift(w, 0, 0);
-        case 54, 89: stop_lift(w);
-        case 56, 94: floor(w, 9);
-        case 57, 74: stop_roof(w);
-        case 58, 92: floor(w, 7);
-        case 59, 93: floor(w, 8);
+        case 53:
+        case 87: lift(w, 0, 0);
+        case 54:
+        case 89: stop_lift(w);
+        case 56:
+        case 94: floor(w, 9);
+        case 57:
+        case 74: stop_roof(w);
+        case 58:
+        case 92: floor(w, 7);
+        case 59:
+        case 93: floor(w, 8);
         case 100: stairs(w, 1);
         case 104: dark(w);
-        case 108, 105: door(w, 5);
-        case 109, 106: door(w, 6);
-        case 110, 107: door(w, 7);
-        case 119, 128: floor(w, 4);
-        case 121, 120: lift(w, 4, 0);
+        case 108:
+        case 105: door(w, 5);
+        case 109:
+        case 106: door(w, 6);
+        case 110:
+        case 107: door(w, 7);
+        case 119:
+        case 128: floor(w, 4);
+        case 121:
+        case 120: lift(w, 4, 0);
         case 124: secret(); return;
-        case 125, 126:
+        case 125:
+        case 126:
             if (m.player) return;
             teleport(w, from, m);
-        case 130, 129: floor(w, 10);
+        case 130:
+        case 129: floor(w, 10);
         case 141: ceiling(w, 5);
         default: return;
     }
     switch (code)
     {
-        case 72..98, 105..107, 120, 126, 128, 129: return;
+        case 72..98:
+        case 105..107:
+        case 120:
+        case 126:
+        case 128:
+        case 129: return;
         default: w.special = 0;
     }
 }
@@ -325,9 +370,11 @@ fn void hazard(Player* p) @export("P_PlayerInSpecialSector")
     bool due = !(leveltime & 31);
     switch (s.special)
     {
-        case 5, 7:
+        case 5:
+        case 7:
             if (!suit && due) hurt(m, null, null, s.special == 5 ? 10 : 5);
-        case 4, 16:
+        case 4:
+        case 16:
             if ((!suit || random() < 5) && due) hurt(m, null, null, 20);
         case 9:
             p.secrets++;
@@ -370,7 +417,7 @@ fn void update() @export("P_UpdateSpecials")
             case 2: s.bottom = (short)b.texture;
         }
         sound(&b.origin, 23);
-        memset(b, 0, Button.sizeof);
+        memset(b, 0, Button::size);
     }
 }
 
@@ -395,7 +442,7 @@ fn void donut_defaults()
 
 fn void attach(Sector* s, int direction, int dest, short pic)
 {
-    Floor* f = zone(Floor.sizeof, 6, null);
+    Floor* f = zone(Floor::size, 6, null);
     add(f);
     s.action = f;
     f.tick = &tick;
@@ -476,7 +523,7 @@ fn void spawn() @export("P_SpawnSpecials")
         if (numlinespecials >= 64) fail("Too many scrolling wall linedefs! (Vanilla limit is 64)");
         linespeciallist[numlinespecials++] = &lines[i];
     }
-    memset(&activeceilings, 0, 30*usz.sizeof);
-    memset(&activeplats, 0, 30*usz.sizeof);
-    memset(&buttonlist, 0, 16*Button.sizeof);
+    memset(&activeceilings, 0, 30*usz::size);
+    memset(&activeplats, 0, 30*usz::size);
+    memset(&buttonlist, 0, 16*Button::size);
 }

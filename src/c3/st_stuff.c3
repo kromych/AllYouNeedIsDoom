@@ -108,14 +108,14 @@ extern int automapactive;
 struct Event { int kind, code, key, x, y; }
 extern int gamemission;
 extern char*[12] notices @cname("DoomStatusText");
-char* st_backing_screen @export;
-Cheat cheat_mus @export = { .sequence = "idmus", .original_len = 5, .parameters = 2 };
-Cheat cheat_god @export = { .sequence = "iddqd", .original_len = 5 };
-Cheat cheat_ammo @export = { .sequence = "idkfa", .original_len = 5 };
-Cheat cheat_ammonokey @export = { .sequence = "idfa", .original_len = 4 };
-Cheat cheat_noclip @export = { .sequence = "idspispopd", .original_len = 10 };
-Cheat cheat_commercial_noclip @export = { .sequence = "idclip", .original_len = 6 };
-Cheat[7] cheat_powerup @export = {
+char* st_backing_screen @export("st_backing_screen");
+Cheat cheat_mus @export("cheat_mus") = { .sequence = "idmus", .original_len = 5, .parameters = 2 };
+Cheat cheat_god @export("cheat_god") = { .sequence = "iddqd", .original_len = 5 };
+Cheat cheat_ammo @export("cheat_ammo") = { .sequence = "idkfa", .original_len = 5 };
+Cheat cheat_ammonokey @export("cheat_ammonokey") = { .sequence = "idfa", .original_len = 4 };
+Cheat cheat_noclip @export("cheat_noclip") = { .sequence = "idspispopd", .original_len = 10 };
+Cheat cheat_commercial_noclip @export("cheat_commercial_noclip") = { .sequence = "idclip", .original_len = 6 };
+Cheat[7] cheat_powerup @export("cheat_powerup") = {
     { .sequence = "idbeholdv", .original_len = 9 },
     { .sequence = "idbeholds", .original_len = 9 },
     { .sequence = "idbeholdi", .original_len = 9 },
@@ -124,9 +124,9 @@ Cheat[7] cheat_powerup @export = {
     { .sequence = "idbeholdl", .original_len = 9 },
     { .sequence = "idbehold", .original_len = 8 }
 };
-Cheat cheat_choppers @export = { .sequence = "idchoppers", .original_len = 10 };
-Cheat cheat_clev @export = { .sequence = "idclev", .original_len = 6, .parameters = 2 };
-Cheat cheat_mypos @export = { .sequence = "idmypos", .original_len = 7 };
+Cheat cheat_choppers @export("cheat_choppers") = { .sequence = "idchoppers", .original_len = 10 };
+Cheat cheat_clev @export("cheat_clev") = { .sequence = "idclev", .original_len = 6, .parameters = 2 };
+Cheat cheat_mypos @export("cheat_mypos") = { .sequence = "idmypos", .original_len = 7 };
 
 Player* local;
 bool first;

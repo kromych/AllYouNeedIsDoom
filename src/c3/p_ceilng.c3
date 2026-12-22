@@ -149,7 +149,7 @@ fn int start_ceilings(Line* w, Motion kind) @export("EV_DoCeiling")
     {
         Sector* s = &sectors[i];
         if (s.action) continue;
-        Ceiling* c = alloc(Ceiling.sizeof, LEVEL_SPECIAL, null);
+        Ceiling* c = alloc(Ceiling::size, LEVEL_SPECIAL, null);
         add(&c.node);
         c.node.tick = (Tick)&tick_ceiling;
         s.action = c;
@@ -261,7 +261,7 @@ fn int start_lift(Line* w, Lift kind, int amount) @export("EV_DoPlat")
     {
         Sector* s = &sectors[i];
         if (s.action) continue;
-        Platform* p = alloc(Platform.sizeof, LEVEL_SPECIAL, null);
+        Platform* p = alloc(Platform::size, LEVEL_SPECIAL, null);
         add(&p.node);
         p.node.tick = (Tick)&tick_lift;
         s.action = p;
@@ -349,7 +349,7 @@ struct Actor
 }
 
 extern fn int low_ceiling(Sector* s) @cname("P_FindLowestCeilingSurrounding");
-extern fn isz write(int fd, char* data, usz size);
+extern fn sz write(int fd, char* data, usz size);
 const int OPEN_SOUND = 20;
 const int CLOSE_SOUND = 21;
 const int OOF = 34;
@@ -358,7 +358,7 @@ const int FAST_CLOSE_SOUND = 89;
 
 fn Door* make_door(Sector* s, DoorKind kind, int dir)
 {
-    Door* d = alloc(Door.sizeof, LEVEL_SPECIAL, null);
+    Door* d = alloc(Door::size, LEVEL_SPECIAL, null);
     add(&d.node);
     s.action = d;
     d.node.tick = (Tick)&tick_door;

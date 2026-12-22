@@ -6,13 +6,13 @@ const int WIDTH = 320;
 const int HEIGHT = 200;
 const int PITCH = 640;
 char* video @export("I_VideoBuffer");
-int usegamma @export;
-int fb_scaling @export = 1;
-int screenvisible @export;
-int screensaver_mode @export;
-int usemouse @export;
-float mouse_acceleration @export = 2.0;
-int mouse_threshold @export = 10;
+int usegamma @export("usegamma");
+int fb_scaling @export("fb_scaling") = 1;
+int screenvisible @export("screenvisible");
+int screensaver_mode @export("screensaver_mode");
+int usemouse @export("usemouse");
+float mouse_acceleration @export("mouse_acceleration") = 2.0;
+int mouse_threshold @export("mouse_threshold") = 10;
 
 extern char[1280] gamma @cname("gammatable");
 extern char** myargv;
@@ -136,9 +136,9 @@ fn void check_saver() @export("I_CheckIsScreensaver") {}
 
 // Menus, wipes and the status bar keep their original coordinates. Only
 // switch the indexed render target for the duration of the 3D pass.
-int render_pitch @export = 320;
-int art_shift @export;
-int world_rows @export;
+int render_pitch @export("render_pitch") = 320;
+int art_shift @export("art_shift");
+int world_rows @export("world_rows");
 // Input can arrive between drawing walls and sprites. Latch it once per view.
 int requested;
 int scale = 1;
@@ -149,7 +149,7 @@ int cached_shift;
 extern fn void clear_art() @cname("R_ClearArt");
 char[1024000] world;
 // A menu pixel may match a sample of the world but cover other subpixels.
-char[64000] ui_coverage @export;
+char[64000] ui_coverage @export("ui_coverage");
 char* saved;
 
 extern fn int preference(int index, int fallback) @cname("DesktopPreference");

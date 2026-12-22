@@ -76,21 +76,22 @@ extern int validcount;
 extern int bulletslope;
 extern short[20] playerstarts;
 
-int opentop @export;
-int openbottom @export;
-int lowfloor @export;
-int openrange @export;
-Ray trace @export;
-Hit[189] intercepts @export;
-Hit* intercept_p @export;
-int earlyout @export;
-int ptflags @export;
+int opentop @export("opentop");
+int openbottom @export("openbottom");
+int lowfloor @export("lowfloor");
+int openrange @export("openrange");
+Ray trace @export("trace");
+Hit[189] intercepts @export("intercepts");
+Hit* intercept_p @export("intercept_p");
+int earlyout @export("earlyout");
+int ptflags @export("ptflags");
 
 fn int abs(int n) => n < 0 ? -n : n;
 
 fn int distance(int dx, int dy) @export("P_AproxDistance")
 {
-    int x = abs(dx), y = abs(dy);
+    int x = abs(dx);
+    int y = abs(dy);
     return x + y - ((x < y ? x : y) >> 1);
 }
 
@@ -104,7 +105,8 @@ fn int classify(int x, int y, Ray* d, bool partition)
     if (!d.dx) return (int)(x <= d.x ? d.dy > 0 : d.dy < 0);
     if (!d.dy) return (int)(y <= d.y ? d.dx < 0 : d.dx > 0);
 
-    int a = x - d.x, b = y - d.y;
+    int a = x - d.x;
+    int b = y - d.y;
     if (!partition) return (int)(mul(b, d.dx >> 16) >= mul(d.dy >> 16, a));
     if ((d.dy ^ d.dx ^ a ^ b) < 0) return (int)((d.dy ^ a) < 0);
     return (int)(mul(b >> 8, d.dx >> 8) >= mul(d.dy >> 8, a >> 8));
@@ -310,7 +312,9 @@ fn int add_actor(Actor* a) @export("PIT_AddThingIntercepts")
     int h = (trace.dx ^ trace.dy) > 0 ? r : -r;
     Ray edge = { a.x-r, a.y+h, 2*r, -2*h };
     if (partition_side(edge.x, edge.y, &trace) == partition_side(a.x+r, a.y-h, &trace))
+    {
         return 1;
+    }
     return record(fraction(&trace, &edge), 0, a);
 }
 
@@ -338,8 +342,11 @@ struct Axis { int step, crossing, delta; }
 
 fn Axis crossings(int x, int y, int end, int dy)
 {
-    int first = x >> BLOCK_SHIFT, last = end >> BLOCK_SHIFT;
-    int partial = UNIT, step = 0, delta = 256*UNIT;
+    int first = x >> BLOCK_SHIFT;
+    int last = end >> BLOCK_SHIFT;
+    int partial = UNIT;
+    int step = 0;
+    int delta = 256*UNIT;
     if (first != last)
     {
         partial = (x >> 7) & (UNIT-1);
@@ -362,8 +369,10 @@ fn int traverse(int x, int y, int x2, int y2, int flags, Traverser visit) @expor
     y -= bmaporgy;
     x2 -= bmaporgx;
     y2 -= bmaporgy;
-    int cx = x >> BLOCK_SHIFT, cy = y >> BLOCK_SHIFT;
-    int endx = x2 >> BLOCK_SHIFT, endy = y2 >> BLOCK_SHIFT;
+    int cx = x >> BLOCK_SHIFT;
+    int cy = y >> BLOCK_SHIFT;
+    int endx = x2 >> BLOCK_SHIFT;
+    int endy = y2 >> BLOCK_SHIFT;
     Axis across = crossings(x, y, x2, trace.dy);
     Axis down = crossings(y, x, y2, trace.dx);
     for (int i = 0; i < 64; i++)

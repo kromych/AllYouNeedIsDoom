@@ -88,8 +88,8 @@ fn char* name(int mission) @export("D_GameMissionString")
 }
 
 // Game identity before IWAD detection.
-int gamemode @export = 4; // indetermined
-int gamemission @export = DOOM;
-int gameversion @export = 8; // exe_final2
-char* gamedescription @export;
-int modifiedgame @export;
+int gamemode @export("gamemode") = 4; // indetermined
+int gamemission @export("gamemission") = DOOM;
+int gameversion @export("gameversion") = 8; // exe_final2
+char* gamedescription @export("gamedescription");
+int modifiedgame @export("modifiedgame");

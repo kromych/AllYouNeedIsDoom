@@ -86,8 +86,10 @@ and desktop builds. You can also run `cargo clippy --features desktop` in
 Modula-2 and C3 use their frontends with `-Wall -Wextra -Werror`. The
 `--lang c` check covers the host code, tests and library bindings.
 
-CI does not run Hare's own compiler. All files of the Hare port were last
-checked by hand with harec 0.26.3 for arm64.
+CI does not run the reference compilers of Hare and C3. All files of the
+Hare port were last checked by hand with harec 0.26.3 for arm64, and all
+files of the C3 port with c3c 0.8.7. The engine built by c3c at `-O1` for
+macOS arm64 reproduced all 24,200 reference frames.
 
 ## Desktop
 

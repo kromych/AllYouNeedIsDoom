@@ -22,11 +22,11 @@ extern fn void patch(int x, int y, char* p) @cname("V_DrawPatch");
 extern fn void mark(int x, int y, int w, int h) @cname("V_MarkRect");
 extern fn void* memcpy(void* dst, void* src, usz n);
 
-int viewwidth @export;
-int viewheight @export;
-int scaledviewwidth @export;
-int viewwindowx @export;
-int viewwindowy @export;
+int viewwidth @export("viewwidth");
+int viewheight @export("viewheight");
+int scaledviewwidth @export("scaledviewwidth");
+int viewwindowx @export("viewwindowx");
+int viewwindowy @export("viewwindowy");
 char*[800] rows;
 char* background;
 
@@ -40,15 +40,15 @@ fn void init_buffer(int width, int height) @export("R_InitBuffer")
     }
 }
 
-int dc_x @export;
-int dc_yl @export;
-int dc_yh @export;
-int dc_iscale @export;
-int dc_texturemid @export;
-char* dc_source @export;
-char* dc_colormap @export;
-char* dc_translation @export;
-char* translationtables @export;
+int dc_x @export("dc_x");
+int dc_yl @export("dc_yl");
+int dc_yh @export("dc_yh");
+int dc_iscale @export("dc_iscale");
+int dc_texturemid @export("dc_texturemid");
+char* dc_source @export("dc_source");
+char* dc_colormap @export("dc_colormap");
+char* dc_translation @export("dc_translation");
+char* translationtables @export("translationtables");
 
 fn void draw_column(int scale, bool player)
 {
@@ -89,7 +89,7 @@ const int[50] FUZZ = {
     1,-1,-1,1,1,1,1,-1, 1,-1,1,1,-1,-1,1, 1,-1,-1,-1,-1,1,1,
     1,1,-1,1,1,-1,1
 };
-int fuzzpos @export;
+int fuzzpos @export("fuzzpos");
 
 fn void draw_fuzz(int scale)
 {
@@ -110,15 +110,15 @@ fn void draw_fuzz(int scale)
 fn void fuzz() @export("R_DrawFuzzColumn") => draw_fuzz(1);
 fn void fuzz_low() @export("R_DrawFuzzColumnLow") => draw_fuzz(2);
 
-int ds_y @export;
-int ds_x1 @export;
-int ds_x2 @export;
-int ds_xfrac @export;
-int ds_yfrac @export;
-int ds_xstep @export;
-int ds_ystep @export;
-char* ds_source @export;
-char* ds_colormap @export;
+int ds_y @export("ds_y");
+int ds_x1 @export("ds_x1");
+int ds_x2 @export("ds_x2");
+int ds_xfrac @export("ds_xfrac");
+int ds_yfrac @export("ds_yfrac");
+int ds_xstep @export("ds_xstep");
+int ds_ystep @export("ds_ystep");
+char* ds_source @export("ds_source");
+char* ds_colormap @export("ds_colormap");
 
 // Two 6.10 coordinates in one word, including the carry from y into x.
 fn uint pack(int x, int y) => (((uint)x << 10) & 0xffff0000) | (((uint)y >> 6) & 0xffff);
@@ -173,8 +173,10 @@ fn void fill_background() @export("R_FillBackScreen")
 
     use_buffer(background);
     defer restore_buffer();
-    int left = viewwindowx - 8, right = viewwindowx + scaledviewwidth;
-    int top = viewwindowy - 8, bottom = viewwindowy + viewheight;
+    int left = viewwindowx - 8;
+    int right = viewwindowx + scaledviewwidth;
+    int top = viewwindowy - 8;
+    int bottom = viewwindowy + viewheight;
     char* edge = lump("brdr_t", CACHE);
     for (int x = viewwindowx; x < right; x += 8) patch(x, top, edge);
     edge = lump("brdr_b", CACHE);

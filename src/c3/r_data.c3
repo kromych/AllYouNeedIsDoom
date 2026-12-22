@@ -36,27 +36,27 @@ struct Sector
 }
 struct Side { int[2] origin; short top, bottom, middle; Sector* area; }
 
-int firstflat @export;
-int lastflat @export;
-int numflats @export;
-int firstspritelump @export;
-int lastspritelump @export;
-int numspritelumps @export;
-int numtextures @export;
-int* texturewidthmask @export;
-int* textureheight @export;
-int* texturecompositesize @export;
-short** texturecolumnlump @export;
-ushort** texturecolumnofs @export;
-int* texturetranslation @export;
-int* flattranslation @export;
-int* spritewidth @export;
-int* spriteoffset @export;
-int* spritetopoffset @export;
-char* colormaps @export;
-int flatmemory @export;
-int texturememory @export;
-int spritememory @export;
+int firstflat @export("firstflat");
+int lastflat @export("lastflat");
+int numflats @export("numflats");
+int firstspritelump @export("firstspritelump");
+int lastspritelump @export("lastspritelump");
+int numspritelumps @export("numspritelumps");
+int numtextures @export("numtextures");
+int* texturewidthmask @export("texturewidthmask");
+int* textureheight @export("textureheight");
+int* texturecompositesize @export("texturecompositesize");
+short** texturecolumnlump @export("texturecolumnlump");
+ushort** texturecolumnofs @export("texturecolumnofs");
+int* texturetranslation @export("texturetranslation");
+int* flattranslation @export("flattranslation");
+int* spritewidth @export("spritewidth");
+int* spriteoffset @export("spriteoffset");
+int* spritetopoffset @export("spritetopoffset");
+char* colormaps @export("colormaps");
+int flatmemory @export("flatmemory");
+int texturememory @export("texturememory");
+int spritememory @export("spritememory");
 Texture** textures;
 Texture** buckets;
 char** cache;
@@ -101,11 +101,13 @@ fn void paint(char* src, char* dst, int y, int height) @export("R_DrawColumnInCa
 {
     while (src[0] != 255)
     {
-        int pos = y+src[0], n = src[1];
-        int first = max(0, pos), end = min(height, pos+n);
+        int pos = y+src[0];
+        int n = src[1];
+        int first = max(0, pos);
+        int end = min(height, pos+n);
         // A clipped post still starts at its first source pixel.
         if (end > first) memcpy(dst+first, src+3, (usz)(end-first));
-        src += n+4;
+        src += (sz)(n+4);
     }
 }
 
@@ -167,7 +169,8 @@ fn void compose(int id) @export("R_GenerateComposite")
 fn char* column(int id, int x) @export("R_GetColumn")
 {
     x &= texturewidthmask[id];
-    int lump = texturecolumnlump[id][x], pos = texturecolumnofs[id][x];
+    int lump = texturecolumnlump[id][x];
+    int pos = texturecolumnofs[id][x];
     if (lump > 0) return load(lump, CACHE)+pos;
     if (!cache[id]) compose(id);
     return cache[id]+pos;
@@ -177,7 +180,7 @@ fn uint bucket(char* name) => hash(name) % (uint)numtextures;
 
 fn void index_names()
 {
-    buckets = zeroes(numtextures*(int)usz.sizeof);
+    buckets = zeroes(numtextures*(int)usz::size);
     // Insert in reverse so the first occurrence wins.
     for (int i = numtextures-1; i >= 0; --i)
     {
@@ -215,12 +218,14 @@ fn int* patch_names(int* count)
 
 fn void parse(int id, char* src, int available, int* list, int count)
 {
-    int n = read16(src+20), width = read16(src+12), height = read16(src+14);
+    int n = read16(src+20);
+    int width = read16(src+12);
+    int height = read16(src+14);
     if (n < 1 || n > (available-22)/10 || width < 1 || height < 1)
     {
         fail("R_InitTextures: invalid dimensions or patch count");
     }
-    Texture* t = alloc((int)Texture.sizeof+(n-1)*(int)Patch.sizeof);
+    Texture* t = alloc((int)Texture::size+(n-1)*(int)Patch::size);
     textures[id] = t;
     t.width = (short)width;
     t.height = (short)height;
@@ -260,14 +265,15 @@ fn void init_textures() @export("R_InitTextures")
     int* list = patch_names(&names);
     int id = require_lump("TEXTURE1");
     char* first = load(id, STATIC);
-    int n = read32(first), other = lookup("TEXTURE2");
+    int n = read32(first);
+    int other = lookup("TEXTURE2");
     char* second = other < 0 ? null : load(other, STATIC);
     int m = second ? read32(second) : 0;
     numtextures = n+m;
-    textures = alloc(numtextures*(int)usz.sizeof);
-    texturecolumnlump = alloc(numtextures*(int)usz.sizeof);
-    texturecolumnofs = alloc(numtextures*(int)usz.sizeof);
-    cache = alloc(numtextures*(int)usz.sizeof);
+    textures = alloc(numtextures*(int)usz::size);
+    texturecolumnlump = alloc(numtextures*(int)usz::size);
+    texturecolumnofs = alloc(numtextures*(int)usz::size);
+    cache = alloc(numtextures*(int)usz::size);
     texturecompositesize = alloc(numtextures*4);
     texturewidthmask = alloc(numtextures*4);
     textureheight = alloc(numtextures*4);
@@ -327,9 +333,13 @@ fn void init_flats() @export("R_InitFlats")
         Entry* e = &lumpinfo[i];
         if (i && e.file != lumpinfo[i-1].file) start = -1;
         if (!strncasecmp(&e.name[0], "F_START", 8) || !strncasecmp(&e.name[0], "FF_START", 8))
+        {
             start = i+1;
+        }
         if (start < 0 || (strncasecmp(&e.name[0], "F_END", 8) && strncasecmp(&e.name[0], "FF_END", 8)))
+        {
             continue;
+        }
 
         firstflat = start;
         lastflat = i-1;
@@ -496,7 +506,7 @@ extern int art_shift;
 // One scale per slot. The wall, sprite and floor tables have independent
 // keys, and a collision releases the previous image before replacement.
 Picture[12288] pictures;
-ushort* flat_pixels @export;
+ushort* flat_pixels @export("flat_pixels");
 extern fn void* malloc(usz size);
 extern fn void free(void* p);
 
@@ -513,7 +523,9 @@ fn void clear_art() @export("R_ClearArt")
 fn void resize_art(Picture* img, int w, int h)
 {
     if (w <= 0 || h <= 0 || w > 32768 || h > 32768 || w > 67108864/h)
+    {
         fail("Invalid artwork size");
+    }
     img.pixels = (ushort*)malloc((usz)(2*w*h));
     if (!img.pixels) fail("Out of memory for artwork");
     img.w = w;
@@ -591,7 +603,9 @@ fn void refine(ushort* src, ushort* dst, int w, int h, bool tile)
             // Round corners while preserving single pixels.
             for (int i = 0; i < 4; ++i)
             {
-                int j = (i+1) & 3, k = (i+2) & 3, l = (i+3) & 3;
+                int j = (i+1) & 3;
+                int k = (i+2) & 3;
+                int l = (i+3) & 3;
                 ushort ink = side[i];
                 if (ink == c || ink != side[l] || ink == side[j] || ink == side[k]) continue;
                 bool darker = light(ink) <= light(c);
@@ -602,7 +616,9 @@ fn void refine(ushort* src, ushort* dst, int w, int h, bool tile)
             // Junctions and pointed tips span two corners.
             for (int i = 0; i < 4; ++i)
             {
-                int j = (i+1) & 3, k = (i+2) & 3, l = (i+3) & 3;
+                int j = (i+1) & 3;
+                int k = (i+2) & 3;
+                int l = (i+3) & 3;
                 ushort ink = side[i];
                 if (ink == c || side[k] != c || far[k] != c) continue;
                 bool join = diag[i] == c && diag[j] == c && side[l] == ink && side[j] == ink &&
@@ -619,7 +635,9 @@ fn void refine(ushort* src, ushort* dst, int w, int h, bool tile)
             for (int t = 0; t < 4; ++t)
             {
                 int i = ORDER[t];
-                int j = (i+1) & 3, k = (i+2) & 3, l = (i+3) & 3;
+                int j = (i+1) & 3;
+                int k = (i+2) & 3;
+                int l = (i+3) & 3;
                 ushort ink = side[i];
                 if (ink == c || ink == side[k] || ink == diag[k] || ink == diag[l]) continue;
                 if (diag[i] == ink && side[j] == ink && far[j] == ink && side[l] != ink &&
@@ -650,7 +668,8 @@ fn void scale2x(ushort* src, ushort* dst, int w, int h, bool tile)
     {
         for (int x = 0; x < w; ++x)
         {
-            int i = y*w+x, j = 4*y*w+2*x;
+            int i = y*w+x;
+            int j = 4*y*w+2*x;
             ushort c = src[i];
             ushort u = y ? src[i-w] : tile ? src[i+w*(h-1)] : 65535;
             ushort d = y+1 < h ? src[i+w] : tile ? src[x] : 65535;
@@ -669,7 +688,8 @@ fn void enlarge(Picture* img, bool tile)
 {
     for (; img.shift < art_shift; ++img.shift)
     {
-        int w = img.w, h = img.h;
+        int w = img.w;
+        int h = img.h;
         ushort* src = img.pixels;
         resize_art(img, 2*w, 2*h);
         ushort* dst = img.pixels;
@@ -689,7 +709,7 @@ fn void posts(Picture* img, int x, int origin, char* src)
             int y = origin+src[0]+i;
             if (y >= 0 && y < img.h) img.pixels[y*img.w+x] = src[i+3];
         }
-        src += n+4;
+        src += (sz)(n+4);
     }
 }
 

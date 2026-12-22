@@ -53,9 +53,9 @@ struct Button
     void* origin;
 }
 
-Button[16] buttonlist @export;
-int[100] switchlist @export;
-int numswitches @export;
+Button[16] buttonlist @export("buttonlist");
+int[100] switchlist @export("switchlist");
+int numswitches @export("numswitches");
 extern Side* sides;
 extern int gamemode;
 extern fn int texture(char* name) @cname("R_TextureNumForName");
@@ -146,43 +146,80 @@ fn int use_line(Actor* a, Line* w, int from) @export("P_UseSpecialLine")
     int again;
     switch (code)
     {
-        case 42, 43, 45, 60..70, 99, 114..116, 123, 132, 134, 136, 138, 139: again = 1;
+        case 42:
+        case 43:
+        case 45:
+        case 60..70:
+        case 99:
+        case 114..116:
+        case 123:
+        case 132:
+        case 134:
+        case 136:
+        case 138:
+        case 139: again = 1;
         default: again = 0;
     }
     int ok = 0;
     switch (code)
     {
-        case 1, 26..28, 31..34, 117, 118: manual(w, a);
+        case 1:
+        case 26..28:
+        case 31..34:
+        case 117:
+        case 118: manual(w, a);
         case 7: ok = stairs(w, 0);
         case 127: ok = stairs(w, 1);
         case 9: ok = donut(w);
-        case 11, 51:
+        case 11:
+        case 51:
             change(w, 0);
             if (code == 11) { leave(); }
             else { secret_exit(); }
-        case 14, 67: ok = lift(w, 2, 32);
-        case 15, 66: ok = lift(w, 2, 24);
-        case 20, 68: ok = lift(w, 3, 0);
-        case 21, 62: ok = lift(w, 1, again);
-        case 122, 123: ok = lift(w, 4, 0);
-        case 18, 69: ok = floor(w, 4);
-        case 23, 60: ok = floor(w, 1);
-        case 71, 70: ok = floor(w, 2);
-        case 55, 65: ok = floor(w, 9);
-        case 101, 64: ok = floor(w, 3);
-        case 102, 45: ok = floor(w, 0);
-        case 131, 132: ok = floor(w, 10);
+        case 14:
+        case 67: ok = lift(w, 2, 32);
+        case 15:
+        case 66: ok = lift(w, 2, 24);
+        case 20:
+        case 68: ok = lift(w, 3, 0);
+        case 21:
+        case 62: ok = lift(w, 1, again);
+        case 122:
+        case 123: ok = lift(w, 4, 0);
+        case 18:
+        case 69: ok = floor(w, 4);
+        case 23:
+        case 60: ok = floor(w, 1);
+        case 71:
+        case 70: ok = floor(w, 2);
+        case 55:
+        case 65: ok = floor(w, 9);
+        case 101:
+        case 64: ok = floor(w, 3);
+        case 102:
+        case 45: ok = floor(w, 0);
+        case 131:
+        case 132: ok = floor(w, 10);
         case 140: ok = floor(w, 12);
-        case 41, 43: ok = ceiling(w, 0);
+        case 41:
+        case 43: ok = ceiling(w, 0);
         case 49: ok = ceiling(w, 3);
-        case 29, 63: ok = door(w, 0);
-        case 50, 42: ok = door(w, 2);
-        case 103, 61: ok = door(w, 3);
-        case 111, 114: ok = door(w, 5);
-        case 112, 115: ok = door(w, 6);
-        case 113, 116: ok = door(w, 7);
-        case 99, 133..137: ok = locked(w, 6, a);
-        case 138, 139:
+        case 29:
+        case 63: ok = door(w, 0);
+        case 50:
+        case 42: ok = door(w, 2);
+        case 103:
+        case 61: ok = door(w, 3);
+        case 111:
+        case 114: ok = door(w, 5);
+        case 112:
+        case 115: ok = door(w, 6);
+        case 113:
+        case 116: ok = door(w, 7);
+        case 99:
+        case 133..137: ok = locked(w, 6, a);
+        case 138:
+        case 139:
             light(w, code == 138 ? 255 : 35);
             ok = 1;
         default: break;

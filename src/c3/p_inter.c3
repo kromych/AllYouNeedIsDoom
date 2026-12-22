@@ -74,8 +74,8 @@ extern int netgame;
 extern int deathmatch;
 extern int consoleplayer;
 extern int automapactive;
-int[4] maxammo @export = { 200, 50, 300, 50 };
-int[4] clipammo @export = { 10, 4, 20, 1 };
+int[4] maxammo @export("maxammo") = { 200, 50, 300, 50 };
+int[4] clipammo @export("clipammo") = { 10, 4, 20, 1 };
 
 extern fn void sound(Actor* from, int id) @cname("S_StartSound");
 extern fn int animate(Actor* m, int state) @cname("P_SetMobjState");

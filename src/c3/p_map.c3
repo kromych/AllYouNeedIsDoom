@@ -147,12 +147,12 @@ extern int[10240] finesine;
 extern Ray trace;
 extern Line* lines;
 
-int tmfloorz @export;
-int tmceilingz @export;
-int floatok @export;
-Line* ceilingline @export;
-Line*[20] spechit @export;
-int numspechit @export;
+int tmfloorz @export("tmfloorz");
+int tmceilingz @export("tmceilingz");
+int floatok @export("floatok");
+Line* ceilingline @export("ceilingline");
+Line*[20] spechit @export("spechit");
+int numspechit @export("numspechit");
 
 struct Move
 {
@@ -344,7 +344,8 @@ fn int try_move(Thing* m, int x, int y) @export("P_TryMove")
         if (!(m.flags & TELEPORT) && (tmceilingz - m.z < m.height || tmfloorz - m.z > STEP)) return 0;
         if (!(m.flags & (DROPOFF | FLOATING)) && tmfloorz - move.drop > STEP) return 0;
     }
-    int old_x = m.x, old_y = m.y;
+    int old_x = m.x;
+    int old_y = m.y;
     place(m, x, y);
     if (!(m.flags & (TELEPORT | NOCLIP)))
     {
@@ -450,8 +451,8 @@ fn void slide_move(Thing* m) @export("P_SlideMove")
     if (!try_move(m, m.x, m.y + m.my)) try_move(m, m.x + m.mx, m.y);
 }
 
-Thing* linetarget @export;
-int attackrange @export;
+Thing* linetarget @export("linetarget");
+int attackrange @export("attackrange");
 
 struct Shot
 {
@@ -613,7 +614,8 @@ fn void explode(Thing* spot, Thing* owner, int amount) @export("P_RadiusAttack")
 {
     blast = { spot, owner, amount };
     int reach = amount << 16;
-    int left = block_x(spot.x - reach), right = block_x(spot.x + reach);
+    int left = block_x(spot.x - reach);
+    int right = block_x(spot.x + reach);
     int top = block_y(spot.y + reach);
     for (int y = block_y(spot.y - reach); y <= top; y++)
     {
@@ -717,7 +719,9 @@ fn void fog(int x, int y, int z)
 
 fn int Thing.arrive(&self, Thing* dest)
 {
-    int x = self.x, y = self.y, z = self.z;
+    int x = self.x;
+    int y = self.y;
+    int z = self.z;
     if (!teleport(self, dest.x, dest.y)) return 0;
     if (gameversion != FINAL) self.z = self.floor_z;
     if (self.player) self.player.z = self.z + self.player.height;
@@ -740,7 +744,9 @@ fn int cross_teleporter(Line* w, int from, Thing* m) @export("EV_Teleport")
             if (t.action != &tick_actor) continue;
             Thing* dest = (Thing*)t;
             if (dest.kind == DESTINATION && *dest.subsector == &sectors[i])
+            {
                 return m.arrive(dest);
+            }
         }
     }
     return 0;
@@ -757,7 +763,7 @@ extern Animation[967] states;
 extern int gamemode;
 extern fn void animate(View* p) @cname("P_MovePsprites");
 extern fn void special_floor(View* p) @cname("P_PlayerInSpecialSector");
-int onground @export;
+int onground @export("onground");
 
 const int EYE = 41 * UNIT;
 const uint QUARTER_TURN = 0x40000000;

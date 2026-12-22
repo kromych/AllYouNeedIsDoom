@@ -73,17 +73,17 @@ extern fn usz strlen(char* s);
 extern fn int toupper(int ch);
 extern fn void* memcpy(void* dest, void* src, usz n);
 
-int finalestage @export;
-uint finalecount @export;
-char* finaletext @export;
-char* finaleflat @export;
-int castnum @export;
-int casttics @export;
-State* caststate @export;
-int castdeath @export;
-int castframes @export;
-int castonmelee @export;
-int castattacking @export;
+int finalestage @export("finalestage");
+uint finalecount @export("finalecount");
+char* finaletext @export("finaletext");
+char* finaleflat @export("finaleflat");
+int castnum @export("castnum");
+int casttics @export("casttics");
+State* caststate @export("caststate");
+int castdeath @export("castdeath");
+int castframes @export("castframes");
+int castonmelee @export("castonmelee");
+int castattacking @export("castattacking");
 const int[17] ORDER = { 1, 2, 10, 11, 12, 18, 14, 17, 15, 20, 22, 5, 8, 3, 19, 21, 0 };
 
 fn void start() @export("F_StartFinale")
@@ -267,7 +267,8 @@ fn void story() @export("F_TextWrite")
         for (int x = 0; x < 320; x += 64) memcpy(video + y*320 + x, row, 64);
     }
     mark(0, 0, 320, 200);
-    int x = 10, y = 10;
+    int x = 10;
+    int y = 10;
     int count = ((int)finalecount - 10) / 3;
     for (int i = 0; i < count && finaletext[i]; ++i)
     {
@@ -323,12 +324,13 @@ fn void column(int x, Patch* patch, int col) @export("F_DrawPatchCol")
     char* post = (char*)patch + patch.columns[col];
     while (post[0] != 255)
     {
-        int top = post[0], count = post[1];
+        int top = post[0];
+        int count = post[1];
         for (int i = 0; i < count && top+i < 200; ++i)
         {
             video[x + (top+i)*320] = post[3+i];
         }
-        post += count+4;
+        post += (sz)(count+4);
     }
 }
 
@@ -340,7 +342,8 @@ fn void panorama() @export("F_BunnyScroll")
 {
     Patch* left = load("PFUB2", LEVEL);
     Patch* right = load("PFUB1", LEVEL);
-    int left_start = page_start(left), right_start = page_start(right);
+    int left_start = page_start(left);
+    int right_start = page_start(right);
     mark(0, 0, 320, 200);
     int shift = 320 - ((int)finalecount-230)/2;
     if (shift > 320) shift = 320;

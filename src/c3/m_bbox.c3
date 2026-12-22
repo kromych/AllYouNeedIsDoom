@@ -9,7 +9,7 @@ struct Box
 
 fn void clear(Box* box) @export("M_ClearBox")
 {
-    *box = { int.min, int.max, int.max, int.min };
+    *box = { int::min, int::max, int::max, int::min };
 }
 
 fn void add(Box* box, int x, int y) @export("M_AddToBox")

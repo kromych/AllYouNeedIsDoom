@@ -11,7 +11,7 @@ struct Setting
 }
 Setting[195] settings;
 int used;
-char* configdir @export;
+char* configdir @export("configdir");
 char* main_name;
 char* extra_name;
 char* main_file;

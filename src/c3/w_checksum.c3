@@ -29,7 +29,7 @@ fn uint Catalog.number(&self, void* handle)
         if (self.files[i] == handle) return i;
     }
     uint index = self.count++;
-    self.files = realloc(self.files, self.count * usz.sizeof);
+    self.files = realloc(self.files, self.count * usz::size);
     self.files[index] = handle;
     return index;
 }

@@ -72,9 +72,9 @@ extern int leveltime;
 extern int gamemode;
 extern int[10240] finesine;
 extern Actor* linetarget;
-int swingx @export;
-int swingy @export;
-int bulletslope @export;
+int swingx @export("swingx");
+int swingy @export("swingy");
+int bulletslope @export("bulletslope");
 
 extern fn int animate(Actor* m, int state) @cname("P_SetMobjState");
 extern fn void alert(Actor* target, Actor* from) @cname("P_NoiseAlert");

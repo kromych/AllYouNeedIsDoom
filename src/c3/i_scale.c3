@@ -35,7 +35,8 @@ fn void init_scale(char* src, char* dst, int stride) @export("I_InitScale")
 
 fn char closest(char* palette, int r, int g, int b)
 {
-    int best = 0, distance = 200000;
+    int best = 0;
+    int distance = 200000;
     for (int i = 0; i < 256; ++i)
     {
         int dr = r - palette[3*i];
@@ -149,7 +150,8 @@ fn int stretch(int n, int x, int y, int right, int bottom)
             memset(line, 0, 1600);
             continue;
         }
-        int row = j*5/period, coverage = period-j*5%period;
+        int row = j*5/period;
+        int coverage = period-j*5%period;
         for (int i = 0; i < 320; ++i)
         {
             char c = sample(row*320+i, 320, coverage, 5);
@@ -194,18 +196,18 @@ fn int h3(int x, int y, int r, int b) => squash(3,x,y,r,b);
 fn int h4(int x, int y, int r, int b) => squash(4,x,y,r,b);
 fn int h5(int x, int y, int r, int b) => squash(5,x,y,r,b);
 
-Mode mode_scale_1x @export = { 320, 200, null, &s1, 0 };
-Mode mode_scale_2x @export = { 640, 400, null, &s2, 0 };
-Mode mode_scale_3x @export = { 960, 600, null, &s3, 0 };
-Mode mode_scale_4x @export = { 1280, 800, null, &s4, 0 };
-Mode mode_scale_5x @export = { 1600, 1000, null, &s5, 0 };
-Mode mode_stretch_1x @export = { 320, 240, &stretch_tables, &v1, 1 };
-Mode mode_stretch_2x @export = { 640, 480, &stretch_tables, &v2, 0 };
-Mode mode_stretch_3x @export = { 960, 720, &stretch_tables, &v3, 0 };
-Mode mode_stretch_4x @export = { 1280, 960, &stretch_tables, &v4, 0 };
-Mode mode_stretch_5x @export = { 1600, 1200, &stretch_tables, &v5, 0 };
-Mode mode_squash_1x @export = { 256, 200, &stretch_tables, &h1, 1 };
-Mode mode_squash_2x @export = { 512, 400, &stretch_tables, &h2, 0 };
-Mode mode_squash_3x @export = { 800, 600, &half_table, &h3, 0 };
-Mode mode_squash_4x @export = { 1024, 800, &stretch_tables, &h4, 0 };
-Mode mode_squash_5x @export = { 1280, 1000, &stretch_tables, &h5, 0 };
+Mode mode_scale_1x @export("mode_scale_1x") = { 320, 200, null, &s1, 0 };
+Mode mode_scale_2x @export("mode_scale_2x") = { 640, 400, null, &s2, 0 };
+Mode mode_scale_3x @export("mode_scale_3x") = { 960, 600, null, &s3, 0 };
+Mode mode_scale_4x @export("mode_scale_4x") = { 1280, 800, null, &s4, 0 };
+Mode mode_scale_5x @export("mode_scale_5x") = { 1600, 1000, null, &s5, 0 };
+Mode mode_stretch_1x @export("mode_stretch_1x") = { 320, 240, &stretch_tables, &v1, 1 };
+Mode mode_stretch_2x @export("mode_stretch_2x") = { 640, 480, &stretch_tables, &v2, 0 };
+Mode mode_stretch_3x @export("mode_stretch_3x") = { 960, 720, &stretch_tables, &v3, 0 };
+Mode mode_stretch_4x @export("mode_stretch_4x") = { 1280, 960, &stretch_tables, &v4, 0 };
+Mode mode_stretch_5x @export("mode_stretch_5x") = { 1600, 1200, &stretch_tables, &v5, 0 };
+Mode mode_squash_1x @export("mode_squash_1x") = { 256, 200, &stretch_tables, &h1, 1 };
+Mode mode_squash_2x @export("mode_squash_2x") = { 512, 400, &stretch_tables, &h2, 0 };
+Mode mode_squash_3x @export("mode_squash_3x") = { 800, 600, &half_table, &h3, 0 };
+Mode mode_squash_4x @export("mode_squash_4x") = { 1024, 800, &stretch_tables, &h4, 0 };
+Mode mode_squash_5x @export("mode_squash_5x") = { 1280, 1000, &stretch_tables, &h5, 0 };

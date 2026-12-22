@@ -17,7 +17,7 @@ extern fn int printf(char* fmt, ...);
 
 fn Stream* reader(char* data, usz n) @export("mem_fopen_read")
 {
-    Stream* s = alloc(Stream.sizeof, 1, null);
+    Stream* s = alloc(Stream::size, 1, null);
     *s = { data, n, 0, 0, 0 };
     return s;
 }
@@ -27,7 +27,7 @@ fn usz read(void* buf, usz width, usz count, Stream* s) @export("mem_fread")
     if (s.writing)
     {
         printf("not a read stream\n");
-        return usz.max;
+        return usz::max;
     }
     usz left = s.length - s.pos;
     if (width && count > left / width) count = left / width;
@@ -39,14 +39,14 @@ fn usz read(void* buf, usz width, usz count, Stream* s) @export("mem_fread")
 
 fn Stream* writer() @export("mem_fopen_write")
 {
-    Stream* s = alloc(Stream.sizeof, 1, null);
+    Stream* s = alloc(Stream::size, 1, null);
     *s = { alloc(1024, 1, null), 0, 1024, 0, 1 };
     return s;
 }
 
 fn usz write(void* buf, usz width, usz count, Stream* s) @export("mem_fwrite")
 {
-    if (!s.writing) return usz.max;
+    if (!s.writing) return usz::max;
     usz n = count * width;
     while (n > s.capacity - s.pos)
     {

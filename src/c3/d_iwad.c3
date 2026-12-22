@@ -127,7 +127,7 @@ fn char* find_game(int mask, int* mission) @export("D_FindIWAD")
 
 fn Game** all(int mask) @export("D_FindAllIWADs")
 {
-    Game** list = malloc((catalog.len+1) * (Game*).sizeof);
+    Game** list = malloc((catalog.len+1) * Game*::size);
     int count = 0;
     foreach (&game : catalog)
     {

@@ -55,6 +55,6 @@ fn int first() @export("I_CDMusFirstTrack") => 0;
 fn int last() @export("I_CDMusLastTrack") => 0;
 fn int duration(int track) @export("I_CDMusTrackLength") => 0;
 
-int net_client_connected @export;
-int drone @export;
+int net_client_connected @export("net_client_connected");
+int drone @export("drone");
 fn void midi_init() @export("I_InitTimidityConfig") {}

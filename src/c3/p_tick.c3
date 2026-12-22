@@ -39,7 +39,7 @@ extern fn void update_specials() @cname("P_UpdateSpecials");
 extern fn void respawn_specials() @cname("P_RespawnSpecials");
 extern fn void release(void* ptr) @cname("Z_Free");
 
-int leveltime @export;
+int leveltime @export("leveltime");
 Thinker head @export("thinkercap");
 
 fn void init() @export("P_InitThinkers")
@@ -57,7 +57,7 @@ fn void add(Thinker* node) @export("P_AddThinker")
 
 fn void remove(Thinker* node) @export("P_RemoveThinker")
 {
-    node.action = (Action)(isz)-1;
+    node.action = (Action)uptr::max;
 }
 
 fn void allocate(Thinker* node) @export("P_AllocateThinker") {}
@@ -67,7 +67,7 @@ fn void run() @export("P_RunThinkers")
     Thinker* node = head.next;
     while (node != &head)
     {
-        if ((isz)node.action == -1)
+        if ((sz)node.action == -1)
         {
             Thinker* next = node.next;
             next.prev = node.prev;

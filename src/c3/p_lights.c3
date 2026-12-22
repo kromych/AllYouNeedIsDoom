@@ -59,7 +59,7 @@ fn void flicker(Fire* f) @export("T_FireFlicker")
 
 fn void start_fire(Sector* s) @export("P_SpawnFireFlicker")
 {
-    Fire* f = s.attach(Fire.sizeof, (Tick)&flicker);
+    Fire* f = s.attach(Fire::size, (Tick)&flicker);
     f.max = s.light;
     f.min = darkest(s, f.max) + 16;
     f.count = 4;
@@ -76,7 +76,7 @@ fn void blink(Flash* f) @export("T_LightFlash")
 
 fn void start_flash(Sector* s) @export("P_SpawnLightFlash")
 {
-    Flash* f = s.attach(Flash.sizeof, (Tick)&blink);
+    Flash* f = s.attach(Flash::size, (Tick)&blink);
     f.max = s.light;
     f.min = darkest(s, f.max);
     f.bright = 64;
@@ -95,7 +95,7 @@ fn void pulse(Strobe* f) @export("T_StrobeFlash")
 
 fn void start_strobe(Sector* s, int dark, int sync) @export("P_SpawnStrobeFlash")
 {
-    Strobe* f = s.attach(Strobe.sizeof, (Tick)&pulse);
+    Strobe* f = s.attach(Strobe::size, (Tick)&pulse);
     f.dark = dark;
     f.bright = BRIGHT;
     f.max = s.light;
@@ -120,7 +120,7 @@ fn void breathe(Glow* g) @export("T_Glow")
 
 fn void start_glow(Sector* s) @export("P_SpawnGlowingLight")
 {
-    Glow* g = s.attach(Glow.sizeof, (Tick)&breathe);
+    Glow* g = s.attach(Glow::size, (Tick)&breathe);
     g.max = s.light;
     g.min = darkest(s, g.max);
     g.direction = -1;

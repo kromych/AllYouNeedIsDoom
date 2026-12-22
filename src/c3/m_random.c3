@@ -24,8 +24,8 @@ const char[256] TABLE = {
     120, 163, 236, 249
 };
 
-int rndindex @export;
-int prndindex @export;
+int rndindex @export("rndindex");
+int prndindex @export("prndindex");
 
 fn int next(int* index)
 {

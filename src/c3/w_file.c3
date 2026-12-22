@@ -42,7 +42,7 @@ fn File* open_stdio(char* path)
     // Leave room for alignment and the zone header in signed byte counts.
     sz n = length(file);
     if (n < 0 || n > 0x7fffff80) report("Invalid or unsupported file size for %s", path);
-    Stream* s = alloc(Stream.sizeof, 1, null);
+    Stream* s = alloc(Stream::size, 1, null);
     s.wad = { &stdio, null, (uint)n };
     s.handle = file;
     return &s.wad;

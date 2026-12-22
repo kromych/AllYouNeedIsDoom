@@ -16,17 +16,17 @@ struct Row { int height, distance, dx, dy; }
 alias Draw = fn void();
 
 const int LIMIT = 512;
-Plane[LIMIT] visplanes @export;
-Plane* lastvisplane @export;
-Plane* floorplane @export;
-Plane* ceilingplane @export;
-short[81920] openings @export;
-short* lastopening @export;
-short[1280] floorclip @export;
-short[1280] ceilingclip @export;
-int[HEIGHT] yslope @export;
-int[1280] distscale @export;
-int planeheight @export;
+Plane[LIMIT] visplanes @export("visplanes");
+Plane* lastvisplane @export("lastvisplane");
+Plane* floorplane @export("floorplane");
+Plane* ceilingplane @export("ceilingplane");
+short[81920] openings @export("openings");
+short* lastopening @export("lastopening");
+short[1280] floorclip @export("floorclip");
+short[1280] ceilingclip @export("ceilingclip");
+int[HEIGHT] yslope @export("yslope");
+int[1280] distscale @export("distscale");
+int planeheight @export("planeheight");
 int used, base_x, base_y, light;
 int[HEIGHT] start;
 Row[HEIGHT] cache;

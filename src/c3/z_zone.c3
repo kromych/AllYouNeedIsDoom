@@ -39,7 +39,7 @@ fn void clear(Zone* z) @export("Z_ClearZone")
     z.rover = first;
     first.prev = first.next = &z.head;
     first.tag = FREE;
-    first.bytes = z.bytes - (int)Zone.sizeof;
+    first.bytes = z.bytes - (int)Zone::size;
 }
 
 fn void init() @export("Z_Init")
@@ -121,8 +121,8 @@ fn void Block.split(&self, int bytes)
 
 fn void* allocate(int n, int tag, void** user) @export("Z_Malloc")
 {
-    int mask = usz.sizeof - 1;
-    int bytes = ((n + mask) & ~mask) + (int)Block.sizeof;
+    int mask = usz::size - 1;
+    int bytes = ((n + mask) & ~mask) + (int)Block::size;
     Block* b = find(bytes);
     b.split(bytes);
     if (!user && tag >= PURGE) fail("Z_Malloc: an owner is required for purgable blocks");
@@ -152,7 +152,9 @@ fn void change_tag(void* p, int tag, char* file, int line) @export("Z_ChangeTag2
     Block* b = header(p);
     if (b.id != MAGIC) report_at("%s:%i: Z_ChangeTag: block without a ZONEID!", file, line);
     if (tag >= PURGE && !b.user)
+    {
         report_at("%s:%i: Z_ChangeTag: an owner is required for purgable blocks", file, line);
+    }
     b.tag = tag;
 }
 

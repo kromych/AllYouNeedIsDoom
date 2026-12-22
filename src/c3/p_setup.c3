@@ -79,31 +79,31 @@ struct DiskLine { short a, b, flags, special, tag; short[2] faces; }
 struct DiskSeg { short a, b, angle, line, face, offset; }
 struct DiskNode { short[4] plane; short[4][2] bounds; ushort[2] children; }
 
-int numvertexes @export;
-int numsegs @export;
-int numsectors @export;
-int numsubsectors @export;
-int numnodes @export;
-int numlines @export;
-int numsides @export;
-Vertex* vertexes @export;
-Segment* segs @export;
-Sector* sectors @export;
-Leaf* subsectors @export;
-Node* nodes @export;
-Line* lines @export;
-Side* sides @export;
-int bmapwidth @export;
-int bmapheight @export;
-int bmaporgx @export;
-int bmaporgy @export;
-short* blockmap @export;
-short* blockmaplump @export;
-void** blocklinks @export;
-char* rejectmatrix @export;
-Point[10] deathmatchstarts @export;
-Point[4] playerstarts @export;
-Point* deathmatch_p @export;
+int numvertexes @export("numvertexes");
+int numsegs @export("numsegs");
+int numsectors @export("numsectors");
+int numsubsectors @export("numsubsectors");
+int numnodes @export("numnodes");
+int numlines @export("numlines");
+int numsides @export("numsides");
+Vertex* vertexes @export("vertexes");
+Segment* segs @export("segs");
+Sector* sectors @export("sectors");
+Leaf* subsectors @export("subsectors");
+Node* nodes @export("nodes");
+Line* lines @export("lines");
+Side* sides @export("sides");
+int bmapwidth @export("bmapwidth");
+int bmapheight @export("bmapheight");
+int bmaporgx @export("bmaporgx");
+int bmaporgy @export("bmaporgy");
+short* blockmap @export("blockmap");
+short* blockmaplump @export("blockmaplump");
+void** blocklinks @export("blocklinks");
+char* rejectmatrix @export("rejectmatrix");
+Point[10] deathmatchstarts @export("deathmatchstarts");
+Point[4] playerstarts @export("playerstarts");
+Point* deathmatch_p @export("deathmatch_p");
 int total;
 Sector null_sector;
 bool initialized;
@@ -166,7 +166,7 @@ fn int max(int x, int y) => x > y ? x : y;
 fn void vertices(int id) @export("P_LoadVertexes")
 {
     numvertexes = length(id)/4;
-    vertexes = allocate(numvertexes, Vertex.sizeof);
+    vertexes = allocate(numvertexes, Vertex::size);
     short* src = cache(id, 1);
     for (int i = 0; i < numvertexes; i++)
     {
@@ -189,8 +189,8 @@ fn Sector* glass() @export("GetSectorAtNullAddress")
 
 fn void rooms(int id) @export("P_LoadSectors")
 {
-    numsectors = length(id)/(int)DiskRoom.sizeof;
-    sectors = allocate(numsectors, Sector.sizeof);
+    numsectors = length(id)/(int)DiskRoom::size;
+    sectors = allocate(numsectors, Sector::size);
     DiskRoom* src = cache(id, 1);
     for (int i = 0; i < numsectors; i++)
     {
@@ -209,8 +209,8 @@ fn void rooms(int id) @export("P_LoadSectors")
 
 fn void faces(int id) @export("P_LoadSideDefs")
 {
-    numsides = length(id)/(int)DiskSide.sizeof;
-    sides = allocate(numsides, Side.sizeof);
+    numsides = length(id)/(int)DiskSide::size;
+    sides = allocate(numsides, Side::size);
     DiskSide* src = cache(id, 1);
     for (int i = 0; i < numsides; i++)
     {
@@ -228,8 +228,8 @@ fn void faces(int id) @export("P_LoadSideDefs")
 
 fn void walls(int id) @export("P_LoadLineDefs")
 {
-    numlines = length(id)/(int)DiskLine.sizeof;
-    lines = allocate(numlines, Line.sizeof);
+    numlines = length(id)/(int)DiskLine::size;
+    lines = allocate(numlines, Line::size);
     DiskLine* src = cache(id, 1);
     for (int i = 0; i < numlines; i++)
     {
@@ -258,8 +258,8 @@ fn void walls(int id) @export("P_LoadLineDefs")
 
 fn void segments(int id) @export("P_LoadSegs")
 {
-    numsegs = length(id)/(int)DiskSeg.sizeof;
-    segs = allocate(numsegs, Segment.sizeof);
+    numsegs = length(id)/(int)DiskSeg::size;
+    segs = allocate(numsegs, Segment::size);
     DiskSeg* src = cache(id, 1);
     for (int i = 0; i < numsegs; i++)
     {
@@ -285,7 +285,7 @@ fn void segments(int id) @export("P_LoadSegs")
 fn void leaves(int id) @export("P_LoadSubsectors")
 {
     numsubsectors = length(id)/4;
-    subsectors = allocate(numsubsectors, Leaf.sizeof);
+    subsectors = allocate(numsubsectors, Leaf::size);
     short* src = cache(id, 1);
     for (int i = 0; i < numsubsectors; i++)
     {
@@ -297,8 +297,8 @@ fn void leaves(int id) @export("P_LoadSubsectors")
 
 fn void branches(int id) @export("P_LoadNodes")
 {
-    numnodes = length(id)/(int)DiskNode.sizeof;
-    nodes = allocate(numnodes, Node.sizeof);
+    numnodes = length(id)/(int)DiskNode::size;
+    nodes = allocate(numnodes, Node::size);
     DiskNode* src = cache(id, 1);
     for (int i = 0; i < numnodes; i++)
     {
@@ -326,9 +326,12 @@ fn void grid(int id) @export("P_LoadBlockMap")
     bmaporgy = fixed(blockmaplump[1]);
     bmapwidth = blockmaplump[2];
     bmapheight = blockmaplump[3];
-    int cells = bmapwidth * bmapheight, words = n / 2;
+    int cells = bmapwidth * bmapheight;
+    int words = n / 2;
     if (bmapwidth <= 0 || bmapheight <= 0 || cells >= words - 4)
+    {
         fail("Invalid BLOCKMAP dimensions");
+    }
     // Cell lists can overlap. Exclude trailing padding, then check the pool once.
     while (words > cells + 4 && blockmaplump[words - 1] != -1) words--;
     if (words == cells + 4) fail("Unterminated BLOCKMAP list");
@@ -336,12 +339,12 @@ fn void grid(int id) @export("P_LoadBlockMap")
     {
         if (blockmap[i] < cells + 4 || blockmap[i] >= words) fail("Invalid BLOCKMAP offset");
     }
-    int line_count = length(id - 8) / (int)DiskLine.sizeof; // LINEDEFS
+    int line_count = length(id - 8) / (int)DiskLine::size; // LINEDEFS
     for (int i = cells + 4; i < words; i++)
     {
         if (blockmaplump[i] < -1 || blockmaplump[i] >= line_count) fail("Invalid BLOCKMAP line");
     }
-    blocklinks = allocate(cells, usz.sizeof);
+    blocklinks = allocate(cells, usz::size);
 }
 
 fn void append_wall(Sector* s, Line* w)
@@ -384,7 +387,7 @@ fn void group() @export("P_GroupLines")
             total++;
         }
     }
-    Line** cursor = allocate(total, usz.sizeof);
+    Line** cursor = allocate(total, usz::size);
     for (int i = 0; i < numsectors; i++)
     {
         sectors[i].walls = cursor;
@@ -431,7 +434,7 @@ fn bool sequel(short kind)
 fn void things(int id) @export("P_LoadThings")
 {
     Point* src = cache(id, 1);
-    int count = length(id)/(int)Point.sizeof;
+    int count = length(id)/(int)Point::size;
     for (int i = 0; i < count; i++)
     {
         Point at = src[i];
