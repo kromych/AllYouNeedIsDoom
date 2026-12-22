@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-module doom::game;
+module doom::engine;
 
 extern int myargc;
 extern char** myargv;

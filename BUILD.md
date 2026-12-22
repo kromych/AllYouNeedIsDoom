@@ -213,8 +213,8 @@ comparing frames.
 
 ### 32-bit WebAssembly
 
-The Zig port also runs as `wasm32-wasi`. This check needs badc with its Zig
-frontend, which `python tools/install.py` installs, and Node.js 26 or newer.
+The Zig and C3 ports also run as `wasm32-wasi`. This check needs badc with
+both frontends, which `python tools/install.py` installs, and Node.js 26 or newer.
 CI runs it on Linux x64.
 
 ```sh
@@ -228,7 +228,7 @@ Some texture columns read past their zone block into the next block's
 header, which has a different size with 32-bit pointers. The game state is the
 same in all 24,200 frames. The pixels differ from the 64-bit reference in the
 frames listed in [the wasm32 reference](tests/golden/freedoom1-wasm32.txt).
-The C control and the port must both reproduce them.
+The C control and the ports must all reproduce them.
 
 ## Playground
 
@@ -237,12 +237,15 @@ python tools/playground.py --out DIRECTORY
 ```
 
 This writes `DIRECTORY/doom` in the layout of the examples of badc's
-playground. It groups the port's units by subsystem and adds the
-[C backend](src/platform/playground.c) with its headers. `main.zig`
-imports the other groups. The example links to its sources and licenses at the
-current commit, so write it from a commit that is public. The script needs only
-Python. Edit the units, not its output. The wasm32 check replays the grouped
-sources and, given `playground.h`, plays them with [scripted input](tests/playground.c).
+playground, with one folder for each language. It groups the port's units by
+subsystem and adds the [C backend](src/platform/playground.c) with its
+headers. The page compiles the files of one language as one program.
+`main.zig` imports the other Zig groups, and a C3 group holds one module
+section for each unit. The example links to its sources and licenses at the
+current commit, so write it from a commit that is public. The script needs
+only Python. Edit the units, not its output. The wasm32 check replays the
+grouped sources and, given `playground.h`, plays them with [scripted
+input](tests/playground.c).
 
 The program opens `/data/freedoom1.wad`. The page has to supply it as a
 read-only file before the program starts. There is no sound.

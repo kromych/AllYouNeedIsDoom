@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 from assets import ROOT, SRC, WAD, FRAMES, reference, ensure
-from playground import EXAMPLE, HOST, generate
+from playground import EXAMPLE, EXTRA, HOST, generate, port_files
 from units import EXTENSIONS, MODULES, IMPORTS, SHARED
 from wadcheck import wad
 
@@ -30,7 +30,7 @@ TARGETS = {
 }
 WASM = 'wasm32-wasi'
 # Ports whose records follow the pointer size of the target.
-WASM_PORTS = ('zig',)
+WASM_PORTS = ('zig', 'c3')
 SUPPORT = ('headless', 'heap', 'abi', 'static')
 
 
@@ -365,27 +365,30 @@ class Suite:
     def check_playground(self, lang, base, golden):
         """Replay the grouped sources, then play them through the page's interface."""
         folder = generate(self.out / 'playground') / lang
-        out = self.out / 'playground' / 'obj'
-        out.mkdir(exist_ok=True)
+        out = self.out / 'playground' / 'obj' / lang
+        out.mkdir(exist_ok=True, parents=True)
         header = self.args.playground_include
         flags = ['-q', '--target=' + self.target, *EXAMPLE['flags'].split()]
         if header:
             flags += ['-I', header]
-        objects = {}
-        # The page compiles main.zig, which imports the other groups.
-        for source in [folder / 'main.zig', *(folder / name for name in HOST if header)]:
-            objects[source.stem] = out / (source.stem + '.o')
-            run(self.cc, *flags, '-c', source, '-o', objects[source.stem])
+        objects = {'port': out / 'port.o'}
+        # The page compiles all sources of one language as one program.
+        run(self.cc, *flags, '-c', *port_files(folder, lang), '-o', objects['port'])
+        extra = {name: self.c_object(folder / name, out / (name + '.o')) for name in EXTRA.get(lang, ())}
+        for name in HOST if header else ():
+            objects[name] = out / (name + '.o')
+            run(self.cc, *flags, '-c', folder / name, '-o', objects[name])
         interop = self.c_object(PLATFORM / 'interop.c', out / 'headless-interop.o', '-DAYNID_HEADLESS')
         image = out / ('doom' + self.suffix)
-        self.link(image, {'main': objects['main'], 'interop': interop, **{k: base[k] for k in ('headless', 'heap', 'abi')}})
+        self.link(image, {'port': objects['port'], 'interop': interop, **extra,
+                          **{k: base[k] for k in ('headless', 'heap', 'abi')}})
         if not self.args.build_only and not self.args.units_only:
             self.replay(image, out, golden, f'{lang} playground')
         if not header:
             print('Skipped the playground input check without --playground-include')
             return
         page = out / ('page' + self.suffix)
-        self.link(page, {**objects, 'page': self.c_object(ROOT / 'tests/playground.c', out / 'page.o', '-I', header)})
+        self.link(page, {**objects, **extra, 'page': self.c_object(ROOT / 'tests/playground.c', out / 'page.o', '-I', header)})
         if not self.args.build_only:
             run(*self.host, page, cwd=out, env=dict(os.environ, GAME_DATA=str(WAD.parent)), timeout=120)
 
