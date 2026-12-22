@@ -210,6 +210,21 @@ The shared test backend uses a 64-bit address space and little-endian
 pixel layout. If the fixed test heap is unavailable, the run stops before
 comparing frames.
 
+### 32-bit WebAssembly
+
+The Zig port also runs as `wasm32-wasi`. This check needs a badc with the
+WebAssembly target and Node.js 26 or newer.
+
+```sh
+python tools/check.py --target wasm32-wasi
+```
+
+Some texture columns read past their zone block into the next block's
+header, which has a different size with 32-bit pointers. The game state is the
+same in all 24,200 frames. The pixels differ from the 64-bit reference in the
+frames listed in [the wasm32 reference](tests/golden/freedoom1-wasm32.txt).
+The C control and the port must both reproduce them.
+
 ## Player profiles
 
 All languages use the same profile. The default is `$HOME/.aynid` on

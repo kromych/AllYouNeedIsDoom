@@ -27,6 +27,9 @@ TARGETS = {
     'windows-arm64': 'aarch64-pc-windows-msvc',
     'windows-x64': 'x86_64-pc-windows-msvc',
 }
+WASM = 'wasm32-wasi'
+# Ports whose records follow the pointer size of the target.
+WASM_PORTS = ('zig',)
 SUPPORT = ('headless', 'heap', 'abi', 'static')
 
 
@@ -56,7 +59,7 @@ def verify_flats(image, scratch):
     (Path(scratch) / 'more.wad').write_bytes(wad([
         (b'IGNORED', b''), (b'F_END', b''), (b'F_START', b''),
         (b'NUKAGE2', bytes([77]) * 4096), (b'F_END', b''), (b'EXTRA123', b'!')]))
-    run(image, '--flats', WAD, cwd=scratch, stdout=subprocess.DEVNULL, timeout=20)
+    run(*image, '--flats', WAD, cwd=scratch, stdout=subprocess.DEVNULL, timeout=20)
 
 
 def verify_system(image, scratch, port):
@@ -67,7 +70,7 @@ def verify_system(image, scratch, port):
              (['dos71'], bytes.fromhex("9e 0f c9 00 65 04 70 00 16 00")),
              (['DoSbOx'], bytes.fromhex("00 00 00 f1 00 00 00 00 07 00")),
              (['1', '0xff', '010', '258', '11'], bytes([1, 0, 255, 0, 8, 0, 2, 0, 11, 0]))]
-    cmd = [image, '--system', '-nogui', '-mb', '2']
+    cmd = [*image, '--system', '-nogui', '-mb', '2']
     if port:
         cmd.append('--port')
         verify_flats(image, scratch)
@@ -199,7 +202,9 @@ class Suite:
         self.opt = opt
         self.target = args.target
         self.windows = self.target.startswith('windows')
-        self.suffix = '.exe' if self.windows else ''
+        self.suffix = {'windows': '.exe', 'wasm32': '.wasm'}.get(self.target.split('-')[0], '')
+        # Node supplies the operating system interface for the Wasm images.
+        self.host = [executable('node'), '--no-warnings', ROOT / 'tools/wasi.mjs'] if self.target == WASM else []
         self.out = args.out / self.target / opt
         self.out.mkdir(parents=True, exist_ok=True)
         self.flags = ['--target=' + self.target, '-q', '--verify-ssa', '-' + opt]
@@ -328,8 +333,9 @@ class Suite:
         with tempfile.TemporaryDirectory(dir=out) as scratch, (out / 'units.log').open('wb') as log:
             shutil.copyfile(ROOT / 'tests/sample.lmp', Path(scratch) / 'sample.lmp')
             extra = [] if lang == 'c' else ['--port']
-            run(tests.absolute(), WAD, *extra, cwd=scratch, stdout=log, timeout=120)
-            verify_system(tests.absolute(), scratch, lang != 'c')
+            command = [*self.host, tests.absolute()]
+            run(*command, WAD, *extra, cwd=scratch, stdout=log, timeout=120)
+            verify_system(command, scratch, lang != 'c')
         data = (out / 'units.log').read_bytes().splitlines()
         # Before the first record there is an allocator banner with a runtime pointer.
         records = data[next(i for i, row in enumerate(data) if row.startswith(b'fixed ')):]
@@ -341,16 +347,19 @@ class Suite:
             compare('unit output', baseline, records)
         print(f'{lang} passed {len(records)} unit records', flush=True)
         if not self.args.units_only:
-            with tempfile.TemporaryDirectory(dir=out) as directory:
-                env = dict(os.environ, HOME=directory, USERPROFILE=directory)
-                with (out / 'stdout.txt').open('wb') as log:
-                    run(image, '-iwad', WAD, '-hl-frames', len(golden), cwd=directory,
-                        env=env, stdout=log, stderr=subprocess.STDOUT, timeout=3600)
-                path = out / 'hashes.txt'
-                shutil.copyfile(Path(directory) / 'hashes.txt', path)
-                compare('frame', golden, path.read_bytes().splitlines())
-                print(f'{lang} matched all {len(golden)} frames', flush=True)
+            self.replay(image, out, golden, lang)
         return records
+
+    def replay(self, image, out, golden, name):
+        with tempfile.TemporaryDirectory(dir=out) as directory:
+            env = dict(os.environ, HOME=directory, USERPROFILE=directory)
+            with (out / 'stdout.txt').open('wb') as log:
+                run(*self.host, image, '-iwad', WAD, '-hl-frames', len(golden), cwd=directory,
+                    env=env, stdout=log, stderr=subprocess.STDOUT, timeout=3600)
+            path = out / 'hashes.txt'
+            shutil.copyfile(Path(directory) / 'hashes.txt', path)
+            compare('frame', golden, path.read_bytes().splitlines())
+            print(f'{name} matched all {len(golden)} frames', flush=True)
 
     def check(self, golden):
         print(f'{self.target} -{self.opt}  {len(REPLACED)}/{len(UNITS)} game units translated', flush=True)
@@ -371,7 +380,7 @@ class Suite:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--target', choices=TARGETS, default=native())
+    parser.add_argument('--target', choices=[*TARGETS, WASM], default=native())
     parser.add_argument('--opt', choices=['O0', 'O'], help='run one optimization level')
     parser.add_argument('--out', type=Path, default=ROOT / 'build')
     parser.add_argument('--badc', default=os.environ.get('BADC', 'badc'))
@@ -384,10 +393,12 @@ def main():
     mode.add_argument('--units-only', action='store_true')
     parser.add_argument('--c-only', action='store_true')
     args = parser.parse_args()
-    args.languages = [] if args.c_only else (args.languages or list(EXTENSIONS))
+    args.languages = [] if args.c_only else (args.languages or list(WASM_PORTS if args.target == WASM else EXTENSIONS))
     if not 1 <= args.frames <= FRAMES:
         parser.error(f'choose 1 through {FRAMES} frames')
-    if args.target != native() and not args.build_only:
+    if args.target == WASM and (args.zig or not set(args.languages) <= set(WASM_PORTS)):
+        parser.error('the wasm32 check needs badc and supports ' + ', '.join(WASM_PORTS))
+    if args.target not in (native(), WASM) and not args.build_only:
         parser.error('execution requires a native target')
     if args.target != native() and args.cc:
         parser.error('the alternate C compiler requires a native host')
@@ -401,7 +412,7 @@ def main():
     elif args.frames < FRAMES:
         args.out /= 'prefix'
     validate()
-    golden = reference()[:args.frames]
+    golden = reference(wasm32=args.target == WASM)[:args.frames]
     if not args.build_only:
         ensure()
     previous = None

@@ -154,6 +154,12 @@ class HarnessTests(unittest.TestCase):
         for level in ('O0','O'):
             self.assertIn(f'--opt {level} --target', ci)
 
+    def test_wasm32_reference_changes_pixels_only(self):
+        native, wasm = assets.reference(), assets.reference(wasm32=True)
+        changed = [i for i, (a, b) in enumerate(zip(native, wasm)) if a != b]
+        self.assertEqual(len(assets.GOLDEN_WASM32.read_text().splitlines()), len(changed))
+        self.assertTrue(all(native[i].split()[2:] == wasm[i].split()[2:] for i in changed))
+
 
 if __name__ == '__main__':
     unittest.main()

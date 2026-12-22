@@ -16,13 +16,19 @@
 #include <mach/mach_vm.h>
 #include <mach/vm_statistics.h>
 #include <malloc/malloc.h>
-#else
+#elif !defined(__wasm__)
 #include <sys/mman.h>
 #include <malloc.h>
 #endif
 
+#if defined(__wasm__)
+/* Linear memory starts at zero. The arena follows the static data and stack. */
+#define BASE ((uintptr_t)1 << 26)
+#define CAPACITY ((size_t)1 << 26)
+#else
 #define BASE ((uintptr_t)0x100000000000ull)
 #define CAPACITY ((size_t)1 << 30)
+#endif
 #define HEADER 16
 /* The reference renderer can read bytes from a neighbouring block's
  * zone links. Give the default 6 MiB zone its own slot at the address
@@ -46,6 +52,11 @@ static unsigned char *reserve(void)
     if (mach_vm_allocate(mach_task_self(), &address, CAPACITY, VM_FLAGS_FIXED) != KERN_SUCCESS)
         return NULL;
     return (unsigned char *)address;
+#elif defined(__wasm__)
+    size_t pages = (BASE + CAPACITY) >> 16, size = __builtin_wasm_memory_size(0);
+    if (size > BASE >> 16 || __builtin_wasm_memory_grow(0, pages - size) != size)
+        return NULL;
+    return (unsigned char *)BASE;
 #else
     /* A hint never replaces a mapping. Reject a different address below. */
     return mmap((void *)BASE, CAPACITY, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
@@ -97,6 +108,8 @@ static size_t previous_size(void *p)
     return _msize(p);
 #elif defined(__APPLE__)
     return malloc_size(p);
+#elif defined(__wasm__)
+    return 0;
 #else
     return malloc_usable_size(p);
 #endif

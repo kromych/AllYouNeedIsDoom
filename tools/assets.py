@@ -15,6 +15,8 @@ WAD = ROOT / 'data/freedoom1.wad'
 WAD2 = ROOT / 'data/freedoom2.wad'
 GOLDEN_DIR = ROOT / 'tests' / 'golden'
 GOLDEN = GOLDEN_DIR / 'freedoom1.txt'
+# Only the frames that differ with 32-bit pointers.
+GOLDEN_WASM32 = GOLDEN_DIR / 'freedoom1-wasm32.txt'
 FRAMES = 24200
 GOLDEN_SHA = 'e3f9342d7963ce30f4e088185f54a32521d1d0083ea3a2c6a537ce78ed73be73'
 WAD_SHA = '7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d'
@@ -63,10 +65,17 @@ def capture_hashes(*files):
             for digest, name in (line.split() for line in (GOLDEN_DIR / file).read_text().splitlines())}
 
 
-def reference():
+def reference(*, wasm32=False):
     lines = verify(GOLDEN.read_bytes(), GOLDEN_SHA).splitlines()
     if len(lines) != FRAMES or any(row.split()[0] != str(i).encode() for i, row in enumerate(lines)):
         raise ValueError('Frame list is incomplete or out of order')
+    if wasm32:
+        for row in GOLDEN_WASM32.read_bytes().splitlines():
+            index = int(row.split()[0])
+            # Pointer bytes change pixels but never the state of the game.
+            if row.split()[2:] != lines[index].split()[2:]:
+                raise ValueError(f'Game state differs at frame {index}')
+            lines[index] = row
     return lines
 
 

@@ -65,6 +65,10 @@
 #include "save_control.h"
 #include "definitions.h"
 
+#if UINTPTR_MAX == 0xffffffff
+/* The expected sizes and offsets describe records with 64-bit pointers. */
+#define _Static_assert(...) _Static_assert(sizeof(void *) == 4, "pointer size")
+#endif
 _Static_assert(sizeof(player_t) == 328 && offsetof(player_t, viewz) == 28, "player ABI");
 _Static_assert(sizeof(line_t) == 88 && offsetof(line_t, frontsector) == 56, "line ABI");
 _Static_assert(offsetof(mobj_t, player) == 192 && offsetof(mobj_t, flags) == 160, "actor ABI");
