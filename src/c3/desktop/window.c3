@@ -89,6 +89,7 @@ extern fn int god_mode() @cname("ST_GodMode");
 extern int musicVolume;
 extern int sfxVolume;
 extern int mouseSensitivity;
+extern int mousex;
 extern int screenblocks;
 extern int detailLevel;
 extern int showMessages;
@@ -296,35 +297,47 @@ fn void sleep(uint ms) @export("DG_SleepMs")
 }
 
 extern fn void wheel(Delta* d) @cname("rlGetMouseWheelMove");
-float scroll;
+float scroll, turn;
+int posted;
 fn void mouse()
 {
     bool active = focused() && grab() != 0;
-    Event e = { 2, 0, 0, 0, 0 };
     if (captured != active)
     {
         if (active) { capture(); }
         else { ungrab(); }
         captured = active;
-        scroll = 0;
+        scroll = turn = 0;
+        posted = 0;
+        Event e = { 2, 0, 0, 0, 0 };
         post(&e);
     }
     else if (active)
     {
         Delta d;
         motion(&d);
-        e.dx = (int)d.x;
-        e.buttons = (int)button(0) + 2*(int)button(1);
+        turn += d.x;
         wheel(&d);
         scroll += d.y;
-        if (scroll >= 1 || scroll <= -1)
-        {
-            Event pulse = { 2, e.buttons | (scroll > 0 ? 8 : 16), 0, 0, 0 };
-            post(&pulse);
-            scroll = 0;
-        }
-        post(&e);
     }
+}
+
+// The game keeps the last movement it was sent and clears mousex on use.
+// Send the unused movement again, or an event without any would erase it.
+fn void post_mouse()
+{
+    if (!captured) return;
+    Event e = { 2, 0, 0, 0, 0 };
+    e.buttons = (int)button(0) + 2*(int)button(1);
+    if (scroll >= 1 || scroll <= -1)
+    {
+        Event pulse = { 2, e.buttons | (scroll > 0 ? 8 : 16), 0, 0, 0 };
+        post(&pulse);
+        scroll = 0;
+    }
+    if (!mousex) turn -= posted;
+    posted = e.dx = (int)turn;
+    post(&e);
 }
 
 fn void snapshot(char* path, void* pixels, int size)
@@ -436,6 +449,7 @@ fn int read_key(int* pressed, char* key) @export("DG_GetKey")
         ++changes;
         return 1;
     }
+    post_mouse();
     return 0;
 }
 
