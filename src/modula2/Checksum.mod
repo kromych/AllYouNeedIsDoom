@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Checksum;
-FROM SYSTEM IMPORT ADDRESS, ADR;
+FROM SYSTEM IMPORT ADDRESS, ADR, size_t;
 FROM Directory IMPORT Entry, Context, LumpAt, LumpCount, realloc, free,
   SHA1_Init, SHA1_UpdateString, SHA1_UpdateInt32, SHA1_Final;
 TYPE
@@ -20,7 +20,7 @@ BEGIN
     INC(i)
   END;
   INC(d.count);
-  d.files := realloc(d.files, VAL(LONGCARD, d.count) * VAL(LONGCARD, SIZE(ADDRESS)));
+  d.files := realloc(d.files, VAL(size_t, d.count) * VAL(size_t, SIZE(ADDRESS)));
   d.files^[i] := handle;
   RETURN i
 END FileNumber;

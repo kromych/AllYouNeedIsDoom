@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Paths;
-FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, CAST, BITSET32;
+FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, CAST, BITSET32, size_t;
 FROM MapAPI IMPORT Area, Thing, Wall, Box, Hit, Intersection, Vertex, Ray, Subsector,
   ThingVisitor, WallVisitor, Traverser, Globals, GridData, BindMap, BindGrid,
   FixedMul, FixedDiv, R_PointInSubsector, WallAt;
@@ -205,8 +205,8 @@ END LegacyWord;
 
 PROCEDURE Count(): INTEGER;
 BEGIN
-  RETURN VAL(INTEGER, (CAST(LONGCARD, grid.next^) - CAST(LONGCARD, grid.hits))
-                     DIV VAL(LONGCARD, SIZE(Intersection)))
+  RETURN VAL(INTEGER, (CAST(size_t, grid.next^) - CAST(size_t, grid.hits))
+                     DIV VAL(size_t, SIZE(Intersection)))
 END Count;
 
 PROCEDURE Record(fraction, wall: INTEGER; obj: ADDRESS): INTEGER;
@@ -220,7 +220,7 @@ BEGIN
   IF i > 128 THEN
     pos := 3 * (i-129);
     LegacyWord(pos, fraction); LegacyWord(pos+1, wall);
-    LegacyWord(pos+2, VAL(INTEGER, CAST(LONGCARD, obj)))
+    LegacyWord(pos+2, VAL(INTEGER, CAST(size_t, obj)))
   END;
   grid.next^ := ADDADR(h, SIZE(Intersection));
   RETURN 1

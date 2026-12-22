@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 1993-2008 Raven Software,
    2005-2014 Simon Howard. SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Misc;
-FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR;
+FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, size_t;
 FROM MiscIO IMPORT DoomMkdir, DoomDirectoryError, DoomTempDirectory, DoomPathSeparator,
   DoomTruncated, DoomScanInt, fopen, fclose, ftell, fseek, fread, fwrite, Z_Malloc,
   I_Error, malloc, strlen, strdup, strncmp, strncasecmp, strncpy, toupper, memcpy, memset;
@@ -22,8 +22,8 @@ BEGIN
   RETURN 1
 END M_FileExists;
 
-PROCEDURE ["C"] M_FileLength(f: ADDRESS): LONGINT;
-VAR saved, size: LONGINT; rc: INTEGER;
+PROCEDURE ["C"] M_FileLength(f: ADDRESS): size_t;
+VAR saved, size: size_t; rc: INTEGER;
 BEGIN
   saved := ftell(f);
   rc := fseek(f,0,2);
@@ -33,25 +33,25 @@ BEGIN
 END M_FileLength;
 
 PROCEDURE ["C"] M_WriteFile(path, data: ADDRESS; n: INTEGER): INTEGER;
-VAR f: ADDRESS; count: LONGCARD; rc: INTEGER;
+VAR f: ADDRESS; count: size_t; rc: INTEGER;
 BEGIN
   f := fopen(path,"wb");
   IF f = NIL THEN RETURN 0 END;
-  count := fwrite(data,1,VAL(LONGCARD,n),f);
+  count := fwrite(data,1,VAL(size_t,n),f);
   rc := fclose(f);
-  RETURN ORD(count = VAL(LONGCARD,n))
+  RETURN ORD(count = VAL(size_t,n))
 END M_WriteFile;
 
 PROCEDURE ["C"] M_ReadFile(path: ADDRESS; VAR data: ADDRESS): INTEGER;
-VAR f: ADDRESS; n, rc: INTEGER; count: LONGCARD;
+VAR f: ADDRESS; n, rc: INTEGER; count: size_t;
 BEGIN
   f := fopen(path,"rb");
   IF f = NIL THEN I_Error("Couldn't read file %s", path) END;
   n := VAL(INTEGER, M_FileLength(f));
   data := Z_Malloc(n,1,NIL);
-  count := fread(data,1,VAL(LONGCARD,n),f);
+  count := fread(data,1,VAL(size_t,n),f);
   rc := fclose(f);
-  IF count # VAL(LONGCARD,n) THEN I_Error("Couldn't read file %s", path) END;
+  IF count # VAL(size_t,n) THEN I_Error("Couldn't read file %s", path) END;
   RETURN n
 END M_ReadFile;
 
@@ -96,7 +96,7 @@ BEGIN
 END M_ForceUppercase;
 
 PROCEDURE ["C"] M_StrCaseStr(s, part: ADDRESS): ADDRESS;
-VAR i, n, m: LONGCARD;
+VAR i, n, m: size_t;
 BEGIN
   n := strlen(s); m := strlen(part);
   IF m > n THEN RETURN NIL END;
@@ -115,7 +115,7 @@ BEGIN
 END M_StringDuplicate;
 
 PROCEDURE ["C"] M_StringReplace(s, part, value: ADDRESS): ADDRESS;
-VAR src, dst: String; n, m, width, needed, i, j: LONGCARD; ignored: ADDRESS;
+VAR src, dst: String; n, m, width, needed, i, j: size_t; ignored: ADDRESS;
 BEGIN
   src := s; n := strlen(s); m := strlen(part); width := strlen(value);
   IF m = 0 THEN RETURN M_StringDuplicate(s) END;
@@ -139,7 +139,7 @@ BEGIN
   RETURN dst
 END M_StringReplace;
 
-PROCEDURE ["C"] M_StringCopy(dest, src: ADDRESS; size: LONGCARD): INTEGER;
+PROCEDURE ["C"] M_StringCopy(dest, src: ADDRESS; size: size_t): INTEGER;
 VAR dst, s: String; ignored: ADDRESS;
 BEGIN
   IF size = 0 THEN RETURN 0 END;
@@ -149,8 +149,8 @@ BEGIN
   RETURN ORD(s^[strlen(dest)] = Nul)
 END M_StringCopy;
 
-PROCEDURE ["C"] M_StringConcat(dest, src: ADDRESS; size: LONGCARD): INTEGER;
-VAR n: LONGCARD;
+PROCEDURE ["C"] M_StringConcat(dest, src: ADDRESS; size: size_t): INTEGER;
+VAR n: size_t;
 BEGIN
   n := strlen(dest);
   IF n >= size THEN RETURN 0 END;
@@ -158,22 +158,22 @@ BEGIN
 END M_StringConcat;
 
 PROCEDURE ["C"] M_StringStartsWith(s, prefix: ADDRESS): INTEGER;
-VAR n: LONGCARD;
+VAR n: size_t;
 BEGIN
   n := strlen(prefix);
   RETURN ORD((strlen(s) > n) AND (strncmp(s,prefix,n) = 0))
 END M_StringStartsWith;
 
 PROCEDURE ["C"] M_StringEndsWith(s, suffix: ADDRESS): INTEGER;
-VAR n, m: LONGCARD;
+VAR n, m: size_t;
 BEGIN
   n := strlen(s); m := strlen(suffix);
   IF n < m THEN RETURN 0 END;
   RETURN ORD(strncmp(ADDADR(s,n-m),suffix,m) = 0)
 END M_StringEndsWith;
 
-PROCEDURE ["C"] DoomJoin(parts: ADDRESS; count: LONGCARD): ADDRESS;
-VAR a: Strings; dst: String; n, length, i, pos: LONGCARD; ignored: ADDRESS;
+PROCEDURE ["C"] DoomJoin(parts: ADDRESS; count: size_t): ADDRESS;
+VAR a: Strings; dst: String; n, length, i, pos: size_t; ignored: ADDRESS;
 BEGIN
   a := parts; length := 1;
   FOR i := 0 TO count-1 DO INC(length,strlen(a^[i])) END;
@@ -189,11 +189,11 @@ BEGIN
   RETURN dst
 END DoomJoin;
 
-PROCEDURE ["C"] DoomFormatLength(buf: ADDRESS; size: LONGCARD; result: INTEGER): INTEGER;
+PROCEDURE ["C"] DoomFormatLength(buf: ADDRESS; size: size_t; result: INTEGER): INTEGER;
 VAR dst: String;
 BEGIN
   IF size = 0 THEN RETURN 0 END;
-  IF (result >= 0) AND (VAL(LONGCARD,result) < size) THEN RETURN result END;
+  IF (result >= 0) AND (VAL(size_t,result) < size) THEN RETURN result END;
   dst := buf; dst^[size-1] := Nul;
   RETURN VAL(INTEGER,size-1)
 END DoomFormatLength;

@@ -262,7 +262,7 @@ BEGIN
           | 2: s^.bottom := VAL(INTEGER16,texture)
           ELSE END;
           S_StartSound(CAST(Thing,ADR(origin)),23);
-          ignored := memset(ADR(buttons.buttons^[i]),0,32)
+          ignored := memset(ADR(buttons.buttons^[i]),0,SIZE(buttons.buttons^[i]))
         END
       END
     END
@@ -366,6 +366,6 @@ BEGIN
   roofs := CeilingTable(); lifts := PlatformTable();
   FOR i := 0 TO 29 DO roofs^[i] := NIL; lifts^[i] := NIL END;
   SwitchState(buttons);
-  ignored := memset(buttons.buttons,0,16*32)
+  ignored := memset(buttons.buttons,0,SIZE(buttons.buttons^))
 END P_SpawnSpecials;
 END Specials.

@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Planes;
-FROM SYSTEM IMPORT ADR, ADDADR, ADDRESS, CAST;
+FROM SYSTEM IMPORT ADR, ADDADR, ADDRESS, CAST, size_t;
 FROM PlaneIO IMPORT R_ArtScale, R_SelectFlat, Plane, Surface, Draw, State, BindPlanes, FixedMul, FixedDiv,
   R_DrawTexture, R_GetColumn, W_CacheLumpNum, W_ReleaseLumpNum, I_Error, PlaneCount, R_FlatLump;
 CONST Width = 320; Height = 800; Empty = 255; Fine = 524288;
@@ -17,7 +17,7 @@ VAR edges: ARRAY [0..PlaneCount-1] OF Bounds;
 
 PROCEDURE Index(p: Surface): INTEGER;
 BEGIN
-  RETURN VAL(INTEGER,(CAST(LONGCARD,p)-CAST(LONGCARD,ADR(g.planes^[0]))) DIV VAL(LONGCARD,SIZE(Plane)))
+  RETURN VAL(INTEGER,(CAST(size_t,p)-CAST(size_t,ADR(g.planes^[0]))) DIV VAL(size_t,SIZE(Plane)))
 END Index;
 
 PROCEDURE ["C"] R_MarkPlane(ptr: ADDRESS; x, a, b: INTEGER);
@@ -68,11 +68,11 @@ BEGIN
 END R_ClearPlanes;
 
 PROCEDURE ["C"] R_ReserveOpenings(n: INTEGER): ADDRESS;
-VAR p: ADDRESS; bytes: LONGCARD;
+VAR p: ADDRESS; bytes: size_t;
 BEGIN
   p := g.last^;
-  bytes := CAST(LONGCARD,p)-CAST(LONGCARD,g.openings);
-  IF bytes+VAL(LONGCARD,n*2) > 1280*64*2 THEN
+  bytes := CAST(size_t,p)-CAST(size_t,g.openings);
+  IF bytes+VAL(size_t,n*2) > 1280*64*2 THEN
     I_Error("R_StoreWallRange: no more openings"); RETURN NIL
   END;
   g.last^ := ADDADR(p,n*2);

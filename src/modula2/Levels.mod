@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Levels;
-FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, BITSET16, CAST;
+FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, BITSET16, CAST, size_t;
 FROM MapAPI IMPORT LevelData, Globals, ActorData, GridData, BindLevel, BindMap,
   BindActors, BindGrid, Area, Room, Wall, Line, Side, Face, Vertex, Position,
   Leaf, Subarea, Segment, Seg, Branch, Partition, Box, SpawnPoint, View,
@@ -21,11 +21,11 @@ VAR
   glass: Room; initialized: BOOLEAN;
   total: INTEGER;
 
-PROCEDURE Allocate(count: INTEGER; stride: LONGCARD): ADDRESS;
+PROCEDURE Allocate(count: INTEGER; stride: size_t): ADDRESS;
 VAR n: INTEGER;
 BEGIN
   n := count*VAL(INTEGER,stride);
-  RETURN memset(Z_Malloc(n,Level,NIL),0,VAL(LONGCARD,n))
+  RETURN memset(Z_Malloc(n,Level,NIL),0,VAL(size_t,n))
 END Allocate;
 
 PROCEDURE Fixed(n: INTEGER16): INTEGER;
@@ -266,7 +266,7 @@ BEGIN
   IF missing > 16 THEN
     DoomWarnInt("PadRejectArray: REJECT lump too short to pad! (%i > 16)\n",missing);
     IF M_CheckParm("-reject_pad_with_ff") # 0 THEN value := 255 ELSE value := 0 END;
-    unused := memset(ADR(g.reject^^[actual+16]),value,VAL(LONGCARD,missing-16))
+    unused := memset(ADR(g.reject^^[actual+16]),value,VAL(size_t,missing-16))
   END
 END Reject;
 

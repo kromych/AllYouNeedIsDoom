@@ -1,13 +1,13 @@
 DEFINITION MODULE FOR "C" FileIO;
-FROM SYSTEM IMPORT ADDRESS, BYTE;
+FROM SYSTEM IMPORT ADDRESS, BYTE, size_t;
 PROCEDURE fopen(path: ADDRESS; mode: ARRAY OF CHAR): ADDRESS;
 PROCEDURE fclose(stream: ADDRESS): INTEGER;
-PROCEDURE fread(buffer: ADDRESS; width, count: LONGCARD; stream: ADDRESS): LONGCARD;
-PROCEDURE fseek(stream: ADDRESS; start: LONGINT; origin: INTEGER): INTEGER;
-PROCEDURE M_FileLength(stream: ADDRESS): LONGINT;
+PROCEDURE fread(buffer: ADDRESS; width, count: size_t; stream: ADDRESS): size_t;
+PROCEDURE fseek(stream: ADDRESS; start: size_t; origin: INTEGER): INTEGER;
+PROCEDURE M_FileLength(stream: ADDRESS): size_t;
 PROCEDURE DoomErrorText(fmt: ARRAY OF CHAR; value: ADDRESS);
 PROCEDURE Z_Malloc(bytes, tag: INTEGER; user: ADDRESS): ADDRESS;
 PROCEDURE Z_Free(p: ADDRESS);
-PROCEDURE memcpy(dest, source: ADDRESS; n: LONGCARD): ADDRESS;
+PROCEDURE memcpy(dest, source: ADDRESS; n: size_t): ADDRESS;
 PROCEDURE printf(fmt: ARRAY OF CHAR; SEQ args: BYTE): INTEGER;
 END FileIO.

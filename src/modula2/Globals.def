@@ -1,5 +1,5 @@
 DEFINITION MODULE FOR "C" Globals;
-FROM SYSTEM IMPORT ADDRESS;
+FROM SYSTEM IMPORT ADDRESS, size_t;
 TYPE Index = POINTER TO INTEGER;
 PROCEDURE MenuIndex(): Index;
 PROCEDURE PlayIndex(): Index;
@@ -7,7 +7,7 @@ PROCEDURE SkyMid(): Index;
 PROCEDURE SaveArguments(argc: INTEGER; argv: ADDRESS);
 PROCEDURE SetScreenBuffer(p: ADDRESS);
 PROCEDURE M_FindResponseFile;
-PROCEDURE malloc(bytes: LONGCARD): ADDRESS;
+PROCEDURE malloc(bytes: size_t): ADDRESS;
 PROCEDURE DG_Init;
 PROCEDURE D_DoomMain;
 END Globals.

@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Archive;
-FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, CAST, BITSET32;
+FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, CAST, BITSET32, size_t;
 FROM Directory IMPORT Entry, Lump, File, LumpBase, LumpAt, LumpCount, SetDirectory,
   DoomIncludeFile, W_OpenFile, W_Read, M_ExtractFileBase, Z_Malloc, Z_Free, Z_ChangeTag2,
   Z_ChangeUser, I_BeginRead, I_EndRead, I_Error, printf, calloc, free, strlen, strcasecmp, strncasecmp,
@@ -32,14 +32,14 @@ END W_LumpNameHash;
 
 PROCEDURE Number(e: Entry): CARDINAL;
 BEGIN
-  RETURN VAL(CARDINAL, (CAST(LONGCARD, e) - CAST(LONGCARD, LumpBase())) DIV VAL(LONGCARD, SIZE(Lump)))
+  RETURN VAL(CARDINAL, (CAST(size_t, e) - CAST(size_t, LumpBase())) DIV VAL(size_t, SIZE(Lump)))
 END Number;
 
 (* Fix both kinds of pointers into the old array before freeing it. *)
 PROCEDURE Extend(count: CARDINAL);
 VAR entries: Entries; i: CARDINAL; e, old: Entry;
 BEGIN
-  entries := calloc(VAL(LONGCARD, count), SIZE(Lump));
+  entries := calloc(VAL(size_t, count), SIZE(Lump));
   IF entries = NIL THEN I_Error("Couldn't realloc lumpinfo") END;
   i := 0;
   WHILE i < LumpCount() DO
@@ -60,14 +60,14 @@ END DiscardIndex;
 
 PROCEDURE ["C"] W_AddFile(path: ADDRESS): File;
 VAR f: File; h: Header; records: Records; i, first, count: CARDINAL;
-    n, bytes, got: LONGCARD; rc: INTEGER; e: Entry; ignored: ADDRESS;
+    n, bytes, got: size_t; rc: INTEGER; e: Entry; ignored: ADDRESS;
 BEGIN
   f := W_OpenFile(path);
   IF f = NIL THEN rc := printf(" couldn't open %s%c", path, VAL(INTEGER,10)); RETURN NIL END;
   n := strlen(path);
   IF (n >= 3) AND (strcasecmp(ADDADR(path, n-3), "wad") = 0) THEN
     got := W_Read(f, 0, ADR(h), SIZE(Header));
-    IF got # VAL(LONGCARD, SIZE(Header)) THEN I_Error("Short WAD header in %s", path) END;
+    IF got # VAL(size_t, SIZE(Header)) THEN I_Error("Short WAD header in %s", path) END;
     IF (strncmp(ADR(h.magic), "IWAD", 4) # 0) AND (strncmp(ADR(h.magic), "PWAD", 4) # 0) THEN
       I_Error("Wad file %s doesn't have IWAD or PWAD id%c", path, VAL(INTEGER,10))
     END;
@@ -76,7 +76,7 @@ BEGIN
       I_Error("Invalid WAD directory in %s", path)
     END;
     count := h.count;
-    bytes := VAL(LONGCARD, count) * VAL(LONGCARD, SIZE(DiskEntry));
+    bytes := VAL(size_t, count) * VAL(size_t, SIZE(DiskEntry));
     records := Z_Malloc(VAL(INTEGER, bytes), Static, NIL);
     got := W_Read(f, h.start, records, bytes);
     IF got # bytes THEN I_Error("Short WAD directory in %s", path) END;
@@ -197,7 +197,7 @@ BEGIN
   IF i >= LumpCount() THEN I_Error("W_ReadLump: %i >= numlumps", i) END;
   e := LumpAt(i); f := e^.file;
   I_BeginRead();
-  got := VAL(CARDINAL, W_Read(f, e^.position, dst, VAL(LONGCARD, e^.length)));
+  got := VAL(CARDINAL, W_Read(f, e^.position, dst, VAL(size_t, e^.length)));
   IF got < e^.length THEN I_Error("W_ReadLump: only read %i of %i on lump %i", got, e^.length, i) END;
   I_EndRead()
 END W_ReadLump;

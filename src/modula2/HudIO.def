@@ -1,5 +1,5 @@
 DEFINITION MODULE FOR "C" HudIO;
-FROM SYSTEM IMPORT ADDRESS;
+FROM SYSTEM IMPORT ADDRESS, size_t;
 TYPE
   Flag = POINTER TO INTEGER;
   Glyph = POINTER TO RECORD width, height: INTEGER16 END;
@@ -39,7 +39,7 @@ PROCEDURE GameVersion(): INTEGER;
 PROCEDURE GameMode(): INTEGER;
 PROCEDURE W_CacheLumpName(name: ARRAY OF CHAR; tag: INTEGER): Glyph;
 PROCEDURE S_StartSound(origin: ADDRESS; id: INTEGER);
-PROCEDURE M_StringCopy(dest, s: ADDRESS; n: LONGCARD): INTEGER;
+PROCEDURE M_StringCopy(dest, s: ADDRESS; n: size_t): INTEGER;
 PROCEDURE HUlib_initTextLine(VAR l: Line; x, y: INTEGER; face: Font; first: INTEGER);
 PROCEDURE HUlib_addCharToTextLine(VAR l: Line; ch: CHAR): INTEGER;
 PROCEDURE HUlib_drawTextLine(VAR l: Line; cursor: INTEGER);

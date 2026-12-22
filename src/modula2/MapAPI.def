@@ -1,7 +1,7 @@
 (* Layouts from p_mobj.h, p_local.h, r_defs.h and info.h.
    Pointer-only views stop at the last field the map code needs. *)
 DEFINITION MODULE FOR "C" MapAPI;
-FROM SYSTEM IMPORT ADDRESS, BYTE, BITSET16, BITSET32;
+FROM SYSTEM IMPORT ADDRESS, BYTE, BITSET16, BITSET32, size_t;
 TYPE
   Box = RECORD top, bottom, left, right: INTEGER END;
   Area = POINTER TO Room;
@@ -214,7 +214,7 @@ PROCEDURE GameMode(): INTEGER;
 PROCEDURE StateAt(i: INTEGER): ADDRESS;
 PROCEDURE P_MovePsprites(p: View);
 PROCEDURE P_PlayerInSpecialSector(p: View);
-PROCEDURE write(fd: INTEGER; text: ARRAY OF CHAR; length: LONGCARD): LONGINT;
+PROCEDURE write(fd: INTEGER; text: ARRAY OF CHAR; length: size_t): size_t;
 
 TYPE
   Button = RECORD
@@ -385,7 +385,7 @@ PROCEDURE W_ReleaseLumpNum(id: INTEGER);
 PROCEDURE Z_Free(p: ADDRESS);
 PROCEDURE Z_ChangeTag2(p: ADDRESS; tag: INTEGER; file: ARRAY OF CHAR; line: INTEGER);
 PROCEDURE I_ConsoleStdout(): INTEGER;
-PROCEDURE strncasecmp(a, b: ADDRESS; n: LONGCARD): INTEGER;
+PROCEDURE strncasecmp(a, b: ADDRESS; n: size_t): INTEGER;
 PROCEDURE puts(s: ARRAY OF CHAR): INTEGER;
 TYPE
   Visible = POINTER TO Image;
@@ -448,7 +448,7 @@ TYPE
 PROCEDURE BindActors(VAR a: ActorData);
 PROCEDURE ActorInfo(i: INTEGER): Statistics;
 PROCEDURE PlayerInGame(i: INTEGER): INTEGER;
-PROCEDURE memset(p: ADDRESS; value: INTEGER; size: LONGCARD): ADDRESS;
+PROCEDURE memset(p: ADDRESS; value: INTEGER; size: size_t): ADDRESS;
 PROCEDURE P_TryMove(m: Thing; x, y: INTEGER): INTEGER;
 PROCEDURE P_CheckPosition(m: Thing; x, y: INTEGER): INTEGER;
 PROCEDURE P_SlideMove(m: Thing);
@@ -483,7 +483,7 @@ PROCEDURE M_ClearBox(VAR b: Box);
 PROCEDURE M_AddToBox(VAR b: Box; x, y: INTEGER);
 PROCEDURE M_CheckParm(name: ARRAY OF CHAR): INTEGER;
 PROCEDURE DoomWarnInt(msg: ARRAY OF CHAR; n: INTEGER);
-PROCEDURE DoomFormatInt(p: ADDRESS; size: LONGCARD; fmt: ARRAY OF CHAR; n: INTEGER);
+PROCEDURE DoomFormatInt(p: ADDRESS; size: size_t; fmt: ARRAY OF CHAR; n: INTEGER);
 PROCEDURE G_DeathMatchSpawnPlayer(i: INTEGER);
 PROCEDURE P_SpawnSpecials;
 PROCEDURE P_InitSwitchList;
@@ -500,14 +500,14 @@ PROCEDURE BindSave(VAR g: SaveData);
 PROCEDURE G_VanillaVersionCode(): INTEGER;
 PROCEDURE P_AddActiveCeiling(p: ADDRESS);
 PROCEDURE P_AddActivePlat(p: ADDRESS);
-PROCEDURE DoomJoin(parts: ADDRESS; count: LONGCARD): ADDRESS;
-PROCEDURE ftell(f: ADDRESS): LONGINT;
-PROCEDURE fread(p: ADDRESS; width, count: LONGCARD; f: ADDRESS): LONGCARD;
-PROCEDURE fwrite(p: ADDRESS; width, count: LONGCARD; f: ADDRESS): LONGCARD;
-PROCEDURE strlen(s: ADDRESS): LONGCARD;
-PROCEDURE malloc(n: LONGCARD): ADDRESS;
-PROCEDURE memcpy(dest,src: ADDRESS; n: LONGCARD): ADDRESS;
-PROCEDURE strncmp(a,b: ADDRESS; n: LONGCARD): INTEGER;
+PROCEDURE DoomJoin(parts: ADDRESS; count: size_t): ADDRESS;
+PROCEDURE ftell(f: ADDRESS): size_t;
+PROCEDURE fread(p: ADDRESS; width, count: size_t; f: ADDRESS): size_t;
+PROCEDURE fwrite(p: ADDRESS; width, count: size_t; f: ADDRESS): size_t;
+PROCEDURE strlen(s: ADDRESS): size_t;
+PROCEDURE malloc(n: size_t): ADDRESS;
+PROCEDURE memcpy(dest,src: ADDRESS; n: size_t): ADDRESS;
+PROCEDURE strncmp(a,b: ADDRESS; n: size_t): INTEGER;
 TYPE
   SpecialData = RECORD
     timer, remaining, limit, time, secrets, areas, lines, flats: IntPtr;
@@ -587,7 +587,7 @@ PROCEDURE I_SetPalette(p: ADDRESS);
 PROCEDURE V_UseBuffer(p: ADDRESS);
 PROCEDURE V_RestoreBuffer;
 PROCEDURE V_CopyRect(x,y: INTEGER; buffer: ADDRESS; w,h,dx,dy: INTEGER);
-PROCEDURE DoomFormatHex3(p: ADDRESS; n: LONGCARD; fmt: ARRAY OF CHAR; angle,x,y: CARDINAL);
+PROCEDURE DoomFormatHex3(p: ADDRESS; n: size_t; fmt: ARRAY OF CHAR; angle,x,y: CARDINAL);
 PROCEDURE M_Random(): INTEGER;
 PROCEDURE cht_GetParam(c,buf: ADDRESS);
 PROCEDURE S_ChangeMusic(track,repeat: INTEGER);
@@ -640,8 +640,8 @@ PROCEDURE BindMenus(VAR m: MenuData);
 PROCEDURE DoomDesktop(): INTEGER;
 PROCEDURE DesktopPreference(i,fallback: INTEGER): INTEGER;
 PROCEDURE P_SaveGameFile(i: INTEGER): ADDRESS;
-PROCEDURE M_StringCopy(dst,src: ADDRESS; n: LONGCARD): INTEGER;
-PROCEDURE DoomFormatText(dst: ADDRESS; n: LONGCARD; fmt,s: ADDRESS);
+PROCEDURE M_StringCopy(dst,src: ADDRESS; n: size_t): INTEGER;
+PROCEDURE DoomFormatText(dst: ADDRESS; n: size_t; fmt,s: ADDRESS);
 PROCEDURE fopen(name: ADDRESS; mode: ARRAY OF CHAR): ADDRESS;
 PROCEDURE fclose(f: ADDRESS): INTEGER;
 PROCEDURE strcmp(a,b: ADDRESS): INTEGER;
@@ -729,7 +729,7 @@ PROCEDURE P_UnArchivePlayers;
 PROCEDURE P_UnArchiveWorld;
 PROCEDURE P_UnArchiveThinkers;
 PROCEDURE P_UnArchiveSpecials;
-PROCEDURE DoomFormatPair(p: ADDRESS; n: LONGCARD; fmt: ARRAY OF CHAR; a,b: INTEGER);
+PROCEDURE DoomFormatPair(p: ADDRESS; n: size_t; fmt: ARRAY OF CHAR; a,b: INTEGER);
 PROCEDURE DoomDemoWarning(n,expected: INTEGER; description: ARRAY OF CHAR);
 PROCEDURE DoomReportTime(tics,elapsed: INTEGER; fps: REAL);
 TYPE

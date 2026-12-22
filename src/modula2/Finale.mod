@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Finale;
-FROM SYSTEM IMPORT ADR, ADDADR;
+FROM SYSTEM IMPORT ADR, ADDADR, size_t;
 FROM FinaleIO IMPORT Data, Flag, Text, Pixels, Patch, State, Actor, Sprite, Frame,
   BindFinale, StateAt, GameMode, GameVersion, PlayerButtons, strlen, toupper, memcpy,
   S_StartMusic, S_ChangeMusic, S_StartSound, W_CacheLumpName, W_CacheLumpNum, R_CacheFlat,
@@ -141,7 +141,7 @@ BEGIN
   INC(f.count^);
   IF f.stage^ = Cast THEN F_CastTicker; RETURN END;
   IF (GameMode() # 2) AND (f.stage^ = Story) AND
-      (VAL(LONGCARD,f.count^) > strlen(f.text^)*3+250) THEN
+      (VAL(size_t,f.count^) > strlen(f.text^)*3+250) THEN
     f.count^ := 0; f.stage^ := Art; f.wipe^ := -1;
     IF f.episode^ = 3 THEN S_StartMusic(30) END
   END

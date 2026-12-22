@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Weapons;
-FROM SYSTEM IMPORT ADDRESS, ADR, CAST;
+FROM SYSTEM IMPORT ADDRESS, ADR, CAST, size_t;
 FROM MapAPI IMPORT GunState, Globals, BindMap, GameMode, StateAt, WeaponsTable,
   WeaponTable, IntPtr, SwingX, SwingY, BulletSlope, P_SetMobjState, P_NoiseAlert,
   S_StartSound, P_Random, FixedMul, R_PointToAngle2, P_AimLineAttack, P_LineAttack,
@@ -266,7 +266,8 @@ VAR offset: INTEGER;
 BEGIN
   S_StartSound(p^.owner,1);
   IF p^.ammo[table^[p^.ready].ammo] = 0 THEN RETURN END;
-  offset := VAL(INTEGER,(CAST(LONGCARD,gun^.state)-CAST(LONGCARD,StateAt(Chain))) DIV 40);
+  offset := VAL(INTEGER,CAST(size_t,gun^.state)-CAST(size_t,StateAt(Chain))) DIV
+            VAL(INTEGER,SIZE(gun^.state^));
   Rounds(p,1,offset);
   P_GunShot(p^.owner,ORD(p^.refire = 0))
 END A_FireCGun;

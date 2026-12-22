@@ -1,17 +1,22 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Saves;
-FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, CAST;
+FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, CAST, size_t;
 FROM MapAPI IMPORT SaveData, BindSave, Node, Thing, Actor, Area, Wall, Side, View,
-  Subsector, GunState, Ceilings, CeilingTable, SectorAt, SectorIndex, WallAt,
+  Subsector, GunState, Ceiling, Roof, Platform, Floor, FloorPtr, Ceilings, CeilingTable, SectorAt, SectorIndex, WallAt,
   SwitchSide, PlayerAt, StateAt, ActorInfo, ThinkerHead, ActorAction, P_SetThingPosition,
   P_InitThinkers, P_AddThinker, P_RemoveMobj, P_AddActiveCeiling, P_AddActivePlat,
   I_Error, Z_Malloc, Z_Free, G_VanillaVersionCode, DoomFormatInt, DoomWarnInt,
   DoomJoin, ftell, fread, fwrite, malloc, strlen, strncmp, memset, memcpy;
+TYPE
+  Links = ARRAY [1..3] OF ADDRESS;
+  Door = RECORD link: Links; kind: INTEGER; sector: Area; fields: ARRAY [1..5] OF INTEGER END;
+  Flash = RECORD link: Links; sector: Area; fields: ARRAY [1..5] OF INTEGER END;
+  Glow = RECORD link: Links; sector: Area; fields: ARRAY [1..3] OF INTEGER END;
 VAR
   g: SaveData; loading: BOOLEAN;
   temporary, filename: ADDRESS;
-  capacity: LONGCARD;
+  capacity: size_t;
 
 PROCEDURE ["C"] P_TempSaveGameFile(): ADDRESS;
 VAR parts: ARRAY [0..1] OF ADDRESS; name: ARRAY [0..8] OF CHAR;
@@ -25,7 +30,7 @@ BEGIN
 END P_TempSaveGameFile;
 
 PROCEDURE ["C"] P_SaveGameFile(slot: INTEGER): ADDRESS;
-VAR n: LONGCARD; p: ADDRESS;
+VAR n: size_t; p: ADDRESS;
 BEGIN
   BindSave(g); n := strlen(g.directory^);
   IF capacity < n+32 THEN capacity := n+32; filename := malloc(capacity) END;
@@ -37,8 +42,8 @@ END P_SaveGameFile;
 PROCEDURE Start(read: BOOLEAN);
 BEGIN BindSave(g); loading := read END Start;
 
-PROCEDURE Transfer(p: ADDRESS; n: LONGCARD);
-VAR done: LONGCARD;
+PROCEDURE Transfer(p: ADDRESS; n: size_t);
+VAR done: size_t;
 BEGIN
   IF g.error^ # 0 THEN RETURN END;
   IF loading THEN done := fread(p,1,n,g.stream^)
@@ -60,11 +65,11 @@ BEGIN ignored := Octet(n) END Emit;
 
 PROCEDURE Pad;
 VAR zero: INTEGER;
-BEGIN zero := 0; Transfer(ADR(zero),VAL(LONGCARD,(-VAL(INTEGER,ftell(g.stream^))) MOD 4)) END Pad;
+BEGIN zero := 0; Transfer(ADR(zero),VAL(size_t,(-VAL(INTEGER,ftell(g.stream^))) MOD 4)) END Pad;
 
 PROCEDURE Header(description: ADDRESS): INTEGER;
 VAR title: ARRAY [0..23] OF CHAR; expected, tag: ARRAY [0..15] OF CHAR;
-    a,b,c,i: INTEGER; unused: ADDRESS; n: LONGCARD;
+    a,b,c,i: INTEGER; unused: ADDRESS; n: size_t;
 BEGIN
   unused := memset(ADR(title),0,24);
   IF NOT loading THEN
@@ -108,11 +113,11 @@ BEGIN
 END Pointer;
 
 PROCEDURE Image(VAR state: ADDRESS; weapon: BOOLEAN);
-VAR i: INTEGER;
+VAR i: INTEGER; frame: GunState;
 BEGIN
   i := 0;
   IF NOT loading AND (state # NIL) THEN
-    i := VAL(INTEGER,(CAST(LONGCARD,state)-CAST(LONGCARD,StateAt(0))) DIV 40)
+    i := VAL(INTEGER,CAST(size_t,state)-CAST(size_t,StateAt(0))) DIV VAL(INTEGER,SIZE(frame^))
   END;
   Transfer(ADR(i),4);
   IF loading THEN
@@ -185,7 +190,7 @@ PROCEDURE Thinker(t: Node): BOOLEAN;
 VAR action: INTEGER;
 BEGIN
   Pointer(ADR(t^.prev)); Pointer(ADR(t^.next));
-  action := VAL(INTEGER,CAST(LONGCARD,t^.action)); Transfer(ADR(action),4);
+  action := VAL(INTEGER,CAST(size_t,t^.action)); Transfer(ADR(action),4);
   RETURN action # 0
 END Thinker;
 
@@ -202,7 +207,7 @@ BEGIN
   Pointer(ADR(m^.target)); Transfer(ADR(m^.reaction),8);
   id := 0;
   IF NOT loading AND (m^.player # NIL) THEN
-    id := 1 + VAL(INTEGER,(CAST(LONGCARD,m^.player)-CAST(LONGCARD,PlayerAt(0))) DIV 328)
+    id := 1 + VAL(INTEGER,CAST(size_t,m^.player)-CAST(size_t,PlayerAt(0))) DIV VAL(INTEGER,SIZE(p^))
   END;
   Transfer(ADR(id),4);
   IF loading AND (id > 0) THEN
@@ -212,7 +217,7 @@ BEGIN
   Transfer(ADR(m^.lastlook),14); Pointer(ADR(m^.tracer))
 END Entity;
 
-PROCEDURE Fresh(n: LONGCARD): ADDRESS;
+PROCEDURE Fresh(n: size_t): ADDRESS;
 BEGIN RETURN memset(Z_Malloc(VAL(INTEGER,n),5,NIL),0,n) END Fresh;
 
 PROCEDURE ["C"] P_ArchiveThinkers;
@@ -274,27 +279,24 @@ END Room;
 
 PROCEDURE Special(t: Node; tag: INTEGER);
 TYPE
-  Moving = POINTER TO RECORD
-    link: ARRAY [1..3] OF ADDRESS; kind, crush: INTEGER; sector: Area;
-    fields: ARRAY [1..7] OF INTEGER
-  END;
-  Effect = POINTER TO RECORD
-    link: ARRAY [1..3] OF ADDRESS; sector: Area; fields: ARRAY [1..10] OF INTEGER
-  END;
-VAR running: BOOLEAN; m: Moving; e: Effect;
+  Hatch = POINTER TO Door;
+  Effect = POINTER TO RECORD link: Links; sector: Area; fields: ARRAY [1..10] OF INTEGER END;
+VAR running: BOOLEAN; c: Roof; d: Hatch; f: FloorPtr; e: Effect;
 BEGIN
   running := Thinker(t);
   IF tag <= 2 THEN
-    m := CAST(Moving,t);
-    IF tag = 2 THEN Transfer(ADR(m^.kind),8) ELSE Transfer(ADR(m^.kind),4) END;
-    Room(m^.sector);
     CASE tag OF
-      0: Transfer(ADR(m^.fields),28)
-    | 1: Transfer(ADR(m^.fields),20)
-    | 2: (* Texture is a short, followed by two bytes of memory padding. *)
-         Transfer(ADR(m^.fields),10); Transfer(ADR(m^.fields[4]),8)
-    ELSE END;
-    IF loading THEN m^.sector^.action := t END
+      0: c := CAST(Roof,t); Transfer(ADR(c^.kind),4); Room(c^.sector);
+         Transfer(ADR(c^.low),28);
+         IF loading THEN c^.sector^.action := t END
+    | 1: d := CAST(Hatch,t); Transfer(ADR(d^.kind),4); Room(d^.sector);
+         Transfer(ADR(d^.fields),20);
+         IF loading THEN d^.sector^.action := t END
+    | 2: f := CAST(FloorPtr,t); Transfer(ADR(f^.kind),8); Room(f^.sector);
+         (* Texture is a short, followed by two bytes of memory padding. *)
+         Transfer(ADR(f^.direction),10); Transfer(ADR(f^.dest),8);
+         IF loading THEN f^.sector^.action := t END
+    ELSE END
   ELSE
     e := CAST(Effect,t);
     Room(e^.sector);
@@ -325,16 +327,18 @@ BEGIN
 END P_ArchiveSpecials;
 
 PROCEDURE ["C"] P_UnArchiveSpecials;
-VAR tag: INTEGER; n: LONGCARD; t: Node;
+VAR tag: INTEGER; n: size_t; t: Node;
 BEGIN
   Start(TRUE);
   WHILE g.error^ = 0 DO
     tag := Octet(7);
     CASE tag OF
-      0,3: n := 72
-    | 1,2: n := 64
-    | 4,5: n := 56
-    | 6: n := 48
+      0: n := SIZE(Ceiling)
+    | 1: n := SIZE(Door)
+    | 2: n := SIZE(Floor)
+    | 3: n := SIZE(Platform)
+    | 4,5: n := SIZE(Flash)
+    | 6: n := SIZE(Glow)
     | 7: RETURN
     ELSE I_Error("P_UnarchiveSpecials:Unknown tclass %i in savegame",tag); RETURN
     END;

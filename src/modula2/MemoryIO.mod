@@ -1,10 +1,10 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE MemoryIO;
-FROM SYSTEM IMPORT ADDRESS, ADDADR;
+FROM SYSTEM IMPORT ADDRESS, ADDADR, size_t;
 FROM FileIO IMPORT Z_Malloc, Z_Free, memcpy, printf;
 
-PROCEDURE ["C"] mem_fopen_read(buf: ADDRESS; n: LONGCARD): File;
+PROCEDURE ["C"] mem_fopen_read(buf: ADDRESS; n: size_t): File;
 VAR s: File;
 BEGIN
   s := Z_Malloc(VAL(INTEGER, SIZE(Stream)), 1, NIL);
@@ -12,14 +12,14 @@ BEGIN
   RETURN s
 END mem_fopen_read;
 
-PROCEDURE ["C"] mem_fread(buf: ADDRESS; width, count: LONGCARD; s: File): LONGCARD;
-VAR left, bytes: LONGCARD; ignored: ADDRESS; rc: INTEGER;
+PROCEDURE ["C"] mem_fread(buf: ADDRESS; width, count: size_t; s: File): size_t;
+VAR left, bytes: size_t; ignored: ADDRESS; rc: INTEGER;
 BEGIN
   IF s^.mode # ORD(reading) THEN
     rc := printf("not a read stream%c", VAL(INTEGER,10));
-    RETURN MAX(LONGCARD)
+    RETURN MAX(size_t)
   END;
-  left := s^.length - VAL(LONGCARD, s^.pos);
+  left := s^.length - VAL(size_t, s^.pos);
   IF (width # 0) AND (count > left DIV width) THEN count := left DIV width END;
   bytes := count * width;
   IF bytes > 0 THEN ignored := memcpy(buf, ADDADR(s^.data, s^.pos), bytes) END;
@@ -35,12 +35,12 @@ BEGIN
   RETURN s
 END mem_fopen_write;
 
-PROCEDURE ["C"] mem_fwrite(buf: ADDRESS; width, count: LONGCARD; s: File): LONGCARD;
-VAR bytes: LONGCARD; new, ignored: ADDRESS;
+PROCEDURE ["C"] mem_fwrite(buf: ADDRESS; width, count: size_t; s: File): size_t;
+VAR bytes: size_t; new, ignored: ADDRESS;
 BEGIN
-  IF s^.mode # ORD(writing) THEN RETURN MAX(LONGCARD) END;
+  IF s^.mode # ORD(writing) THEN RETURN MAX(size_t) END;
   bytes := width * count;
-  WHILE bytes > s^.capacity - VAL(LONGCARD, s^.pos) DO
+  WHILE bytes > s^.capacity - VAL(size_t, s^.pos) DO
     new := Z_Malloc(VAL(INTEGER, s^.capacity * 2), 1, NIL);
     ignored := memcpy(new, s^.data, s^.capacity);
     Z_Free(s^.data);
@@ -49,11 +49,11 @@ BEGIN
   END;
   IF bytes > 0 THEN ignored := memcpy(ADDADR(s^.data, s^.pos), buf, bytes) END;
   INC(s^.pos, VAL(CARDINAL, bytes));
-  IF VAL(LONGCARD, s^.pos) > s^.length THEN s^.length := VAL(LONGCARD, s^.pos) END;
+  IF VAL(size_t, s^.pos) > s^.length THEN s^.length := VAL(size_t, s^.pos) END;
   RETURN count
 END mem_fwrite;
 
-PROCEDURE ["C"] mem_get_buf(s: File; VAR buf: ADDRESS; VAR n: LONGCARD);
+PROCEDURE ["C"] mem_get_buf(s: File; VAR buf: ADDRESS; VAR n: size_t);
 BEGIN buf := s^.data; n := s^.length END mem_get_buf;
 
 PROCEDURE ["C"] mem_fclose(s: File);
@@ -62,10 +62,10 @@ BEGIN
   Z_Free(s)
 END mem_fclose;
 
-PROCEDURE ["C"] mem_ftell(s: File): LONGINT;
-BEGIN RETURN VAL(LONGINT, s^.pos) END mem_ftell;
+PROCEDURE ["C"] mem_ftell(s: File): size_t;
+BEGIN RETURN VAL(size_t, s^.pos) END mem_ftell;
 
-PROCEDURE ["C"] mem_fseek(s: File; delta: LONGINT; origin: INTEGER): INTEGER;
+PROCEDURE ["C"] mem_fseek(s: File; delta: size_t; origin: INTEGER): INTEGER;
 VAR pos: CARDINAL; rc: INTEGER;
 BEGIN
   CASE origin OF
@@ -75,7 +75,7 @@ BEGIN
   ELSE RETURN -1
   END;
   INC(pos, VAL(CARDINAL, delta));
-  IF VAL(LONGCARD, pos) >= s^.length THEN
+  IF VAL(size_t, pos) >= s^.length THEN
     rc := printf("Error seeking to %i%c", VAL(INTEGER, pos), VAL(INTEGER,10));
     RETURN -1
   END;

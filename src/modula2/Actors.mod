@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Actors;
-FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, BITSET32, CAST;
+FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, BITSET32, CAST, size_t;
 FROM MapAPI IMPORT Actor, Thing, Start, SpawnPoint, Area, View, Subsector, Wall,
   GunState, StateAt, Statistics, Globals, ActorData, ActorInfo, BindMap, BindActors,
   ActorAction, P_Random, P_AproxDistance, FixedMul, P_TryMove, P_SlideMove,
@@ -169,11 +169,11 @@ VAR a: ActorData; g: Globals; s: GunState;
 BEGIN
   IF (m^.mx # 0) OR (m^.my # 0) OR (SkullFly IN m^.flags) THEN
     P_XYMovement(m);
-    IF CAST(LONGINT,m^.thinker[3]) = -1 THEN RETURN END
+    IF CAST(size_t,m^.thinker[3]) = MAX(size_t) THEN RETURN END
   END;
   IF (m^.z # m^.floorZ) OR (m^.mz # 0) THEN
     P_ZMovement(m);
-    IF CAST(LONGINT,m^.thinker[3]) = -1 THEN RETURN END
+    IF CAST(size_t,m^.thinker[3]) = MAX(size_t) THEN RETURN END
   END;
   IF m^.tics # -1 THEN
     DEC(m^.tics);
@@ -296,7 +296,7 @@ VAR id, skill, bit, kind: INTEGER; a: ActorData; flags, options: BITSET32;
 BEGIN
   id := VAL(INTEGER,at^.kind); BindActors(a);
   IF id = 11 THEN
-    IF CAST(LONGCARD,a.next^) < CAST(LONGCARD,a.deathStarts)+100 THEN
+    IF CAST(size_t,a.next^) < CAST(size_t,a.deathStarts)+100 THEN
       a.next^^ := at^; a.next^ := ADDADR(a.next^,SIZE(SpawnPoint))
     END;
     RETURN

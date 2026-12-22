@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Host;
-FROM SYSTEM IMPORT ADDRESS, ADR;
+FROM SYSTEM IMPORT ADDRESS, ADR, size_t;
 FROM SystemIO IMPORT malloc, atoi, strlen, puts, putchar, strcasecmp,
   ArgumentCount, Argument, M_CheckParmWithArgs, M_StrToInt, I_Error, DoomZoneLog;
 TYPE
@@ -58,7 +58,7 @@ BEGIN
   p := M_CheckParmWithArgs("-mb", 1);
   IF p > 0 THEN mb := atoi(Argument(p+1)) ELSE mb := 6 END;
   n := mb*1024*1024;
-  base := malloc(VAL(LONGCARD,n));
+  base := malloc(VAL(size_t,n));
   IF base = NIL THEN I_Error("Unable to allocate %i MiB of RAM for zone",mb) END;
   DoomZoneLog(base,n);
   RETURN base

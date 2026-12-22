@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Display;
-FROM SYSTEM IMPORT ADDRESS, ADR, CAST;
+FROM SYSTEM IMPORT ADDRESS, ADR, CAST, size_t;
 FROM ScreenIO IMPORT V_ClearCoverage, Bytes, State, DisplayState, DG_DrawFrame, DG_SetWindowTitle,
   R_ClearArt, DesktopPreference, I_InitInput, I_GetEvent, M_CheckParmWithArgs, Argument, atoi, strcmp, puts,
   Z_Malloc, Z_Free, memcpy, I_Error, DoomVideoLog;
@@ -99,7 +99,7 @@ BEGIN
     start := (y*scale*Pitch + left)*bytes;
     Expand(ADR(d.output^[start]), ADR(d.input^^[y*Width]), Width, scale);
     IF scale = 2 THEN
-      ignored := memcpy(ADR(d.output^[start+Pitch*bytes]), ADR(d.output^[start]), VAL(LONGCARD, Pitch*bytes))
+      ignored := memcpy(ADR(d.output^[start+Pitch*bytes]), ADR(d.output^[start]), VAL(size_t, Pitch*bytes))
     END
   END;
   DG_DrawFrame

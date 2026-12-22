@@ -1,9 +1,9 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Sprites;
-FROM SYSTEM IMPORT ADR, ADDRESS, ADDADR, CAST, BITSET32;
+FROM SYSTEM IMPORT ADR, ADDRESS, ADDADR, CAST, BITSET32, size_t;
 FROM MapAPI IMPORT R_RenderScale, R_ArtScale, R_ViewPixels, R_SpriteArt,
-  Thing, Area, View, Overlay, Visible, Image, SpriteFrame,
+  Thing, Area, View, Overlay, Visible, Image, Sprite, SpriteFrame,
   DrawFn, DrawSeg, WallSpan, ViewData, BindView, WallState, BindWalls,
   MaterialState, BindMaterials, SpriteState, BindSprites, BspState, BindBsp,
   FixedMul, FixedDiv, LumpName, LumpAt, W_GetNumForName, W_CacheLumpNum,
@@ -58,7 +58,7 @@ BEGIN
   g.sprites^ := 0;
   WHILE list^[g.sprites^] # NIL DO INC(g.sprites^) END;
   IF g.sprites^ = 0 THEN RETURN END;
-  g.defs^ := Z_Malloc(g.sprites^*16, 1, NIL);
+  g.defs^ := Z_Malloc(g.sprites^*VAL(INTEGER,SIZE(Sprite)), 1, NIL);
   FOR i := 0 TO g.sprites^-1 DO
     count := 0;
     FOR j := 0 TO 28 DO
@@ -293,8 +293,8 @@ END R_SortVisSprites;
 
 PROCEDURE WallCount(): INTEGER;
 BEGIN
-  RETURN VAL(INTEGER, (CAST(LONGCARD,bsp.draw^) - CAST(LONGCARD,bsp.storage))
-                      DIV VAL(LONGCARD,SIZE(WallSpan)))
+  RETURN VAL(INTEGER, (CAST(size_t,bsp.draw^) - CAST(size_t,bsp.storage))
+                      DIV VAL(size_t,SIZE(WallSpan)))
 END WallCount;
 
 PROCEDURE ["C"] R_DrawSprite(v: Visible);

@@ -1,8 +1,8 @@
 DEFINITION MODULE Misc;
-FROM SYSTEM IMPORT ADDRESS;
+FROM SYSTEM IMPORT ADDRESS, size_t;
 PROCEDURE ["C"] M_MakeDirectory(path: ADDRESS);
 PROCEDURE ["C"] M_FileExists(path: ADDRESS): INTEGER;
-PROCEDURE ["C"] M_FileLength(f: ADDRESS): LONGINT;
+PROCEDURE ["C"] M_FileLength(f: ADDRESS): size_t;
 PROCEDURE ["C"] M_WriteFile(path, data: ADDRESS; n: INTEGER): INTEGER;
 PROCEDURE ["C"] M_ReadFile(path: ADDRESS; VAR data: ADDRESS): INTEGER;
 PROCEDURE ["C"] M_TempFile(name: ADDRESS): ADDRESS;
@@ -12,10 +12,10 @@ PROCEDURE ["C"] M_ForceUppercase(s: ADDRESS);
 PROCEDURE ["C"] M_StrCaseStr(s, part: ADDRESS): ADDRESS;
 PROCEDURE ["C"] M_StringDuplicate(s: ADDRESS): ADDRESS;
 PROCEDURE ["C"] M_StringReplace(s, part, value: ADDRESS): ADDRESS;
-PROCEDURE ["C"] M_StringCopy(dest, src: ADDRESS; size: LONGCARD): INTEGER;
-PROCEDURE ["C"] M_StringConcat(dest, src: ADDRESS; size: LONGCARD): INTEGER;
+PROCEDURE ["C"] M_StringCopy(dest, src: ADDRESS; size: size_t): INTEGER;
+PROCEDURE ["C"] M_StringConcat(dest, src: ADDRESS; size: size_t): INTEGER;
 PROCEDURE ["C"] M_StringStartsWith(s, prefix: ADDRESS): INTEGER;
 PROCEDURE ["C"] M_StringEndsWith(s, suffix: ADDRESS): INTEGER;
-PROCEDURE ["C"] DoomJoin(parts: ADDRESS; count: LONGCARD): ADDRESS;
-PROCEDURE ["C"] DoomFormatLength(buf: ADDRESS; size: LONGCARD; result: INTEGER): INTEGER;
+PROCEDURE ["C"] DoomJoin(parts: ADDRESS; count: size_t): ADDRESS;
+PROCEDURE ["C"] DoomFormatLength(buf: ADDRESS; size: size_t; result: INTEGER): INTEGER;
 END Misc.

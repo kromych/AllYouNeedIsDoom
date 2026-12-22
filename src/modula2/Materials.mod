@@ -2,7 +2,7 @@
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Materials;
 FROM Directory IMPORT LumpAt, LumpCount, Entry;
-FROM SYSTEM IMPORT ADR, ADDRESS, CAST, ADDADR, BITSET32;
+FROM SYSTEM IMPORT ADR, ADDRESS, CAST, ADDADR, BITSET32, size_t;
 FROM MapAPI IMPORT R_GetFilterPreference, malloc, free, R_ArtScale, MaterialState, BindMaterials, Ints, Area, Side, SectorAt, SwitchSide,
   Thing, Node, ThinkerHead, ActorAction, W_GetNumForName, W_CheckNumForName,
   W_LumpLength, W_LumpNameHash, W_CacheLumpNum, W_ReleaseLumpNum,
@@ -139,7 +139,7 @@ BEGIN RETURN VAL(INTEGER, W_LumpNameHash(name) MOD VAL(CARDINAL, g.textures^)) E
 PROCEDURE IndexNames;
 VAR i, key: INTEGER; t: Texture;
 BEGIN
-  buckets := Zeroes(g.textures^*8);
+  buckets := Zeroes(g.textures^*VAL(INTEGER,SIZE(ADDRESS)));
   (* Earlier names have precedence. *)
   FOR i := g.textures^-1 TO 0 BY -1 DO
     t := textures^[i];
@@ -180,7 +180,7 @@ BEGIN
   IF (n < 1) OR (n > (available-22) DIV 10) OR (width < 1) OR (height < 1) THEN
     I_Error("R_InitTextures: invalid dimensions or patch count")
   END;
-  t := Allocate(32+n*8);
+  t := Allocate(VAL(INTEGER,SIZE(t^)-SIZE(t^.pieces))+n*VAL(INTEGER,SIZE(Patch)));
   textures^[id] := t;
   t^.width := VAL(INTEGER16,width); t^.height := VAL(INTEGER16,height);
   t^.count := VAL(INTEGER16,n);
@@ -227,10 +227,10 @@ BEGIN
   m := 0; second := NIL;
   IF other >= 0 THEN second := W_CacheLumpNum(other,Static); m := Read32(second,0) END;
   g.textures^ := n+m;
-  textures := Allocate((n+m)*8);
-  g.lumps^ := Allocate((n+m)*8);
-  g.offsets^ := Allocate((n+m)*8);
-  cache := Allocate((n+m)*8);
+  textures := Allocate((n+m)*VAL(INTEGER,SIZE(ADDRESS)));
+  g.lumps^ := Allocate((n+m)*VAL(INTEGER,SIZE(ADDRESS)));
+  g.offsets^ := Allocate((n+m)*VAL(INTEGER,SIZE(ADDRESS)));
+  cache := Allocate((n+m)*VAL(INTEGER,SIZE(ADDRESS)));
   g.size^ := Allocate((n+m)*4);
   g.mask^ := Allocate((n+m)*4);
   g.height^ := Allocate((n+m)*4);
@@ -418,7 +418,7 @@ BEGIN
   IF (w <= 0) OR (h <= 0) OR (w > 32768) OR (h > 32768) OR (w > 67108864 DIV h) THEN
     I_Error("Invalid artwork size")
   END;
-  img^.pixels := malloc(VAL(LONGCARD,2*w*h));
+  img^.pixels := malloc(VAL(size_t,2*w*h));
   IF img^.pixels = NIL THEN I_Error("Out of memory for artwork") END;
   img^.width := w; img^.height := h
 END Resize;

@@ -1,4 +1,5 @@
 DEFINITION MODULE Sha1;
+FROM SYSTEM IMPORT size_t;
 TYPE
   Digest = ARRAY [0..19] OF CARDINAL8;
   Source = POINTER TO ARRAY [0..2147483646] OF CARDINAL8;
@@ -9,7 +10,7 @@ TYPE
     count: INTEGER
   END;
 PROCEDURE ["C"] SHA1_Init(VAR ctx: Context);
-PROCEDURE ["C"] SHA1_Update(VAR ctx: Context; data: Source; len: LONGCARD);
+PROCEDURE ["C"] SHA1_Update(VAR ctx: Context; data: Source; len: size_t);
 PROCEDURE ["C"] SHA1_UpdateInt32(VAR ctx: Context; value: CARDINAL);
 PROCEDURE ["C"] SHA1_UpdateString(VAR ctx: Context; name: Source);
 PROCEDURE ["C"] SHA1_Final(VAR digest: Digest; VAR ctx: Context);

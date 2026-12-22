@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Movers;
-FROM SYSTEM IMPORT ADDRESS, ADR, CAST;
+FROM SYSTEM IMPORT ADDRESS, ADR, CAST, size_t;
 FROM MapAPI IMPORT Wall, Area, Thing, Ceiling, Platform, Roof, Lift, Ceilings, Platforms,
   View, Mover, P_FindLowestCeilingSurrounding, write,
   IntPtr, CeilingTable, PlatformTable, LevelTime, SectorAt, SideSector, Z_Malloc,
@@ -380,7 +380,7 @@ END EV_DoLockedDoor;
 PROCEDURE ["C"] EV_VerticalDoor(w: Wall; m: Thing);
 CONST Warning = "EV_VerticalDoor: Tried to close something that wasn't a door.";
 VAR p: View; s: Area; d: DoorPtr; lift: Lift; kind: INTEGER; once: BOOLEAN;
-    text: ARRAY [0..63] OF CHAR; rc: LONGINT;
+    text: ARRAY [0..63] OF CHAR; rc: size_t;
 BEGIN
   p := m^.player;
   CASE w^.special OF
@@ -406,7 +406,7 @@ BEGIN
       ELSE
         IF d^.node.tick # T_VerticalDoor THEN
           text := Warning; text[LENGTH(Warning)] := CHR(10);
-          rc := write(2, text, VAL(LONGCARD, LENGTH(Warning)+1))
+          rc := write(2, text, VAL(size_t, LENGTH(Warning)+1))
         END;
         d^.direction := -1
       END

@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Thinkers;
-FROM SYSTEM IMPORT CAST;
+FROM SYSTEM IMPORT CAST, size_t;
 FROM Simulation IMPORT Node, Action, Player, Clock, ThinkerHead, LevelTime,
   PlayerAt, PlayerInGame, ConsolePlayer, IsPaused, IsNetGame, MenuActive,
   DemoPlayback, P_PlayerThink, P_UpdateSpecials, P_RespawnSpecials, Z_Free;
@@ -25,7 +25,7 @@ BEGIN
 END P_AddThinker;
 
 PROCEDURE ["C"] P_RemoveThinker(n: Node);
-BEGIN n^.action := CAST(Action, MAX(LONGCARD)) END P_RemoveThinker;
+BEGIN n^.action := CAST(Action, MAX(size_t)) END P_RemoveThinker;
 
 PROCEDURE ["C"] P_AllocateThinker(n: Node);
 BEGIN END P_AllocateThinker;
@@ -36,7 +36,7 @@ BEGIN
   head := ThinkerHead();
   n := head^.next;
   WHILE n # head DO
-    IF CAST(LONGCARD, n^.action) = MAX(LONGCARD) THEN
+    IF CAST(size_t, n^.action) = MAX(size_t) THEN
       after := n^.next;
       after^.prev := n^.prev;
       n^.prev^.next := after;

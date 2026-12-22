@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Game;
-FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, CAST, BITSET32;
+FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, CAST, BITSET32, size_t;
 FROM MapAPI IMPORT DesktopPreference, Command, SpawnPoint, MapEvent, Thing, View, GunState, Statistics,
   GameBindings, BindGame, Keys, ControlAddresses, ActorData, BindActors, SaveData, BindSave,
   Ammo, AmmoLimits, Snapshot, DemoBytes, Subsector, PlayerAt, StateAt, ActorInfo,
@@ -207,7 +207,7 @@ VAR p: View; counts: ARRAY [0..3] OF INTEGER; limits: Ammo; ignored: ADDRESS;
 BEGIN
   p := PlayerAt(i); kills := p^.kills; items := p^.items; secrets := p^.secrets;
   FOR j := 0 TO 3 DO counts[j] := p^.frags[j] END;
-  ignored := memset(p,0,328);
+  ignored := memset(p,0,SIZE(p^));
   p^.kills := kills; p^.items := items; p^.secrets := secrets;
   limits := AmmoLimits();
   FOR j := 0 TO 3 DO p^.frags[j] := counts[j]; p^.limits[j] := limits^[j] END;
@@ -251,7 +251,7 @@ PROCEDURE ["C"] G_DeathMatchSpawnPlayer(i: INTEGER);
 VAR a: ActorData; n,j,s: INTEGER;
 BEGIN
   BindActors(a);
-  n := VAL(INTEGER,CAST(LONGCARD,a.next^)-CAST(LONGCARD,a.deathStarts)) DIV 10;
+  n := VAL(INTEGER,CAST(size_t,a.next^)-CAST(size_t,a.deathStarts)) DIV 10;
   IF n < 4 THEN I_Error("Only %i deathmatch spots, 4 required",n) END;
   FOR j := 1 TO 20 DO
     s := P_Random() MOD n;
@@ -545,14 +545,14 @@ BEGIN
 END Warn;
 
 PROCEDURE Distance(a,b: DemoBytes): INTEGER;
-BEGIN RETURN VAL(INTEGER,CAST(LONGCARD,a)-CAST(LONGCARD,b)) END Distance;
+BEGIN RETURN VAL(INTEGER,CAST(size_t,a)-CAST(size_t,b)) END Distance;
 
 PROCEDURE ["C"] G_RecordDemo(name: ADDRESS);
 VAR n,i,bytes: INTEGER; fmt: ARRAY [0..7] OF CHAR;
 BEGIN
   Bind; g.user^ := 0; n := VAL(INTEGER,strlen(name))+5;
   demoName := Z_Malloc(n,1,NIL); fmt := "%s.lmp";
-  DoomFormatText(demoName,VAL(LONGCARD,n),ADR(fmt),name);
+  DoomFormatText(demoName,VAL(size_t,n),ADR(fmt),name);
   i := M_CheckParmWithArgs("-maxdemo",1); bytes := 131072;
   IF i # 0 THEN bytes := atoi(Argument(i+1))*1024 END;
   IF bytes < 32 THEN I_Error("Invalid demo buffer size") END;
@@ -654,7 +654,7 @@ BEGIN
   IF Distance(g.limit^,b) < 16 THEN
     IF g.demoLimit^ # 0 THEN ok := G_CheckDemoStatus(); RETURN END;
     len := Distance(g.limit^,g.buffer^);
-    p := Z_Malloc(2*len,1,NIL); ignored := memcpy(p,g.buffer^,VAL(LONGCARD,len));
+    p := Z_Malloc(2*len,1,NIL); ignored := memcpy(p,g.buffer^,VAL(size_t,len));
     g.cursor^ := ADDADR(p,Distance(b,g.buffer^)); Z_Free(g.buffer^);
     g.buffer^ := p; g.limit^ := ADDADR(p,2*len)
   END;

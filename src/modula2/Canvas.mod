@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Canvas;
-FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR;
+FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, size_t;
 FROM Video IMPORT Pixels, Clip, CanvasState, BindCanvas, I_GetPaletteIndex, I_Error,
   W_CacheLumpName, Z_Malloc, Z_Free, M_AddToBox, M_WriteFile, M_FileExists,
   DoomShotName, memcpy, memset;
@@ -50,8 +50,8 @@ BEGIN
   Check(x,y,w,h);
   V_MarkRect(x,y,w,h);
   FOR i := 0 TO h-1 DO
-    IF dest = g.video^ THEN p := memset(ADR(coverage[(y+i)*Width+x]),1,VAL(LONGCARD,w)) END;
-    p := memcpy(ADDADR(dest,(y+i)*Width+x), ADDADR(src,i*stride), VAL(LONGCARD,w))
+    IF dest = g.video^ THEN p := memset(ADR(coverage[(y+i)*Width+x]),1,VAL(size_t,w)) END;
+    p := memcpy(ADDADR(dest,(y+i)*Width+x), ADDADR(src,i*stride), VAL(size_t,w))
   END
 END Blit;
 
@@ -140,8 +140,8 @@ PROCEDURE ["C"] V_DrawHorizLine(x, y, w, c: INTEGER);
 VAR p: ADDRESS;
 BEGIN
   IF w > 0 THEN
-    p := memset(ADR(coverage[y*Width+x]),1,VAL(LONGCARD,w));
-    p := memset(ADDADR(g.video^,y*Width+x),c,VAL(LONGCARD,w))
+    p := memset(ADR(coverage[y*Width+x]),1,VAL(size_t,w));
+    p := memset(ADDADR(g.video^,y*Width+x),c,VAL(size_t,w))
   END
 END V_DrawHorizLine;
 

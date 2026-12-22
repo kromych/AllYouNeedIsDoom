@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Walls;
-FROM SYSTEM IMPORT ADR, ADDRESS, CAST, ADDADR, BITSET32;
+FROM SYSTEM IMPORT ADR, ADDRESS, CAST, ADDADR, BITSET32, size_t;
 FROM MapAPI IMPORT R_ReserveOpenings, R_MarkPlane, R_RenderScale, R_ArtScale, R_DrawTexture, R_DrawGrate,
   Area, Side, Segment, DrawFn, DrawSeg, WallSpan, Clips, FixedMul,
   BspState, BindBsp, ViewData, BindView, WallState, BindWalls,
@@ -79,7 +79,7 @@ BEGIN
       w.inverse^ := Inverse(w.scale^);
       IF R_ArtScale() = 1 THEN
         col := R_GetColumn(tex, d^.columns^[x]);
-        R_DrawMaskedColumn(CAST(ADDRESS, CAST(LONGCARD, col)-3))
+        R_DrawMaskedColumn(CAST(ADDRESS, CAST(size_t, col)-3))
       ELSE
         w.y1^ := Max(0, d^.above^[x]+1);
         w.y2^ := Min(v.height^-1, d^.below^[x]-1);
@@ -164,7 +164,7 @@ PROCEDURE Reserve(first: INTEGER): Clips;
 VAR p: ADDRESS;
 BEGIN
   p := R_ReserveOpenings(w.stop^-first);
-  RETURN CAST(ADDRESS, CAST(LONGCARD,p)-VAL(LONGCARD,first*2))
+  RETURN CAST(ADDRESS, CAST(size_t,p)-VAL(size_t,first*2))
 END Reserve;
 
 PROCEDURE Save(src: Clips; first: INTEGER): Clips;

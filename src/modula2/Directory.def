@@ -1,5 +1,5 @@
 DEFINITION MODULE FOR "C" Directory;
-FROM SYSTEM IMPORT ADDRESS, BYTE;
+FROM SYSTEM IMPORT ADDRESS, BYTE, size_t;
 TYPE
   Entry = POINTER TO Lump;
   Lump = RECORD
@@ -11,7 +11,7 @@ TYPE
   Context = ARRAY [0..22] OF CARDINAL;
 PROCEDURE LumpAt(i: CARDINAL): Entry;
 PROCEDURE LumpCount(): CARDINAL;
-PROCEDURE realloc(p: ADDRESS; size: LONGCARD): ADDRESS;
+PROCEDURE realloc(p: ADDRESS; size: size_t): ADDRESS;
 PROCEDURE free(p: ADDRESS);
 PROCEDURE SHA1_Init(VAR c: Context);
 PROCEDURE SHA1_UpdateString(VAR c: Context; name: ADDRESS);
@@ -26,7 +26,7 @@ PROCEDURE LumpBase(): Entry;
 PROCEDURE SetDirectory(p: Entry; count: CARDINAL);
 PROCEDURE DoomIncludeFile(path: ADDRESS);
 PROCEDURE W_OpenFile(path: ADDRESS): File;
-PROCEDURE W_Read(f: File; start: CARDINAL; buf: ADDRESS; n: LONGCARD): LONGCARD;
+PROCEDURE W_Read(f: File; start: CARDINAL; buf: ADDRESS; n: size_t): size_t;
 PROCEDURE M_ExtractFileBase(path, out: ADDRESS);
 PROCEDURE Z_Malloc(n, tag: INTEGER; owner: ADDRESS): ADDRESS;
 PROCEDURE Z_Free(p: ADDRESS);
@@ -36,11 +36,11 @@ PROCEDURE I_BeginRead;
 PROCEDURE I_EndRead;
 PROCEDURE I_Error(fmt: ARRAY OF CHAR; SEQ args: BYTE);
 PROCEDURE printf(fmt: ARRAY OF CHAR; SEQ args: BYTE): INTEGER;
-PROCEDURE calloc(n, width: LONGCARD): ADDRESS;
-PROCEDURE strlen(s: ADDRESS): LONGCARD;
+PROCEDURE calloc(n, width: size_t): ADDRESS;
+PROCEDURE strlen(s: ADDRESS): size_t;
 PROCEDURE strcasecmp(s: ADDRESS; other: ARRAY OF CHAR): INTEGER;
-PROCEDURE strncasecmp(a, b: ADDRESS; n: LONGCARD): INTEGER;
-PROCEDURE strncmp(a: ADDRESS; b: ARRAY OF CHAR; n: LONGCARD): INTEGER;
-PROCEDURE strncpy(a, b: ADDRESS; n: LONGCARD): ADDRESS;
+PROCEDURE strncasecmp(a, b: ADDRESS; n: size_t): INTEGER;
+PROCEDURE strncmp(a: ADDRESS; b: ARRAY OF CHAR; n: size_t): INTEGER;
+PROCEDURE strncpy(a, b: ADDRESS; n: size_t): ADDRESS;
 PROCEDURE toupper(c: INTEGER): INTEGER;
 END Directory.

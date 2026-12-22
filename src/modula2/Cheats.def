@@ -1,10 +1,11 @@
 DEFINITION MODULE Cheats;
+FROM SYSTEM IMPORT size_t;
 TYPE
   Cheat = RECORD
     sequence: ARRAY [0..24] OF CHAR;
-    originalLength: LONGCARD;
+    originalLength: size_t;
     parameters: INTEGER;
-    matched: LONGCARD;
+    matched: size_t;
     read: INTEGER;
     buffer: ARRAY [0..4] OF CHAR
   END;

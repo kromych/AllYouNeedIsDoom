@@ -1,11 +1,11 @@
 DEFINITION MODULE WadFiles;
-FROM SYSTEM IMPORT ADDRESS;
+FROM SYSTEM IMPORT ADDRESS, size_t;
 TYPE
   File = POINTER TO Header;
   Methods = RECORD
     open: PROCEDURE (ADDRESS): File;
     close: PROCEDURE (File);
-    read: PROCEDURE (File, CARDINAL, ADDRESS, LONGCARD): LONGCARD
+    read: PROCEDURE (File, CARDINAL, ADDRESS, size_t): size_t
   END;
   Header = RECORD
     methods: POINTER TO Methods;
@@ -14,5 +14,5 @@ TYPE
   END;
 PROCEDURE ["C"] W_OpenFile(path: ADDRESS): File;
 PROCEDURE ["C"] W_CloseFile(wad: File);
-PROCEDURE ["C"] W_Read(wad: File; start: CARDINAL; buf: ADDRESS; n: LONGCARD): LONGCARD;
+PROCEDURE ["C"] W_Read(wad: File; start: CARDINAL; buf: ADDRESS; n: size_t): size_t;
 END WadFiles.

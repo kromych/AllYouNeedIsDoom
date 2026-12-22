@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Scale;
-FROM SYSTEM IMPORT ADDRESS, ADR, CAST;
+FROM SYSTEM IMPORT ADDRESS, ADR, CAST, size_t;
 FROM Video IMPORT Pixels, Z_Malloc, Z_Free, memcpy, memset, puts, M_CheckParm,
   ScreenMode, ModePtr, InitMode, DrawMode;
 TYPE
@@ -100,7 +100,7 @@ PROCEDURE RepeatLine(first, width, n: INTEGER);
 VAR j: INTEGER; ignored: ADDRESS;
 BEGIN
   FOR j := 1 TO n-1 DO
-    ignored := memcpy(ADR(target^[first+j*pitch]), ADR(target^[first]), VAL(LONGCARD, width))
+    ignored := memcpy(ADR(target^[first+j*pitch]), ADR(target^[first]), VAL(size_t, width))
   END
 END RepeatLine;
 

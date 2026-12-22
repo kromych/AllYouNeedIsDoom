@@ -1,7 +1,7 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Status;
-FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, BITSET32, CAST;
+FROM SYSTEM IMPORT ADDRESS, ADR, ADDADR, BITSET32, CAST, size_t;
 FROM MapAPI IMPORT BarData, BarNumber, BarPercent, BarIcon, BindStatus,
   View, Thing, IntPtr, MapEvent, WeaponsTable, WeaponTable, PlayerAt, ConsolePlayer,
   IsNetGame, GameMode, GameSkill, GameVersion, DeathMatch, AutomapActive,
@@ -239,7 +239,7 @@ BEGIN
   ELSIF (p^.powers[3] > 128) OR (3 IN CAST(BITSET32,p^.powers[3])) THEN n := 13 END;
   IF palette = n THEN RETURN END;
   palette := n; colors := W_CacheLumpNum(playpal,8);
-  I_SetPalette(ADDADR(colors,VAL(LONGCARD,n*768)))
+  I_SetPalette(ADDADR(colors,VAL(size_t,n*768)))
 END ST_doPaletteStuff;
 
 PROCEDURE ["C"] ST_drawWidgets(refresh: INTEGER);

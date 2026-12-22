@@ -1,7 +1,7 @@
 (* Copyright (C) 1998-2001 Free Software Foundation, Inc.
    SPDX-License-Identifier: GPL-3.0-or-later *)
 IMPLEMENTATION MODULE Sha1;
-FROM SYSTEM IMPORT CAST, BITSET32;
+FROM SYSTEM IMPORT CAST, BITSET32, size_t;
 
 PROCEDURE ["C"] SHA1_Init(VAR ctx: Context);
 BEGIN
@@ -67,8 +67,8 @@ BEGIN
   Flush(ctx)
 END Put;
 
-PROCEDURE ["C"] SHA1_Update(VAR ctx: Context; data: Source; len: LONGCARD);
-VAR i: LONGCARD;
+PROCEDURE ["C"] SHA1_Update(VAR ctx: Context; data: Source; len: size_t);
+VAR i: size_t;
 BEGIN
   Flush(ctx);
   IF data = NIL THEN RETURN END;

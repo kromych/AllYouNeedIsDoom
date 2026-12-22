@@ -1,9 +1,10 @@
 (* Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Cheats;
+FROM SYSTEM IMPORT size_t;
 
 PROCEDURE ["C"] cht_CheckCheat(VAR c: Cheat; key: CHAR): INTEGER;
-VAR n: LONGCARD;
+VAR n: size_t;
 BEGIN
   WITH c DO
     n := 0;
