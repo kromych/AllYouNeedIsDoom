@@ -25,7 +25,8 @@ python tools/install.py --checkout
 python tools/check.py --zig zig
 ```
 
-The pinned public compiler provides the C, Hare, Modula-2 and C3 frontends.
+The pinned public compiler provides the C, Hare, Modula-2, C3 and Zig
+frontends. `--checkout` leaves its Zig frontend out for the standalone compiler.
 The standalone Zig build keeps safety checks in Debug and traps on panic.
 Both optimization levels target the CPU baseline for the selected
 architecture. A game built on an AVX-512-capable runner can then run
@@ -212,8 +213,9 @@ comparing frames.
 
 ### 32-bit WebAssembly
 
-The Zig port also runs as `wasm32-wasi`. This check needs a badc with the
-WebAssembly target and Node.js 26 or newer.
+The Zig port also runs as `wasm32-wasi`. This check needs badc with its Zig
+frontend, which `python tools/install.py` installs, and Node.js 26 or newer.
+CI runs it on Linux x64.
 
 ```sh
 python tools/check.py --target wasm32-wasi

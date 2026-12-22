@@ -41,7 +41,8 @@ def prepare():
         for path in (freedoom, source):
             archive.add(path, arcname=path.relative_to(ROOT))
         inputs = ['Cargo.toml', 'Cargo.lock', 'LICENSE', 'README.md', 'build.rs', 'src', 'libc',
-                  'demos/include', 'examples', '.cargo/config.toml', '.badc-provenance', 'vendor']
+                  'demos/include', 'tools/libplayground/include', 'examples',
+                  '.cargo/config.toml', '.badc-provenance', 'vendor']
         for name in inputs:
             archive.add(compiler / name, arcname=Path('build/compiler') / name)
         for path in sorted((compiler / 'tests').glob('*.rs')):

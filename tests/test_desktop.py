@@ -88,7 +88,10 @@ class DesktopTests(unittest.TestCase):
         ci = (check.ROOT / '.github/workflows/ci.yml').read_text()
         self.assertIn('language: [' + ', '.join(check.EXTENSIONS) + ']', ci)
         self.assertIn('ref: ' + install.PUBLIC, ci)
-        self.assertNotIn(' zig', install.command(None, install.PUBLIC)[6])
+        for standalone in (False, True):
+            features = install.command(None, install.PUBLIC, standalone)[6].split()
+            self.assertEqual(not standalone, 'zig' in features)
+        self.assertEqual(1, ci.count('python tools/check.py --target ' + check.WASM))
         for opt in ['O0', 'O']:
             for command in ['desktop.py --smoke', 'check.py']:
                 self.assertIn('python tools/' + command + ' --opt ' + opt +

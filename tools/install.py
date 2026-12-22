@@ -6,7 +6,7 @@ import re
 import subprocess
 
 
-PUBLIC = '9e001a531c26733b5a51a1c04ccb6c99857d4205'
+PUBLIC = 'd41d8828720f77dd5a4d49a38a989cdd0bb620d8'
 URL = 'https://github.com/kromych/badc.git'
 
 
@@ -25,7 +25,7 @@ def checkout():
 
 def command(path, rev, standalone_zig=False):
     features = 'full modula2 hare c3'
-    if not standalone_zig and (path or rev != PUBLIC):
+    if not standalone_zig:
         features += ' zig'
     cmd = ['cargo', 'install', '--locked', '--bin', 'badc', '--features', features]
     if path:

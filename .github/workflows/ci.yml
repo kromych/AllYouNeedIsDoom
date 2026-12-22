@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: kromych/badc
-          ref: 9e001a531c26733b5a51a1c04ccb6c99857d4205
+          ref: d41d8828720f77dd5a4d49a38a989cdd0bb620d8
           path: build/compiler
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -68,7 +68,7 @@ jobs:
       - name: Lint GitHub Actions
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 -config-file .github/actionlint.yaml .github/workflows/*.yml
       - name: Check host bindings and C tests with Clang
-        run: python tools/lint.py --lang c
+        run: python tools/lint.py --lang c --playground-include build/compiler/tools/libplayground/include
 
   native:
     needs: inputs
@@ -120,7 +120,8 @@ jobs:
           # Keep compiler bootstrap time down. Each game still builds twice.
           CARGO_PROFILE_RELEASE_OPT_LEVEL: '1'
           CARGO_NET_OFFLINE: 'true'
-        run: python tools/install.py --path build/compiler --standalone-zig
+        # The native Zig objects come from Zig. The wasm32 check needs badc's frontend.
+        run: python tools/install.py --path build/compiler ${{ (matrix.language != 'zig' || matrix.target != 'linux-x64') && '--standalone-zig' || '' }}
       - name: Lint ${{ matrix.language }} sources
         run: python tools/lint.py --lang ${{ matrix.language }}
       - name: Check and unpack Freedoom
@@ -137,6 +138,13 @@ jobs:
       - name: Engine tests and full replay at -O
         if: ${{ !cancelled() && steps.assets.outcome == 'success' }}
         run: python tools/check.py --opt O --target ${{ matrix.target }} --lang ${{ matrix.language }} --zig zig
+      - uses: actions/setup-node@v4
+        if: matrix.language == 'zig' && matrix.target == 'linux-x64'
+        with:
+          node-version: '26'
+      - name: 32-bit WebAssembly replay and playground example
+        if: ${{ !cancelled() && steps.assets.outcome == 'success' && matrix.language == 'zig' && matrix.target == 'linux-x64' }}
+        run: python tools/check.py --target wasm32-wasi --playground-include build/compiler/tools/libplayground/include
       - name: Keep the tested optimized executable
         uses: actions/upload-artifact@v4
         with:
