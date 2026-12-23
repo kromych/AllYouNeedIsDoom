@@ -88,6 +88,7 @@ unsafe extern "C" {
     fn M_Responder(e: *mut Event) -> i32;
     fn G_Responder(e: *mut Event) -> i32;
     fn R_ExecuteSetViewSize();
+    fn DG_DropMouse();
     fn wipe_StartScreen(x: i32, y: i32, w: i32, h: i32) -> i32;
     fn wipe_EndScreen(x: i32, y: i32, w: i32, h: i32) -> i32;
     fn wipe_ScreenWipe(id: i32, x: i32, y: i32, w: i32, h: i32, ticks: i32) -> i32;
@@ -235,6 +236,7 @@ unsafe fn transition() {
                 break;
             }
         }
+        DG_DropMouse();
     }
 }
 

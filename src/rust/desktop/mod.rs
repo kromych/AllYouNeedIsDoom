@@ -103,6 +103,7 @@ static mut CAPTURED: bool = false;
 static mut SCROLL: f32 = 0.0;
 static mut TURN: f32 = 0.0;
 static mut POSTED: i32 = 0;
+static mut POLLING: bool = false;
 static mut FRAMES: i32 = 0;
 static mut CHANGES: i32 = 0;
 static mut CLOCK: u64 = 35000;
@@ -211,9 +212,10 @@ unsafe fn mouse() {
 
 /// The game keeps the last movement it was sent and clears it on use.
 /// Send the unused movement again, or an event without any would erase it.
+/// An open menu would take the buttons for a choice.
 unsafe fn post_mouse() {
     unsafe {
-        if !CAPTURED {
+        if !CAPTURED || D_GrabMouseCallback() == 0 {
             return;
         }
         let buttons = IsMouseButtonDown(0) as i32 | ((IsMouseButtonDown(1) as i32) << 1);
@@ -227,6 +229,16 @@ unsafe fn post_mouse() {
         }
         POSTED = TURN as i32;
         D_PostEvent(&[2, buttons, POSTED, 0, 0]);
+    }
+}
+
+/// The melt draws frames without asking for input.
+#[unsafe(no_mangle)]
+unsafe extern "C" fn DG_DropMouse() {
+    unsafe {
+        TURN = 0.0;
+        POSTED = 0;
+        SCROLL = 0.0;
     }
 }
 
@@ -355,6 +367,11 @@ fn simulated(i: usize, frame: i32) -> bool {
 #[unsafe(no_mangle)]
 unsafe extern "C" fn DG_GetKey(pressed: *mut i32, key: *mut u8) -> i32 {
     unsafe {
+        // The mouse goes first, as a key can open the menu. A release ends the poll.
+        if !POLLING {
+            post_mouse();
+        }
+        POLLING = false;
         for (i, key_state) in HELD[..].iter_mut().enumerate().skip(32) {
             let active = if TESTING {
                 simulated(i, FRAMES)
@@ -399,10 +416,10 @@ unsafe extern "C" fn DG_GetKey(pressed: *mut i32, key: *mut u8) -> i32 {
                 *pressed = i32::from(active);
                 *key = code;
                 CHANGES += 1;
+                POLLING = active;
                 return 1;
             }
         }
-        post_mouse();
         0
     }
 }
