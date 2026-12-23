@@ -420,7 +420,8 @@ PROCEDURE P_LineAttack(m: Thing; angle: CARDINAL; reach, slope, damage: INTEGER)
 PROCEDURE P_SpawnPlayerMissile(m: Thing; kind: INTEGER);
 PROCEDURE P_NoiseAlert(target, source: Thing);
 TYPE
-  Ammo = POINTER TO ARRAY [0..3] OF INTEGER;
+  AmmoCounts = ARRAY [0..3] OF INTEGER;
+  Ammo = POINTER TO AmmoCounts;
   Notices = POINTER TO ARRAY [0..39] OF ADDRESS;
 PROCEDURE AmmoLimits(): Ammo;
 PROCEDURE AmmoClips(): Ammo;

@@ -14,13 +14,14 @@ FROM SoundTable IMPORT Actor, Player, Effect, Effects, Song, Music, EffectTable,
 CONST Unit = 65536; Close = 200*Unit; Limit = 1200*Unit; Center = 128;
 TYPE
   Sound = POINTER TO Effect;
+  SongRef = POINTER TO Song;
   Channel = RECORD sound: Sound; origin: Actor; handle: INTEGER END;
   Order = ARRAY [1..9] OF INTEGER;
 VAR
   g: MixerState;
   channels: POINTER TO ARRAY [0..65535] OF Channel;
   master: INTEGER;
-  track: POINTER TO Song;
+  track: SongRef;
   paused: BOOLEAN;
   sounds: Effects;
   songs: Music;
@@ -185,7 +186,7 @@ BEGIN
 END S_StopMusic;
 
 PROCEDURE ["C"] S_ChangeMusic(id, looping: INTEGER);
-VAR song: POINTER TO Song; name: POINTER TO ARRAY [0..6] OF CHAR;
+VAR song: SongRef; name: POINTER TO ARRAY [0..6] OF CHAR;
     key: ARRAY [0..8] OF CHAR; i: INTEGER;
 BEGIN
   IF (id = 29) AND ((g.device^ = 2) OR (g.device^ = 3)) THEN id := 32 END;

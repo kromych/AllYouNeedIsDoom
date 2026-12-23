@@ -2,8 +2,8 @@
    SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Interaction;
 FROM SYSTEM IMPORT BITSET32;
-FROM MapAPI IMPORT Ammo, AmmoClips, AmmoLimits, Notices, PickupText, WeaponsTable, WeaponTable,
-  PlayerAt, ConsolePlayer, IsNetGame, GameSkill, DeathMatch, AutomapActive, AM_Stop,
+FROM MapAPI IMPORT Ammo, AmmoCounts, AmmoClips, AmmoLimits, Notices, PickupText, WeaponsTable,
+  WeaponTable, PlayerAt, ConsolePlayer, IsNetGame, GameSkill, DeathMatch, AutomapActive, AM_Stop,
   P_DropWeapon, P_RemoveMobj, P_SpawnMobj, P_SetMobjState, I_Tactile, S_StartSound,
   I_Error, P_Random, GameMode, GameVersion, R_PointToAngle2, FixedMul, Globals,
   BindMap, StateAt, Subsector;
@@ -260,6 +260,6 @@ END P_DamageMobj;
 BEGIN
   BindMap(g); weapons := WeaponTable(); messages := PickupText();
   limits := AmmoLimits(); sizes := AmmoClips();
-  limits^ := Kinds{200,50,300,50}; sizes^ := Kinds{10,4,20,1};
+  limits^ := AmmoCounts{200,50,300,50}; sizes^ := AmmoCounts{10,4,20,1};
   keys := Keys{0,2,1,3,5,4}; kinds := Kinds{0,3,2,1}; guns := Guns{6,3,7,4,5,2,8}
 END Interaction.
