@@ -261,6 +261,8 @@ read-only file before the program starts. There is no sound.
 W, S, A and D move, E or Space uses, and Ctrl or the left mouse button fires.
 Escape opens the menu and Tab the map. The page also has buttons for them,
 as Escape gives up the focus of the canvas. Saving needs a writable `/tmp`.
+The page keeps it in memory, so saved games and changed settings are lost
+when the page closes.
 
 ## Player profiles
 

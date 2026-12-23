@@ -207,6 +207,7 @@ class Suite:
         self.suffix = {'windows': '.exe', 'wasm32': '.wasm'}.get(self.target.split('-')[0], '')
         # Node supplies the operating system interface for the Wasm images.
         self.host = [executable('node'), '--no-warnings', ROOT / 'tools/wasi.mjs'] if self.target == WASM else []
+        self.saves = None  # those of the last port played in the page's interface
         self.out = args.out / self.target / opt
         self.out.mkdir(parents=True, exist_ok=True)
         self.flags = ['--target=' + self.target, '-q', '--verify-ssa', '-' + opt]
@@ -393,8 +394,18 @@ class Suite:
             return
         page = out / ('page' + self.suffix)
         self.link(page, {**objects, 'page': self.c_object(ROOT / 'tests/playground.c', out / 'page.o', '-I', header)})
-        if not self.args.build_only:
-            run(*self.host, page, cwd=out, env=dict(os.environ, GAME_DATA=str(WAD.parent)), timeout=120)
+        if self.args.build_only:
+            return
+        saves = out / 'saves'
+        shutil.rmtree(saves, ignore_errors=True)
+        saves.mkdir()
+        env = dict(os.environ, GAME_DATA=str(WAD.parent), GAME_SAVES=str(saves.absolute()))
+        env.pop('SAVES', None)
+        run(*self.host, page, cwd=out, env=env, timeout=120)
+        run(*self.host, page, cwd=out, env=dict(env, SAVES='play'), timeout=120)
+        if self.saves:
+            run(*self.host, page, cwd=out, env=dict(env, SAVES='load', GAME_SAVES=self.saves), timeout=120)
+        self.saves = env['GAME_SAVES']
 
     def check(self, golden):
         print(f'{self.target} -{self.opt}  {len(REPLACED)}/{len(UNITS)} game units translated', flush=True)
