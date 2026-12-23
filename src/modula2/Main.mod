@@ -5,7 +5,7 @@ FROM SYSTEM IMPORT ADDRESS, ADR;
 FROM MapAPI IMPORT R_ResetView, GameBindings, BindGame, StartupData, BindStartup, EventPtr,
   View, PlayerAt, D_PopEvent, M_Responder, G_Responder, R_ExecuteSetViewSize, wipe_StartScreen,
   wipe_EndScreen, wipe_ScreenWipe, HU_Erase, AM_Drawer, ST_Drawer, WI_Drawer, F_Drawer,
-  I_UpdateNoBlit, R_RenderPlayerView, HU_Drawer, I_SetPalette, R_FillBackScreen,
+  I_UpdateNoBlit, DG_DropMouse, R_RenderPlayerView, HU_Drawer, I_SetPalette, R_FillBackScreen,
   R_DrawViewBorder, V_DrawMouseSpeedBox, V_DrawPatchDirect, V_DrawPatch, M_Drawer,
   NetUpdate, I_FinishUpdate, I_GetTime, I_Sleep, W_CacheLumpName, W_CheckNumForName,
   M_ApplyPlatformDefaults, I_BindVideoVariables, I_BindJoystickVariables,
@@ -68,7 +68,8 @@ BEGIN
     last := now;
     finished := wipe_ScreenWipe(1,0,0,320,200,delta);
     I_UpdateNoBlit; M_Drawer; I_FinishUpdate
-  UNTIL finished # 0
+  UNTIL finished # 0;
+  DG_DropMouse
 END Transition;
 
 PROCEDURE ["C"] D_Display;

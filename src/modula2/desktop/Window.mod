@@ -26,7 +26,7 @@ VAR
   posted: INTEGER;
   held: ARRAY [0..346] OF BOOLEAN;
   sent: ARRAY [0..346] OF CARDINAL8;
-  testing, timed, captured, finished, cycleTest: BOOLEAN;
+  testing, timed, captured, polling, finished, cycleTest: BOOLEAN;
   clock: LONGCARD;
   frames, changes: INTEGER;
   labels: ARRAY [0..17] OF ARRAY [0..23] OF CHAR;
@@ -226,11 +226,12 @@ BEGIN
 END Mouse;
 
 (* The game keeps the last movement it was sent and clears it on use.
-   Send the unused movement again, or an event without any would erase it. *)
+   Send the unused movement again, or an event without any would erase it.
+   An open menu would take the buttons for a choice. *)
 PROCEDURE PostMouse;
 VAR e, pulse: Event;
 BEGIN
-  IF NOT captured THEN RETURN END;
+  IF NOT captured OR (D_GrabMouseCallback() = 0) THEN RETURN END;
   e := Event{2,0,0,0,0};
   IF IsMouseButtonDown(0) THEN INC(e.buttons) END;
   IF IsMouseButtonDown(1) THEN INC(e.buttons,2) END;
@@ -243,6 +244,10 @@ BEGIN
   posted := VAL(INTEGER,TRUNC(turn)); e.dx := posted;
   D_PostEvent(e)
 END PostMouse;
+
+(* The melt draws frames without asking for input. *)
+PROCEDURE ["C"] DG_DropMouse;
+BEGIN turn := 0.0; posted := 0; scroll := 0.0 END DG_DropMouse;
 
 PROCEDURE Capture(p: ADDRESS; count: INTEGER; name: ARRAY OF CHAR);
 BEGIN
@@ -300,6 +305,9 @@ END KeyCode;
 PROCEDURE ["C"] DG_GetKey(VAR pressed: INTEGER; VAR key: CARDINAL8): INTEGER;
 VAR i, code: INTEGER; active: BOOLEAN;
 BEGIN
+  (* The mouse goes first, as a key can open the menu. A release ends the poll. *)
+  IF NOT polling THEN PostMouse END;
+  polling := FALSE;
   FOR i := 32 TO 346 DO
     IF testing THEN active := Simulated(i)
     ELSE active := IsWindowFocused() AND IsKeyDown(i) END;
@@ -315,12 +323,11 @@ BEGIN
         IF active THEN INC(sources[code]) ELSE DEC(sources[code]) END;
         IF sources[code] = VAL(INTEGER,ORD(active)) THEN
           IF (i >= 65) AND (i <= 90) THEN letter := i+32 ELSE letter := -1 END;
-          pressed := ORD(active); key := sent[i]; INC(changes); RETURN 1
+          pressed := ORD(active); key := sent[i]; INC(changes); polling := active; RETURN 1
         END
       END
     END
   END;
-  PostMouse;
   RETURN 0
 END DG_GetKey;
 

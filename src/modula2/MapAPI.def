@@ -760,6 +760,7 @@ PROCEDURE ST_Drawer(full,redraw: INTEGER);
 PROCEDURE WI_Drawer;
 PROCEDURE F_Drawer;
 PROCEDURE I_UpdateNoBlit;
+PROCEDURE DG_DropMouse;
 PROCEDURE R_RenderPlayerView(p: View);
 PROCEDURE HU_Drawer;
 PROCEDURE R_DrawViewBorder;
