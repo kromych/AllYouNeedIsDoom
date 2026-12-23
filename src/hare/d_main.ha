@@ -144,6 +144,7 @@ let previous = -1;
 let borders = 0;
 
 let world_rows: int;
+@symbol("DG_DropMouse") fn drop_mouse() void;
 fn transition() void = {
 	world_rows = 0;
 	end_wipe(0, 0, 320, 200);
@@ -159,8 +160,9 @@ fn transition() void = {
 		update();
 		menu();
 		present();
-		if (finished != 0) return;
+		if (finished != 0) break;
 	};
+	drop_mouse();
 };
 
 export @symbol("D_Display") fn display() void = {

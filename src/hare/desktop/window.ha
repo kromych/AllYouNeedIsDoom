@@ -285,8 +285,9 @@ fn mouse() void = {
 
 // The game keeps the last movement it was sent and clears it on use.
 // Send the unused movement again, or an event without any would erase it.
+// An open menu would take the buttons for a choice.
 fn post_mouse() void = {
-	if (!captured) return;
+	if (!captured || grab() == 0) return;
 	let ev = event { kind = 2, ... };
 	if (button(0)) ev.buttons |= 1;
 	if (button(1)) ev.buttons |= 2;
@@ -299,6 +300,13 @@ fn post_mouse() void = {
 	posted = turn: int;
 	ev.dx = posted;
 	post(&ev);
+};
+
+// The melt draws frames without asking for input.
+export @symbol("DG_DropMouse") fn drop_mouse() void = {
+	turn = 0.0f32;
+	posted = 0;
+	scroll = 0.0f32;
 };
 
 // Use the original 4:3 display aspect, including when resizing.
@@ -373,7 +381,11 @@ fn translate(key: int) int = {
 
 // Remember the code sent on key-down even when a menu opens mid-press.
 let sent: [347]u8 = [0...];
+let polling: bool = false;
 export @symbol("DG_GetKey") fn read_key(pressed: *int, key: *u8) int = {
+	// The mouse goes first, as a key can open the menu. A release ends the poll.
+	if (!polling) post_mouse();
+	polling = false;
 	for (let i = 32; i < 347; i += 1) {
 		const active = if (testing) simulated(i) else focused() && down(i);
 		if (active == held[i]) continue;
@@ -396,9 +408,9 @@ export @symbol("DG_GetKey") fn read_key(pressed: *int, key: *u8) int = {
 		*pressed = if (active) 1 else 0;
 		*key = sent[i];
 		changes += 1;
+		polling = active;
 		return 1;
 	};
-	post_mouse();
 	return 0;
 };
 
