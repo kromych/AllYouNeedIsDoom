@@ -53,14 +53,14 @@ VAR v: Setting;
 BEGIN v := Lookup(name); v^.location := location END M_BindVariable;
 
 PROCEDURE ["C"] M_SetVariable(name, value: ADDRESS): INTEGER;
-VAR v: Setting; s: Prefix; p: POINTER TO INTEGER; f: POINTER TO REAL;
+VAR v: Setting; s: Prefix; p: POINTER TO INTEGER; f: POINTER TO SHORTREAL;
     t: POINTER TO ADDRESS; n, rc: INTEGER;
 BEGIN
   v := Lookup(name);
   IF v^.location = NIL THEN RETURN 0 END;
   CASE v^.kind OF
     Text: t := v^.location; t^ := M_StringDuplicate(value)
-  | Float: f := v^.location; f^ := VAL(REAL,atof(value))
+  | Float: f := v^.location; f^ := VAL(SHORTREAL,atof(value))
   | Number, Key:
       p := v^.location; s := value; n := 0;
       IF (s^[0] = "0") AND (s^[1] = "x") THEN rc := DoomScanInt(ADDADR(value,2),"%x",n)
@@ -89,8 +89,8 @@ BEGIN
   p := v^.location; RETURN p^
 END M_GetStrVariable;
 
-PROCEDURE ["C"] M_GetFloatVariable(name: ADDRESS): REAL;
-VAR v: Setting; p: POINTER TO REAL;
+PROCEDURE ["C"] M_GetFloatVariable(name: ADDRESS): SHORTREAL;
+VAR v: Setting; p: POINTER TO SHORTREAL;
 BEGIN
   v := Lookup(name);
   IF (v^.kind # Float) OR (v^.location = NIL) THEN RETURN 0.0 END;

@@ -4,7 +4,7 @@ PROCEDURE ["C"] M_BindVariable(name, location: ADDRESS);
 PROCEDURE ["C"] M_SetVariable(name, value: ADDRESS): INTEGER;
 PROCEDURE ["C"] M_GetIntVariable(name: ADDRESS): INTEGER;
 PROCEDURE ["C"] M_GetStrVariable(name: ADDRESS): ADDRESS;
-PROCEDURE ["C"] M_GetFloatVariable(name: ADDRESS): REAL;
+PROCEDURE ["C"] M_GetFloatVariable(name: ADDRESS): SHORTREAL;
 PROCEDURE ["C"] M_SetConfigFilenames(main, extra: ADDRESS);
 PROCEDURE ["C"] M_SaveDefaults;
 PROCEDURE ["C"] M_SaveDefaultsAlternate(main, extra: ADDRESS);

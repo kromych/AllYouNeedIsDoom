@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: GPL-2.0-or-later *)
 IMPLEMENTATION MODULE Window;
-FROM SYSTEM IMPORT ADDRESS, ADR;
+FROM SYSTEM IMPORT ADDRESS, ADR, REAL64;
 FROM Raylib IMPORT R_ConfigureView, R_CycleScale, R_PresentView,
   Display, DisplayState, Texture, Image, Rect, Event, Delta,
   doomgeneric_Create, doomgeneric_Tick, I_Quit, I_AtExit, D_GrabMouseCallback,
@@ -22,7 +22,7 @@ VAR
   source: Image;
   texture: Texture;
   rgba: ARRAY [0..1023999] OF CARDINAL;
-  scroll, turn: REAL;
+  scroll, turn: SHORTREAL;
   posted: INTEGER;
   held: ARRAY [0..346] OF BOOLEAN;
   sent: ARRAY [0..346] OF CARDINAL8;
@@ -208,7 +208,7 @@ END DG_GetTicksMs;
 PROCEDURE ["C"] DG_SleepMs(ms: CARDINAL);
 BEGIN
   IF testing THEN INC(clock,VAL(LONGCARD,ms)*35)
-  ELSE WaitTime(VAL(LONGREAL,ms)/1000.0) END
+  ELSE WaitTime(VAL(REAL64,ms)/1000.0) END
 END DG_SleepMs;
 
 PROCEDURE Mouse;
@@ -240,7 +240,7 @@ BEGIN
     IF scroll > 0.0 THEN INC(pulse.buttons,8) ELSE INC(pulse.buttons,16) END;
     D_PostEvent(pulse); scroll := 0.0
   END;
-  IF PendingTurn() = 0 THEN turn := turn-VAL(REAL,posted) END;
+  IF PendingTurn() = 0 THEN turn := turn-VAL(SHORTREAL,posted) END;
   posted := VAL(INTEGER,TRUNC(turn)); e.dx := posted;
   D_PostEvent(e)
 END PostMouse;
@@ -256,7 +256,7 @@ BEGIN
 END Capture;
 
 PROCEDURE ["C"] DG_DrawFrame;
-VAR i, rw, rh: INTEGER; p: CARDINAL; src, dst: Rect; w, h, unit: REAL;
+VAR i, rw, rh: INTEGER; p: CARDINAL; src, dst: Rect; w, h, unit: SHORTREAL;
 BEGIN
   INC(frames);
   IF testing THEN INC(clock,1000); IF frames # 120 THEN RETURN END END;
@@ -269,9 +269,9 @@ BEGIN
   END;
   IF testing THEN Capture(rlImageColors(source),source.width*source.height*4,"video.rgba"); RETURN END;
   rlRefreshTexture(texture,ADR(rgba));
-  w := VAL(REAL,GetScreenWidth()); h := VAL(REAL,GetScreenHeight());
+  w := VAL(SHORTREAL,GetScreenWidth()); h := VAL(SHORTREAL,GetScreenHeight());
   IF w*3.0 < h*4.0 THEN unit := w/4.0 ELSE unit := h/3.0 END;
-  src.x := 0.0; src.y := 0.0; src.w := VAL(REAL,source.width); src.h := VAL(REAL,source.height);
+  src.x := 0.0; src.y := 0.0; src.w := VAL(SHORTREAL,source.width); src.h := VAL(SHORTREAL,source.height);
   dst.w := 4.0*unit; dst.h := 3.0*unit;
   dst.x := (w-dst.w)/2.0; dst.y := (h-dst.h)/2.0;
   BeginDrawing; rlClearToBlack; rlDrawImageTexture(texture,src,dst);

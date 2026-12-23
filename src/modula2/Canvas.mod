@@ -205,7 +205,7 @@ BEGIN
 END V_ScreenShot;
 
 PROCEDURE ["C"] V_DrawMouseSpeedBox(speed: INTEGER);
-VAR bg, border, red, black, yellow, white, n, limit: INTEGER; a: REAL;
+VAR bg, border, red, black, yellow, white, n, limit: INTEGER; a: SHORTREAL;
 BEGIN
   bg := I_GetPaletteIndex(119,119,119); border := I_GetPaletteIndex(85,85,85);
   red := I_GetPaletteIndex(255,0,0); black := I_GetPaletteIndex(0,0,0);
@@ -214,7 +214,7 @@ BEGIN
   IF (g.mouse^ = 0) OR (limit <= 0) OR (a <= 0.0) OR (ABS(a-1.0) < 0.01) THEN RETURN END;
   V_DrawFilledBox(190,15,120,9,bg);
   V_DrawBox(190,15,120,9,border);
-  IF speed >= limit THEN speed := limit + VAL(INTEGER,TRUNC(VAL(REAL,speed-limit)/a)) END;
+  IF speed >= limit THEN speed := limit + VAL(INTEGER,TRUNC(VAL(SHORTREAL,speed-limit)/a)) END;
   n := speed*40 / limit;
   IF n > 119 THEN n := 119 END;
   V_DrawHorizLine(191,19,118,black);

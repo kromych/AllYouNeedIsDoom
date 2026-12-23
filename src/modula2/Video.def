@@ -40,7 +40,7 @@ TYPE
     video, tint, xla: POINTER TO Pixels;
     dirty: ADDRESS;
     mouse, threshold: POINTER TO INTEGER;
-    acceleration: POINTER TO REAL
+    acceleration: POINTER TO SHORTREAL
   END;
 PROCEDURE BindCanvas(VAR g: CanvasState);
 PROCEDURE I_GetPaletteIndex(r, g, b: INTEGER): INTEGER;

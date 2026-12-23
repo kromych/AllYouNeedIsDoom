@@ -7,9 +7,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "doomstat.h"
+#include "raylib.h"
 
 enum { ESCAPE = 256, ENTER = 257 };
-typedef struct { float x, y; } Delta;
 
 extern int leveltime;
 extern boolean menuactive;
@@ -130,8 +130,8 @@ void EndDrawing(void)
 /* Reading the clock takes a little time, so a waiting loop comes to an end. */
 double GetTime(void) { return now += 1e-7; }
 void WaitTime(double seconds) { now += seconds; }
-void rlGetMouseDelta(Delta *d) { *d = (Delta){moved, 0}; }
-void rlGetMouseWheelMove(Delta *d) { *d = (Delta){0, 0}; }
+void rlGetMouseDelta(Vector2 *d) { *d = (Vector2){moved, 0}; }
+void rlGetMouseWheelMove(Vector2 *d) { *d = (Vector2){0, 0}; }
 _Bool IsMouseButtonDown(int index) { return index == 0 && button; }
 _Bool IsKeyDown(int code) { return code == key; }
 _Bool IsWindowFocused(void) { return !unfocused; }
@@ -139,7 +139,7 @@ _Bool IsWindowReady(void) { return 1; }
 _Bool WindowShouldClose(void) { return 0; }
 const char *GetWorkingDirectory(void) { return "."; }
 const char *GetApplicationDirectory(void) { return "./"; }
-int ChangeDirectory(const char *path) { (void)path; return 1; }
+int ChangeDirectory(const char *path) { (void)path; return 0; }
 int GetScreenWidth(void) { return 960; }
 int GetScreenHeight(void) { return 720; }
 int GetRenderWidth(void) { return 960; }
@@ -150,13 +150,36 @@ void CloseWindow(void) {}
 void BeginDrawing(void) {}
 void DisableCursor(void) {}
 void EnableCursor(void) {}
-void UnloadImageColors(void *pixels) { (void)pixels; }
-_Bool SaveFileData(const char *name, void *data, int n) { (void)name; (void)data; (void)n; return 0; }
+void UnloadImageColors(Color *pixels) { (void)pixels; }
+_Bool SaveFileData(const char *name, const void *data, int n) { (void)name; (void)data; (void)n; return 0; }
 void rlClearToBlack(void) {}
-void rlLoadImageTexture(unsigned *texture, const void *image) { (void)image; *texture = 1; }
-void rlRefreshTexture(const void *texture, const void *pixels) { (void)texture; (void)pixels; }
-void rlDrawImageTexture(const void *t, const void *src, const void *dst) { (void)t; (void)src; (void)dst; }
-void rlReleaseTexture(const void *texture) { (void)texture; }
+
+/* Every field of the records that a port shares with raylib. */
+static Texture2D loaded;
+static void check_texture(const Texture2D *t)
+{
+    if (t->id != loaded.id || t->width != loaded.width || t->height != loaded.height
+        || t->mipmaps != loaded.mipmaps || t->format != loaded.format) done(0, "texture record");
+}
+void rlLoadImageTexture(Texture2D *t, const Image *image)
+{
+    if (!image->data || image->width != 640 || image->height != 400 || image->mipmaps != 1
+        || image->format != PIXELFORMAT_UNCOMPRESSED_R8G8B8A8) done(0, "image record");
+    *t = loaded = (Texture2D){5, image->width, image->height, image->mipmaps, image->format};
+}
+void rlRefreshTexture(const Texture2D *t, const void *pixels)
+{
+    check_texture(t);
+    if (!pixels) done(0, "no pixels");
+}
+void rlDrawImageTexture(const Texture2D *t, const Rectangle *src, const Rectangle *dst)
+{
+    check_texture(t);
+    if (src->x != 0 || src->y != 0 || src->width != 640 || src->height != 400
+        || dst->x != 0 || dst->y != 0 || dst->width != 960 || dst->height != 720) done(0, "rectangle record");
+}
+
+void rlReleaseTexture(const Texture2D *t) { check_texture(t); }
 void rlDrawRenderBatchActive(void) {}
 void *rlReadScreenPixels(int w, int h) { (void)w; (void)h; return NULL; }
 void *rlImageColors(const void *image) { (void)image; return NULL; }

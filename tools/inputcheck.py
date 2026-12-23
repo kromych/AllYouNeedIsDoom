@@ -5,6 +5,7 @@ import tempfile
 
 from assets import ROOT, WAD
 from check import run
+import raylib
 
 # Frames per second, frames between two movements, and units in each.
 TURNS = [(30, 5, 40), (35, 5, 40), (60, 5, 40), (60, 5, -40), (60, 2, 10), (60, 1, 3),
@@ -16,7 +17,7 @@ CASES = [*({'TEST': 'turn', 'HZ': hz, 'EVERY': every, 'STEP': step} for hz, ever
 def check_input(suite, lang, objects, libraries):
     """Link the port with scripted input in place of raylib, and run it without a window."""
     out = suite.out / lang
-    source = suite.c_object(ROOT / 'tests/desktop_input.c', out / 'desktop_input.o')
+    source = suite.c_object(ROOT / 'tests/desktop_input.c', out / 'desktop_input.o', '-I', raylib.source())
     image = out / ('input' + suite.suffix)
     others = {key: path for key, path in libraries.items() if key != 'raylib'}
     suite.link(image, {**objects, 'input': source, **others})

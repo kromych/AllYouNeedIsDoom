@@ -608,7 +608,7 @@ BEGIN
 END G_DoPlayDemo;
 
 PROCEDURE ["C"] G_CheckDemoStatus(): INTEGER;
-VAR elapsed,ok: INTEGER; b: DemoBytes; fps: REAL;
+VAR elapsed,ok: INTEGER; b: DemoBytes; fps: SHORTREAL;
 BEGIN
   Bind;
   IF g.timing^ # 0 THEN

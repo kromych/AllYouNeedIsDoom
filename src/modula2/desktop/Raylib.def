@@ -1,5 +1,5 @@
 DEFINITION MODULE FOR "C" Raylib;
-FROM SYSTEM IMPORT ADDRESS;
+FROM SYSTEM IMPORT ADDRESS, REAL64;
 TYPE
   Pixels = POINTER TO ARRAY [0..255999] OF CARDINAL;
   Display = RECORD
@@ -8,8 +8,8 @@ TYPE
   END;
   Texture = RECORD id: CARDINAL; width, height, levels, format: INTEGER END;
   Image = RECORD data: ADDRESS; width, height, levels, format: INTEGER END;
-  Rect = RECORD x, y, w, h: REAL END;
-  Delta = RECORD x, y: REAL END;
+  Rect = RECORD x, y, w, h: SHORTREAL END;
+  Delta = RECORD x, y: SHORTREAL END;
   Event = RECORD kind, buttons, dx, dy, unused: INTEGER END;
   Stream = RECORD buffer, processor: ADDRESS; rate, bits, channels: CARDINAL END;
   Hook = PROCEDURE;
@@ -48,8 +48,8 @@ PROCEDURE GetScreenWidth(): INTEGER;
 PROCEDURE GetScreenHeight(): INTEGER;
 PROCEDURE GetRenderWidth(): INTEGER;
 PROCEDURE GetRenderHeight(): INTEGER;
-PROCEDURE GetTime(): LONGREAL;
-PROCEDURE WaitTime(seconds: LONGREAL);
+PROCEDURE GetTime(): REAL64;
+PROCEDURE WaitTime(seconds: REAL64);
 PROCEDURE BeginDrawing;
 PROCEDURE EndDrawing;
 PROCEDURE rlClearToBlack;

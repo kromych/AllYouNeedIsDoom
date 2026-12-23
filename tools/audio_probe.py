@@ -7,6 +7,7 @@ from pathlib import Path
 
 from assets import ROOT, WAD
 from check import run
+import raylib
 
 
 def check_audio(suite, lang, game, archives):
@@ -14,7 +15,7 @@ def check_audio(suite, lang, game, archives):
     out = (suite.out / lang).resolve()
     with tempfile.TemporaryDirectory(dir=out) as scratch:
         folder = Path(scratch)
-        device = suite.c_object(ROOT / 'tests/audio_probe.c', folder / 'probe.o')
+        device = suite.c_object(ROOT / 'tests/audio_probe.c', folder / 'probe.o', '-I', raylib.source())
         libraries = {k: path for k, path in archives.items() if k != 'raylib'}
         image = out / ('audio-test' + suite.suffix)
         suite.link(image, {**game, 'device': device, **libraries})

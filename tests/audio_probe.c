@@ -7,6 +7,7 @@
 #include "doomdef.h"
 #include "doomstat.h"
 #include "d_event.h"
+#include "raylib.h"
 
 extern int gametic;
 static double now;
@@ -44,23 +45,32 @@ void EndDrawing(void)
 }
 
 void SetAudioStreamBufferSizeDefault(int n) { block_size = n; }
-void rlLoadStream(void *out, unsigned hz, unsigned bits, unsigned channels)
+
+// The port must keep every field of the record it was given.
+static AudioStream opened;
+static void check_stream(const AudioStream *s)
 {
-    (void)out;
-    if (!hz || bits != 16 || channels != 2 || block_size <= 0) exit(2);
-    rate = (int)hz;
+    if (s->buffer != opened.buffer || s->processor != opened.processor || s->sampleRate != opened.sampleRate
+        || s->sampleSize != opened.sampleSize || s->channels != opened.channels) exit(6);
 }
 
-int rlStreamProcessed(const void *stream)
+void rlLoadStream(AudioStream *out, unsigned hz, unsigned bits, unsigned channels)
 {
-    (void)stream;
+    if (!hz || bits != 16 || channels != 2 || block_size <= 0) exit(2);
+    rate = (int)hz;
+    *out = opened = (AudioStream){(rAudioBuffer *)&rate, (rAudioProcessor *)&block_size, hz, bits, channels};
+}
+
+int rlStreamProcessed(const AudioStream *stream)
+{
+    check_stream(stream);
     pending = false;
     return submitted < 2 + (int)(rate * now / block_size);
 }
 
-void rlSubmitStream(const void *stream, const void *data, int frames)
+void rlSubmitStream(const AudioStream *stream, const void *data, int frames)
 {
-    (void)stream;
+    check_stream(stream);
     if (frames != block_size) exit(3);
     ++submitted;
     if (draws && gametic == first_tic) {
@@ -75,22 +85,22 @@ void rlSubmitStream(const void *stream, const void *data, int frames)
     }
 }
 
-void rlReleaseStream(const void *stream)
+void rlReleaseStream(const AudioStream *stream)
 {
-    (void)stream;
+    check_stream(stream);
     printf("audio probe %d %d %d %d\n", wipe_draws, missed, wipe_blocks, audible);
 }
 
 void InitAudioDevice(void) {}
 bool IsAudioDeviceReady(void) { return true; }
 void CloseAudioDevice(void) {}
-int rlStreamReady(const void *stream) { (void)stream; return 1; }
-void rlStartStream(const void *stream) { (void)stream; }
+int rlStreamReady(const AudioStream *stream) { check_stream(stream); return 1; }
+void rlStartStream(const AudioStream *stream) { check_stream(stream); }
 
 void InitWindow(int w, int h, const char *title) { (void)w; (void)h; (void)title; }
 const char *GetWorkingDirectory(void) { return "."; }
 const char *GetApplicationDirectory(void) { return "./"; }
-bool ChangeDirectory(const char *path) { (void)path; return true; }
+int ChangeDirectory(const char *path) { (void)path; return 0; }
 void SetConfigFlags(unsigned flags) { (void)flags; }
 bool IsWindowReady(void) { return true; }
 void SetExitKey(int key) { (void)key; }
@@ -120,7 +130,7 @@ void rlDrawRenderBatchActive(void) {}
 static unsigned dummy;
 void *rlReadScreenPixels(int w, int h) { (void)w; (void)h; return &dummy; }
 void *rlImageColors(const void *image) { (void)image; return &dummy; }
-void UnloadImageColors(void *pixels) { (void)pixels; }
+void UnloadImageColors(Color *pixels) { (void)pixels; }
 bool SaveFileData(const char *name, const void *data, int n)
 {
     (void)name; (void)data; (void)n;

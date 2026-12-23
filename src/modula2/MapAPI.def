@@ -732,7 +732,7 @@ PROCEDURE P_UnArchiveThinkers;
 PROCEDURE P_UnArchiveSpecials;
 PROCEDURE DoomFormatPair(p: ADDRESS; n: size_t; fmt: ARRAY OF CHAR; a,b: INTEGER);
 PROCEDURE DoomDemoWarning(n,expected: INTEGER; description: ARRAY OF CHAR);
-PROCEDURE DoomReportTime(tics,elapsed: INTEGER; fps: REAL);
+PROCEDURE DoomReportTime(tics,elapsed: INTEGER; fps: SHORTREAL);
 TYPE
   StartupData = RECORD
     saveDir,iwad,page,description,config: POINTER TO ADDRESS;

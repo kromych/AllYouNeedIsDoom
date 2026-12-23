@@ -2526,17 +2526,22 @@ static void configuration(void)
     char **saved = myargv, *args[] = {"doom", "-config", "main.cfg", "-extraconfig", "extra.cfg", NULL};
     int count = myargc;
     int port = 0, replacement = 0;
-    float acceleration = 0;
+    /* The variable is a C float. A wider write would reach the guard. */
+    struct { float value; int guard; } acceleration = {0, 7};
     char *nickname = NULL, name[] = "Daisy";
     char value[20];
     printf("unbound %d %d %d\n", M_SetVariable("comport", "7"),
            M_GetIntVariable("comport"), M_GetStrVariable("savedir") == NULL);
     M_BindVariable("opl_io_port", &port);
     M_BindVariable("nickname", &nickname);
-    M_BindVariable("mouse_acceleration", &acceleration);
+    M_BindVariable("mouse_acceleration", &acceleration.value);
     M_SetVariable("nickname", name);
     name[0] = 'X';
     M_SetVariable("mouse_acceleration", "2.125");
+    if (acceleration.value != 2.125f || acceleration.guard != 7) {
+        fprintf(stderr, "M_SetVariable wrote more or less than a C float\n");
+        exit(28);
+    }
     M_SetVariable("opl_io_port", "0x388");
     printf("typed %s %d %d %d %d %d\n", M_GetStrVariable("nickname"),
            (int)(M_GetFloatVariable("mouse_acceleration")*1000), M_GetIntVariable("opl_io_port"),
