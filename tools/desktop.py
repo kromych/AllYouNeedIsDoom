@@ -11,6 +11,7 @@ from assets import ROOT, SRC, WAD, WAD2, capture_hashes, ensure, verify
 from audio_probe import check_audio
 from check import EXTENSIONS, PLATFORM, Suite, TARGETS, native, run, validate
 import community
+from inputcheck import check_input
 from music import check_music, equivalent_scores, music_wad
 from package import start_script
 from playcheck import check_play
@@ -198,6 +199,8 @@ def main():
         image = link(suite, lang, game, archives)
         if args.smoke:
             check_audio(suite, lang, game, archives)
+            if args.opt == 'O':  # The scripts draw 30,000 frames.
+                check_input(suite, lang, game, archives)
             check_music(suite, lang, game, golden_hashes()['scores.pcm'])
             smoke(image)
         if args.window_test:

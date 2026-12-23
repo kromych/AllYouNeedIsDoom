@@ -149,6 +149,7 @@ replays. The [CI matrix](.github/workflows/ci.yml) pairs **5 languages** with
 | [Desktop](tools/desktop.py) | 120 frames per run, video and audio for both campaigns, classic video, mixed scales, live F11/F12 changes and four sound settings |
 | [Player checks](tools/playcheck.py) | F1 over two maps, cheat sequences, remapped controls, volume and display settings across restarts |
 | [WAD tests](tools/wadcheck.py) | Level selection, malformed directories, map sections, BLOCKMAP references and unsupported formats |
+| [Input tests](tools/inputcheck.py) | Mouse movement at five frame rates, after a loss of focus and in screen melts, and Escape while firing (at `-O` only) |
 | [Device tests](tools/audio_probe.py) | Audio during screen wipes, weapon switching while firing and always-run with Shift |
 | [Release archives](tools/package.py) | Extract and launch all five programs on each target, read back actual windows and [exchange saves](tools/savecheck.py) between ports |
 | [Community maps](tests/golden/maps.sha256) | All five levels with [Scale2x and MMPX at 4× and 8×](tests/golden/hd.sha256), classic video and matching audio |

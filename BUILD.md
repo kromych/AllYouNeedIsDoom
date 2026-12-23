@@ -127,6 +127,8 @@ the replacement MUS track against the equivalent MIDI recording. The
 Hare test also forwards the relative path through the release launcher.
 `--window-test` needs a display. It renders to a hidden window, exercises
 the graphics driver and checks the four corners of the framebuffer.
+The [input test](tests/desktop_input.c) replaces raylib with scripted mouse
+and key input on a simulated clock. It runs at `-O` only.
 The [audio test](tests/audio_probe.c) simulates a two-buffer audio device
 and checks that the mixer supplies new samples while the game tick is
 stopped for the opening wipe. The same test sends wheel and keyboard input
