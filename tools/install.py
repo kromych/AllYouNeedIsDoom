@@ -6,7 +6,7 @@ import re
 import subprocess
 
 
-PUBLIC = 'd41d8828720f77dd5a4d49a38a989cdd0bb620d8'
+PUBLIC = '022797961f24d25a1fb6e442cea973192f3811bd'
 URL = 'https://github.com/kromych/badc.git'
 
 

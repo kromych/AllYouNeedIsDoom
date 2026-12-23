@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: kromych/badc
-          ref: d41d8828720f77dd5a4d49a38a989cdd0bb620d8
+          ref: 022797961f24d25a1fb6e442cea973192f3811bd
           path: build/compiler
           persist-credentials: false
       - uses: actions/setup-python@v5
