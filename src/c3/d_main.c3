@@ -150,6 +150,7 @@ fn void process_events() @export("D_ProcessEvents")
 fn void page() @export("D_PageDrawer") { draw(0,0,cache(pagename,8)); }
 
 extern int world_rows;
+extern fn void drop_mouse() @cname("DG_DropMouse");
 fn void transition()
 {
     world_rows = 0;
@@ -168,8 +169,9 @@ fn void transition()
         update();
         menu();
         present();
-        if (done) return;
+        if (done) break;
     }
+    drop_mouse();
 }
 
 int had_view;
