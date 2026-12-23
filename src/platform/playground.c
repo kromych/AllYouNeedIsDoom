@@ -125,13 +125,13 @@ static int post(int *pressed, unsigned char *code, int key, int down)
 }
 
 static float turn;
-static int scroll;
+static int scroll, sent;
 
 /* The game keeps the last movement it was sent and clears mousex on use.
  * Send the unused movement again, or an event without any would erase it. */
 static void mouse(void)
 {
-    static int captured, sent;
+    static int captured;
     uint32_t down;
     MouseEvent e = {2, 0, 0, 0, 0};
     const int active = D_GrabMouseCallback();
@@ -151,7 +151,14 @@ static void mouse(void)
     captured = active;
 }
 
-int DG_GetKey(int *pressed, unsigned char *key)
+/* The melt draws frames without asking for input. */
+void DG_DropMouse(void)
+{
+    turn = 0;
+    sent = scroll = 0;
+}
+
+static int get_key(int *pressed, unsigned char *key)
 {
     PgEvent e;
     while (pg_poll_event(&e)) {
@@ -171,8 +178,17 @@ int DG_GetKey(int *pressed, unsigned char *key)
         --pushed[i];
         return 1;
     }
-    mouse();
     return 0;
+}
+
+int DG_GetKey(int *pressed, unsigned char *key)
+{
+    static int polling;
+    /* The mouse goes first, as a key can open the menu. A release ends the poll. */
+    if (!polling) mouse();
+    const int found = get_key(pressed, key);
+    polling = found && *pressed;
+    return found;
 }
 
 void DG_DrawFrame(void)

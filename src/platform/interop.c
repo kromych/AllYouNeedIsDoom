@@ -235,6 +235,9 @@ void DoomPrintPair(const char *fmt, const char *a, const char *b) { printf(fmt, 
 /* The replay and engine fixtures use the original file formats and input. */
 int DesktopPreference(int key, int fallback) { (void)key; return fallback; }
 int DesktopInputText(void) { return -1; }
+/* The ports call this after the melt. The C control is the original engine
+ * and never runs with a mouse, so it has no such call. */
+void DG_DropMouse(void) {}
 void DoomIncludeFile(const char *path) { (void)path; }
 const char *DoomPreferencesPath(void) { return NULL; }
 char *DoomSaveDirectory(const char *name) { (void)name; return NULL; }
