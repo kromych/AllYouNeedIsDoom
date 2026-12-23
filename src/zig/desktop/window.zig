@@ -289,8 +289,9 @@ fn mouse() void {
 
 // The game keeps the last movement it was sent and clears mousex on use.
 // Send the unused movement again, or an event without any would erase it.
+// An open menu would take the buttons for a choice.
 fn postMouse() void {
-    if (!captured) return;
+    if (!captured or D_GrabMouseCallback() == 0) return;
     var e = Event{ .kind = 2, .buttons = 0, .dx = 0, .dy = 0, .unused = 0 };
     if (IsMouseButtonDown(0)) e.buttons |= 1;
     if (IsMouseButtonDown(1)) e.buttons |= 2;
@@ -378,7 +379,18 @@ fn keyCode(k: i32) u8 {
     };
 }
 
+// The melt draws frames without asking for input.
+export fn DG_DropMouse() void {
+    turn = 0;
+    posted = 0;
+    scroll = 0;
+}
+
+var polling = false;
 export fn DG_GetKey(pressed: *i32, key: *u8) i32 {
+    // The mouse goes first, as a key can open the menu. A release ends the poll.
+    if (!polling) postMouse();
+    polling = false;
     for (32..held.len) |i| {
         const active = if (testing) simulated(i) else IsWindowFocused() and IsKeyDown(@intCast(i));
         if (active == held[i]) continue;
@@ -400,9 +412,9 @@ export fn DG_GetKey(pressed: *i32, key: *u8) i32 {
         pressed.* = @intFromBool(active);
         key.* = sent[i];
         changes += 1;
+        polling = active;
         return 1;
     }
-    postMouse();
     return 0;
 }
 

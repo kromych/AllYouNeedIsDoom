@@ -148,6 +148,7 @@ export fn D_PageDrawer() void {
 }
 
 extern var world_rows: usize;
+extern fn DG_DropMouse() void;
 fn transition() void {
     world_rows = 0;
     _ = wipe_EndScreen(0, 0, 320, 200);
@@ -163,8 +164,9 @@ fn transition() void {
         I_UpdateNoBlit();
         M_Drawer();
         I_FinishUpdate();
-        if (done != 0) return;
+        if (done != 0) break;
     }
+    DG_DropMouse();
 }
 var had_view = false;
 var had_menu = false;
