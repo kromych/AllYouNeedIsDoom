@@ -259,8 +259,8 @@ given `playground.h`, plays them with [scripted input](tests/playground.c).
 The program opens `/data/freedoom1.wad`. The page has to supply it as a
 read-only file before the program starts. There is no sound.
 W, S, A and D move, E or Space uses, and Ctrl or the left mouse button fires.
-Buttons on the page open the menu and the map, as the page keeps Escape
-and Tab for its own focus. Saving needs a writable `/tmp`.
+Escape opens the menu and Tab the map. The page also has buttons for them,
+as Escape gives up the focus of the canvas. Saving needs a writable `/tmp`.
 
 ## Player profiles
 

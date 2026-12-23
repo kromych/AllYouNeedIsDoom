@@ -72,7 +72,7 @@ void DG_SetWindowTitle(const char *title) { (void)title; }
 
 static int held[PG_KEY_F12 + 1];
 static int letter = -1;
-/* The page keeps Escape and Tab for its own focus. The buttons replace them. */
+/* Escape also leaves the canvas. The buttons work without the focus. */
 static const struct { const char *id, *label; int key; } buttons[] = {
     {"menu", "Menu", 27}, {"map", "Map", 9}
 };
