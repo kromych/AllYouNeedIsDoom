@@ -20,9 +20,8 @@ class PlaygroundTest(unittest.TestCase):
             self.assertNotIn('links', meta)
             self.assertEqual('run', meta['mode'])
             self.assertIn('-DAYNID_PLAYGROUND', meta['flags'])
+            self.assertEqual(set(playground.EXTENSIONS), set(playground.LANGUAGES))
             for lang, suffix in playground.EXTENSIONS.items():
-                if lang not in playground.LANGUAGES:
-                    continue
                 files = {p.relative_to(example / lang).as_posix(): p.read_text()
                          for p in (example / lang).rglob('*') if p.is_file()}
                 if lang in playground.WRITERS:
@@ -37,6 +36,11 @@ class PlaygroundTest(unittest.TestCase):
                 combined = '\n'.join(files.values())
                 for source in (playground.SRC / lang).glob('*' + suffix):
                     self.assertIn(source.read_text().rstrip('\n'), combined)
+                if lang == 'rust':
+                    modules = re.findall(r'^mod (\w+);', files['lib.rs'], re.M)
+                    stems = {Path(n).parent.name if n.endswith('/mod.rs') else Path(n).stem
+                             for n in files if n.endswith(suffix)}
+                    self.assertEqual({'lib', *modules} - {'desktop'}, stems)
 
     def test_the_page_finds_the_data_the_source_and_every_group(self):
         commit = 'a' * 40

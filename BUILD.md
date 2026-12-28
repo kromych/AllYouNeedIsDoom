@@ -220,9 +220,11 @@ comparing frames.
 
 ### 32-bit WebAssembly
 
-The Zig, C3, Modula-2 and Hare ports also run as `wasm32-wasi`. This check
-needs badc with their frontends, which `python tools/install.py` installs,
-and Node.js 26 or newer. CI runs it on Linux x64.
+The five ports also run as `wasm32-wasi`. This check needs badc with their
+frontends and Node.js 26 or newer. `python tools/install.py` installs all of
+them but the one for Rust, which is not in the pinned version. Build a newer
+badc for that port, with the feature `rust`, or leave it out with `--lang`.
+CI runs the check on Linux x64 for the other four ports.
 
 ```sh
 python tools/check.py --target wasm32-wasi
@@ -251,10 +253,11 @@ for Hare. `main.zig` imports the other Zig groups, and a C3 group holds one
 module section for each unit. A Modula-2 file holds one module, so that port
 keeps all its modules as separate files. A directory is one Hare module, and
 the units of that port repeat names, so each unit has a directory of its
-own. The example links to its sources and licenses at the current commit, so
-write it from a commit that is public. The script needs only Python. Edit
-the units, not its output. The wasm32 check replays the grouped sources and,
-given `playground.h`, plays them with [scripted input](tests/playground.c).
+own. The Rust port is one crate, and its modules keep their files. The
+example links to its sources and licenses at the current commit, so write it
+from a commit that is public. The script needs only Python. Edit the units,
+not its output. The wasm32 check replays the grouped sources and, given
+`playground.h`, plays them with [scripted input](tests/playground.c).
 
 The program opens `/data/freedoom1.wad`. The page has to supply it as a
 read-only file before the program starts. There is no sound.

@@ -31,7 +31,7 @@ GROUPS = dict(
 LICENSES = ('COPYING', 'COPYING3')
 HOST = ('playground.c', 'interop.c', 'abi.c')
 # C sources that single ports need as well.
-EXTRA = {'c3': ('static.c',), 'modula2': ('static.c', 'runtime.c', 'lookup.c')}
+EXTRA = {'c3': ('static.c',), 'modula2': ('static.c', 'runtime.c', 'lookup.c'), 'rust': ('static.c',)}
 EXAMPLE = {
     'name': 'All You Need Is Doom', 'group': ['Playground Graphics', 'Games'], 'mode': 'run',
     'flags': '-O -fwrapv -DAYNID_PLAYGROUND', 'sameOutput': False, 'order': 90,
@@ -88,8 +88,14 @@ def hare(folder):
     return {f'{p.stem}/{p.name}': read(p) for part in (folder, folder / 'headless') for p in sorted(part.glob('*.ha'))}
 
 
+def rust(folder):
+    """The modules of the crate, which its root names. The page has no desktop features."""
+    return {p.relative_to(folder).as_posix(): read(p) for p in sorted(folder.rglob('*.rs'))
+            if 'desktop' not in p.relative_to(folder).parts}
+
+
 WRITERS = {'zig': zig, 'c3': c3}
-LANGUAGES = (*WRITERS, 'modula2', 'hare')
+LANGUAGES = (*WRITERS, 'modula2', 'hare', 'rust')
 
 
 def programs(folder, lang):
@@ -99,6 +105,8 @@ def programs(folder, lang):
         return [[folder / 'main.zig']]
     if lang == 'hare':
         return [sorted(p.glob('*.ha')) for p in sorted(folder.iterdir()) if p.is_dir()]
+    if lang == 'rust':
+        return [[folder / 'lib.rs']]
     return [[*(sorted(folder.glob('*.def')) if lang == 'modula2' else ()), *sorted(folder.glob('*' + EXTENSIONS[lang]))]]
 
 
@@ -128,6 +136,8 @@ def sources(lang):
         return modula2(folder)
     if lang == 'hare':
         return hare(folder)
+    if lang == 'rust':
+        return rust(folder)
     units = {p.stem: p for p in (*folder.glob('*' + EXTENSIONS[lang]),
                                  *(folder / 'headless').glob('*' + EXTENSIONS[lang]))}
     names = [name for members in GROUPS.values() for name in members.split()]

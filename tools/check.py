@@ -31,7 +31,7 @@ TARGETS = {
 }
 WASM = 'wasm32-wasi'
 # Ports whose records follow the pointer size of the target.
-WASM_PORTS = ('zig', 'c3', 'modula2', 'hare')
+WASM_PORTS = ('zig', 'c3', 'modula2', 'hare', 'rust')
 SUPPORT = ('headless', 'heap', 'abi', 'static')
 
 
@@ -232,6 +232,10 @@ class Suite:
         return objects
 
     def compile_rust(self, obj, source, desktop):
+        if self.target == WASM:
+            # The engine's arithmetic wraps around, as with -Coverflow-checks=off below.
+            run(self.args.badc, *self.flags, '--rust-no-debug-assertions', '-c', source, '-o', obj / 'doom.o')
+            return obj / 'doom.o'
         # Include the required core routines even at opt-level 0.
         # A single object keeps the precompiled LLVM sections in Darwin's
         # compiler_builtins archive out of the game linker.
