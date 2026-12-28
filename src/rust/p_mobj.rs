@@ -35,7 +35,12 @@ struct Sector {
 }
 #[repr(C)]
 struct Line {
-    data: [u8; 64],
+    vertices: [*const c_void; 2],
+    delta: [i32; 2],
+    attributes: [i16; 5],
+    bounds: [i32; 4],
+    slope: i32,
+    front: *const Sector,
     back: *const Sector,
 }
 

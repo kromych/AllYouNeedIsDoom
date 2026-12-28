@@ -158,10 +158,21 @@ pub(crate) struct Player {
     pub secret: i32,
 }
 
+/// A size or an offset in the engine's records with pointers of 64 and of 32 bits.
+const fn pointers(wide: usize, narrow: usize) -> usize {
+    if size_of::<usize>() == 8 {
+        wide
+    } else {
+        narrow
+    }
+}
+
 const _: () = {
-    assert!(size_of::<State>() == 40 && size_of::<Info>() == 92);
-    assert!(size_of::<Actor>() == 224 && core::mem::offset_of!(Actor, target) == 176);
-    assert!(size_of::<Player>() == 328 && core::mem::offset_of!(Player, layers) == 272);
+    assert!(size_of::<State>() == pointers(40, 28) && size_of::<Info>() == 92);
+    assert!(size_of::<Actor>() == pointers(224, 156));
+    assert!(core::mem::offset_of!(Actor, target) == pointers(176, 120));
+    assert!(size_of::<Player>() == pointers(328, 288));
+    assert!(core::mem::offset_of!(Player, layers) == pointers(272, 252));
 };
 
 #[repr(C)]
@@ -262,9 +273,9 @@ pub(crate) struct Node {
 }
 
 const _: () = {
-    assert!(size_of::<Sector>() == 128 && size_of::<Side>() == 24);
-    assert!(size_of::<Line>() == 88 && size_of::<Segment>() == 56);
-    assert!(size_of::<Node>() == 52 && size_of::<Leaf>() == 16);
+    assert!(size_of::<Sector>() == pointers(128, 88) && size_of::<Side>() == pointers(24, 20));
+    assert!(size_of::<Line>() == pointers(88, 64) && size_of::<Segment>() == pointers(56, 32));
+    assert!(size_of::<Node>() == 52 && size_of::<Leaf>() == pointers(16, 8));
 };
 
 #[repr(C)]

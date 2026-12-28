@@ -5,7 +5,7 @@ use crate::sounds::{EFFECTS, MUSIC, Song, Sound};
 use core::ffi::{CStr, c_char, c_void};
 use core::ptr::{null, null_mut};
 
-const _: () = assert!(size_of::<Player>() == 328);
+const _: () = assert!(size_of::<Player>() == size_of::<crate::game::Player>());
 const CLOSE: i32 = 200 << 16;
 const LIMIT: i32 = 1200 << 16;
 const CENTER: i32 = 128;

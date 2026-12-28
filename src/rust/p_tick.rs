@@ -1,6 +1,7 @@
 // Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+use crate::game::Player;
 use core::ptr::null_mut;
 
 #[repr(C)]
@@ -12,16 +13,6 @@ pub struct Thinker {
 
 type Action = unsafe extern "C" fn(*mut Thinker);
 const REMOVED: usize = usize::MAX;
-
-// The C harness checks the array stride and view_z offset.
-#[repr(C)]
-struct Player {
-    actor: *mut core::ffi::c_void,
-    state: i32,
-    command: [u8; 16],
-    view_z: i32,
-    rest: [u8; 296],
-}
 
 unsafe extern "C" {
     static mut players: [Player; 4];

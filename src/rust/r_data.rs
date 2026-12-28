@@ -1,7 +1,7 @@
 // Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-use crate::w_wad;
+use crate::{game::Sector, w_wad};
 use core::ffi::{c_char, c_void};
 use core::mem::size_of;
 use core::ptr::{self, null_mut};
@@ -60,13 +60,6 @@ struct Actor {
     chain: [usize; 2],
     angle: u32,
     sprite: i32,
-}
-#[repr(C)]
-struct Sector {
-    heights: [i32; 2],
-    floor: i16,
-    ceiling: i16,
-    rest: [u8; 116],
 }
 #[repr(C)]
 struct Side {
@@ -342,7 +335,8 @@ unsafe fn parse(id: usize, src: &[u8], list: &[i32]) {
         if n < 1 || n as usize > (src.len() - 22) / 10 || w < 1 || h < 1 {
             I_Error(c"R_InitTextures: invalid dimensions or patch count".as_ptr());
         }
-        let t = Z_Malloc(32 + n * 8, STATIC, null_mut()).cast::<Texture>();
+        let bytes = size_of::<Texture>() + (n as usize - 1) * size_of::<Patch>();
+        let t = Z_Malloc(bytes as i32, STATIC, null_mut()).cast::<Texture>();
         *TEXTURES.add(id) = t;
         (*t).width = w as i16;
         (*t).height = h as i16;
@@ -644,8 +638,8 @@ unsafe fn preload_flats() -> i32 {
         let flags = storage.bytes();
         for i in 0..numsectors as usize {
             let s = &*sectors.add(i);
-            flags[checked(s.floor.into())] = 1;
-            flags[checked(s.ceiling.into())] = 1;
+            flags[checked(s.flat.into())] = 1;
+            flags[checked(s.sky.into())] = 1;
         }
         let mut total = 0;
         for (i, &present) in flags.iter().enumerate() {

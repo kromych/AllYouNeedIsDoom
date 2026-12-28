@@ -1,6 +1,7 @@
 // Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+use crate::game::Sector;
 use core::ffi::{c_int, c_void};
 
 const LEAF: i32 = 0x8000;
@@ -16,13 +17,6 @@ pub struct Ray {
 }
 
 #[repr(C)]
-struct Sector {
-    floor: i32,
-    ceiling: i32,
-    rest: [usize; 15],
-}
-
-#[repr(C)]
 struct Leaf {
     area: *const Sector,
     count: i16,
@@ -35,7 +29,9 @@ pub struct Thing {
     x: i32,
     y: i32,
     z: i32,
-    links_and_sprite: [usize; 6],
+    links: [*mut c_void; 2],
+    view: [i32; 3],
+    blocks: [*mut c_void; 2],
     sub: *const Leaf,
     floor: i32,
     ceiling: i32,

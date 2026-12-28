@@ -1,6 +1,7 @@
 // Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+use crate::game::Origin;
 use crate::r_data::{Frame, Sprite};
 use crate::r_segs::{DrawSeg, Segment};
 use core::ffi::{c_char, c_void};
@@ -18,14 +19,23 @@ type Light = *mut u8;
 #[repr(C)]
 struct Lump {
     name: [u8; 8],
-    rest: [usize; 4],
+    file: *mut c_void,
+    position: u32,
+    length: u32,
+    cache: *mut c_void,
+    next: *mut Lump,
 }
 #[repr(C)]
 struct Sector {
     heights: [i32; 2],
     flats: [i16; 2],
     light: i16,
-    data: [u8; 74],
+    kind: i16,
+    tag: i16,
+    heard: i32,
+    target: *mut c_void,
+    blocks: [i32; 4],
+    origin: Origin,
     valid: i32,
     things: *const Actor,
 }
@@ -42,7 +52,10 @@ pub(crate) struct Actor {
     frame: i32,
     links: [usize; 2],
     area: *const *const Sector,
-    motion: [u8; 64],
+    motion: [i32; 9],
+    info: *const c_void,
+    tics: i32,
+    state: *const c_void,
     flags: i32,
 }
 #[repr(C)]
@@ -62,7 +75,11 @@ pub(crate) struct Player {
     pub body: *const Actor,
     stats: [u8; 48],
     powers: [i32; 6],
-    inventory: [u8; 192],
+    inventory: [i32; 37],
+    message: *const c_char,
+    counts: [i32; 2],
+    attacker: *const c_void,
+    colors: [i32; 3],
     weapons: [Overlay; 2],
     did_secret: i32,
 }

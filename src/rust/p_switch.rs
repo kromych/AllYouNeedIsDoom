@@ -1,5 +1,6 @@
 // Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
 // SPDX-License-Identifier: GPL-2.0-or-later
+use crate::game::{Actor, Sector};
 use crate::p_ceilng::{DoorKind, Lift, Motion as CeilingMotion};
 use crate::p_floor::Motion as FloorMotion;
 use core::{
@@ -7,11 +8,6 @@ use core::{
     ptr,
 };
 
-#[repr(C)]
-struct Sector {
-    planes: [u8; 48],
-    origin: [usize; 5],
-}
 #[repr(C)]
 pub struct Line {
     vertices: [*mut c_void; 2],
@@ -33,11 +29,6 @@ struct Side {
     bottom: i16,
     middle: i16,
     area: *mut Sector,
-}
-#[repr(C)]
-pub struct Actor {
-    movement: [u8; 192],
-    player: *mut c_void,
 }
 #[repr(C)]
 #[derive(Clone, Copy)]

@@ -9,7 +9,11 @@ type Task = unsafe extern "C" fn();
 #[repr(C)]
 struct Lump {
     name: [c_char; 8],
-    fields: [usize; 4],
+    file: *mut c_void,
+    position: u32,
+    length: u32,
+    cache: *mut c_void,
+    next: *mut Lump,
 }
 
 macro_rules! globals {

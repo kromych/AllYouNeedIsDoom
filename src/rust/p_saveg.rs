@@ -1,6 +1,9 @@
 // Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
 // SPDX-License-Identifier: GPL-2.0-or-later
 use crate::game::{Actor, Info, Line, Player, Sector, Side, State, Thinker};
+use crate::p_ceilng::{Ceiling, Door, Platform};
+use crate::p_floor::Floor;
+use crate::p_lights::{Flash, Glow, Strobe};
 use core::ffi::{c_char, c_long, c_void};
 use core::ptr::{self, null, null_mut};
 
@@ -339,7 +342,12 @@ impl Mode {
                 2 => self.transfer(data, 8),
                 _ => {}
             }
-            let slot = data.add(if tag <= 2 { 8 } else { 0 }).cast::<*mut Sector>();
+            let before = match tag {
+                0 | 1 => 4_usize.next_multiple_of(align_of::<*mut Sector>()),
+                2 => 8,
+                _ => 0,
+            };
+            let slot = data.add(before).cast::<*mut Sector>();
             self.room(&mut *slot);
             let fields = slot.add(1).cast::<u8>();
             match tag {
@@ -485,7 +493,15 @@ const EFFECTS: [unsafe extern "C" fn(*mut Thinker); 7] = [
     T_StrobeFlash,
     T_Glow,
 ];
-const SIZES: [usize; 7] = [72, 64, 64, 72, 56, 56, 48];
+const SIZES: [usize; 7] = [
+    size_of::<Ceiling>(),
+    size_of::<Door>(),
+    size_of::<Floor>(),
+    size_of::<Platform>(),
+    size_of::<Flash>(),
+    size_of::<Strobe>(),
+    size_of::<Glow>(),
+];
 
 #[unsafe(no_mangle)]
 unsafe extern "C" fn P_ArchiveSpecials() {

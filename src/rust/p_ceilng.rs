@@ -1,6 +1,7 @@
 // Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+use crate::game::{Actor, Origin, Player};
 use core::ffi::{c_char, c_int, c_void};
 use core::ptr::null_mut;
 
@@ -58,7 +59,7 @@ pub struct Sector {
     traversed: i32,
     target: *mut c_void,
     blocks: [i32; 4],
-    origin: [usize; 5],
+    origin: Origin,
     valid: i32,
     things: *mut c_void,
     action: *mut c_void,
@@ -494,19 +495,6 @@ pub struct Door {
     count: i32,
 }
 
-#[repr(C)]
-struct Inventory {
-    before_keys: [i32; 20],
-    keys: [i32; 6],
-    before_message: [i32; 32],
-    message: *const c_char,
-}
-#[repr(C)]
-pub struct Actor {
-    body: [usize; 24],
-    player: *mut Inventory,
-}
-
 unsafe extern "C" {
     fn P_FindLowestCeilingSurrounding(s: *mut Sector) -> i32;
     fn write(fd: i32, data: *const u8, n: usize) -> isize;
@@ -624,7 +612,7 @@ pub unsafe extern "C" fn trigger_door(w: *const Line, kind: DoorKind) -> i32 {
     i32::from(started)
 }
 
-unsafe fn has_key(p: *mut Inventory, color: usize, message: &'static core::ffi::CStr) -> bool {
+unsafe fn has_key(p: *mut Player, color: usize, message: &'static core::ffi::CStr) -> bool {
     unsafe {
         let Some(p) = p.as_mut() else { return false };
         if p.keys[color] != 0 || p.keys[color + 3] != 0 {

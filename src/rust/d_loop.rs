@@ -1,5 +1,6 @@
 // Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
 // SPDX-License-Identifier: GPL-2.0-or-later
+use crate::game::Player;
 use core::{
     ffi::{c_char, c_void},
     mem::MaybeUninit,
@@ -303,12 +304,6 @@ pub extern "C" fn run() {
 }
 
 // The DOOM callback layer consumes the first four player slots.
-#[repr(C)]
-struct Player {
-    stats: [u8; 232],
-    message: *const c_char,
-    rest: [u8; 88],
-}
 unsafe extern "C" {
     static mut players: [Player; 4];
     static mut playeringame: [i32; 4];

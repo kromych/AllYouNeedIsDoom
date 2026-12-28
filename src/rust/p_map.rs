@@ -1,6 +1,7 @@
 // Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+use crate::game::Origin;
 use core::ffi::{c_char, c_int, c_void};
 use core::ptr::null_mut;
 
@@ -57,7 +58,7 @@ pub struct Sector {
     sound_traversed: i32,
     sound_target: *mut Thing,
     blocks: Bounds,
-    origin: [usize; 5],
+    origin: Origin,
     valid: i32,
     things: *mut Thing,
     action: *mut c_void,

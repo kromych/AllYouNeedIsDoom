@@ -1,6 +1,7 @@
 // Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+use crate::game::Origin;
 use core::ffi::{c_int, c_void};
 use core::ptr::null_mut;
 
@@ -37,7 +38,12 @@ struct Ray {
 struct Sector {
     floor: i32,
     ceiling: i32,
-    attributes: [u8; 88],
+    attributes: [i16; 5],
+    heard: i32,
+    target: *mut c_void,
+    blocks: Bounds,
+    origin: Origin,
+    valid: i32,
     things: *mut Actor,
 }
 
@@ -76,7 +82,10 @@ struct Actor {
     floor: i32,
     ceiling: i32,
     radius: i32,
-    motion: [u8; 52],
+    motion: [i32; 6],
+    info: *const c_void,
+    tics: i32,
+    state: *const c_void,
     flags: i32,
 }
 

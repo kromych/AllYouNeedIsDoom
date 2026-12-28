@@ -1,6 +1,7 @@
 // Copyright (C) 1993-1996 Id Software, Inc., 2005-2014 Simon Howard
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+use crate::game::Origin;
 use core::ffi::{c_int, c_void};
 use core::mem::size_of;
 use core::ptr::null_mut;
@@ -15,7 +16,7 @@ pub struct Sector {
     traversed: i32,
     target: *mut c_void,
     blocks: [i32; 4],
-    origin: [usize; 5],
+    origin: Origin,
     valid: i32,
     things: *mut c_void,
     action: *mut c_void,
